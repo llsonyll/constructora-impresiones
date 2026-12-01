@@ -367,8 +367,9 @@ export default function PosPage() {
               <button aria-label="Quitar lo devuelto" onClick={() => dispatch({ type: 'remove', key: l.key })} className="-mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
             </li>
           ) : (
-            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm">
-              <span className="min-w-0 flex-1 break-words">{l.description}
+            <li key={l.key} className="flex flex-wrap items-center gap-1.5 py-1 text-sm">
+              {/* basis-40: si no entra junto a los botones (celular con letra grande), el nombre baja a su propia línea. */}
+              <span className="min-w-0 flex-1 basis-40 break-words">{l.description}
                 {(() => {
                   // Más de lo que hay en el sistema: se cobra igual, pero queda a la vista (y el producto, para contar).
                   const p = l.product_id ? products.find(x => x.id === l.product_id) : undefined
@@ -377,7 +378,7 @@ export default function PosPage() {
                   )
                 })()}
               </span>
-              <div className="flex items-center rounded border">
+              <div className="ml-auto flex shrink-0 items-center rounded border">
                 <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty - 1 })} aria-label="Menos">−</button>
                 <input type="number" min={0} step="any" value={l.qty} className="min-h-11 w-12 border-x text-center text-base"
                        onChange={e => dispatch({ type: 'setQty', key: l.key, qty: Number(e.target.value) })} />
