@@ -392,7 +392,7 @@ export default function PosPage() {
                       </span>
                       <button aria-label="Quitar" onClick={() => removeLine(l)} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
                     </div>
-                    <div className="mt-1 flex items-center justify-between gap-2">
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center rounded-lg border">
                         <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty - 1 })} aria-label="Menos">−</button>
                         <input type="number" min={0} step="any" value={l.qty} aria-label="Cantidad" className="min-h-11 w-12 border-x text-center text-base"
