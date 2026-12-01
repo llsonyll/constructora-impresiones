@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { rankBy, withCode } from '@/lib/search'
 import { useProductMatcher } from '@/hooks/use-product-search'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -10,6 +12,8 @@ import { useCarts } from '@/features/pos/useCart'
 import { igvBreakdown, money, round2 } from '@/lib/format'
 import type { Caja, CartLine, Presentation, Product } from '@/types/domain'
 import { presentationLabel } from '@/features/pos/PresentationPicker'
+import { boardKeys, linkCardToQuote } from '@/features/board/api'
+import type { QuoteFromCard } from '@/features/board/CardSheet'
 import { docNumber, friendlyDocError, lineTotal, useDocument, useSaveQuote, type DocItem } from './api'
 
 type Line = DocItem & { key: string }
@@ -25,16 +29,20 @@ const num = (s: string) => Number(s.replace(',', '.'))
 export default function QuoteEditorPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const fromTicket = (useLocation().state as { fromTicket?: QuoteFromTicket } | null)?.fromTicket
+  const state = useLocation().state as { fromTicket?: QuoteFromTicket; fromCard?: QuoteFromCard } | null
+  const fromTicket = state?.fromTicket
+  // Desde una tarjeta «Hacer cotización» del tablero: trae el cliente y la nota; al guardar, la tarjeta queda hecha.
+  const fromCard = id ? undefined : state?.fromCard
+  const qc = useQueryClient()
   const carts = useCarts()
   const existing = useDocument(id)
   const save = useSaveQuote()
   const products = useLiveQuery(() => localDb.products.toArray(), [], [] as Product[])
 
-  const [name, setName] = useState('')
+  const [name, setName] = useState(fromCard?.customer ?? '')
   const [docNum, setDocNum] = useState('')
   const [phone, setPhone] = useState('')
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(fromCard?.note ?? '')
   const [days, setDays] = useState(7)
   const [lines, setLines] = useState<Line[]>(() => fromTicket?.lines.map(l => ({ ...l, key: crypto.randomUUID() })) ?? [])
   const [ready, setReady] = useState(!id)
@@ -92,12 +100,16 @@ export default function QuoteEditorPage() {
         items: lines.map(({ key: _k, ...l }) => l) })
       // El ticket del POS ya quedó guardado como cotización: se libera para el siguiente cliente.
       if (fromTicket) carts[fromTicket.caja].dispatch({ type: 'clear' })
+      if (fromCard) {
+        await linkCardToQuote(fromCard.id, d.id).catch(() => toast.error('La cotización se guardó, pero no se pudo cerrar la tarjeta del tablero'))
+        qc.invalidateQueries({ queryKey: boardKeys.all })
+      }
       setDirty(false)
       navigate(`/documentos/${d.id}`, { replace: true })
     } catch (e) { setError(friendlyDocError(e)) }
   }
 
-  const back = () => { if (!dirty || confirm('¿Salir sin guardar la cotización?')) navigate(id ? `/documentos/${id}` : fromTicket ? '/ventas' : '/documentos') }
+  const back = () => { if (!dirty || confirm('¿Salir sin guardar la cotización?')) navigate(id ? `/documentos/${id}` : fromTicket ? '/ventas' : fromCard ? '/tablero' : '/documentos') }
   const title = id ? (existing.data ? `Editar ${docNumber(existing.data)}` : 'Editar cotización') : 'Nueva cotización a cliente'
   const locked = existing.data && (existing.data.sale_id || existing.data.voided_at)
 

@@ -11,7 +11,7 @@ supabase/
   seed.sql      categorías iniciales + cómo crear el primer admin
 web/
   src/
-    features/   un directorio por módulo: pos/ inventory/ providers/ documents/ auth/
+    features/   un directorio por módulo: pos/ inventory/ providers/ documents/ board/ auth/
     db/         Dexie: catálogo en caché + cola de ventas (outbox)
     lib/        supabase client, formato de moneda, turno
     components/ layout y UI compartida
@@ -251,6 +251,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
     (estén o no enlazados) y se sueltan los enlazados cuyo producto se quitó; al **cancelarla** se sueltan.
   - RLS: admin y almacén. Cada alta y cambio de estado queda en *Actividad* (tipo *Faltantes*). La habilidad
     `/pedidos` registra aquí lo que un proveedor no atendió.
+  - Desde el **Tablero** cualquiera (también caja) anota una *Falta producto*: crea el faltante (referencia *Tablero*)
+    y su tarjeta se cierra cuando se atiende. Ver *Tablero*.
 - Pendiente (en pausa): **adjuntar el escaneo de la factura** (PDF o foto) a la orden de compra. Hoy solo queda el
   N° (`invoice_ref`); la habilidad `/facturas` lee el escaneo en una carpeta temporal y no lo guarda. Idea: bucket
   **privado** `compras` (admin/almacén, enlaces firmados; no como `product-images`, que es público) y tabla
@@ -383,6 +385,51 @@ por RPC.
 - Si después se anula una venta, el cierre no cambia y la pantalla avisa que las ventas cambiaron. **Reabrir**
   (solo admin) borra el cierre para volver a cerrar. Historial de los últimos 30 días abajo.
 
+## Tablero (`/tablero`, todos los roles)
+
+Tareas, encargos y avisos del día a día que antes iban en papelitos o de palabra (migración `20261201000000_tablero`,
+tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y los datos que pide:
+
+| Tipo | Datos | Se cierra sola |
+|---|---|---|
+| **Tarea** / **Nota** | solo el texto | — |
+| **Falta producto** | producto (opcional), cantidad, quién lo pidió | al atenderse su faltante |
+| **Vuelto pendiente** | a quién y cuánto | — (*Entregado*) |
+| **Reponer estante** | producto, cantidad, ubicación | — |
+| **Contar** | producto y/o ubicación | — |
+| **Recibir pedido** | proveedor y orden de compra | al recibir la orden |
+| **Hacer cotización** | cliente | al guardar la cotización desde la tarjeta |
+| **Orden de compra** | proveedor (y la orden) | al enviar o recibir la orden |
+
+- **Estados**: Pendiente → En curso → Hecho (y de vuelta). En PC y tablet, tres columnas; en el celular, una pestaña por
+  estado. El ✓ de cada tarjeta la da por hecha (con *Deshacer*); tocarla abre el detalle para cambiar el estado, editar
+  o ir a la pantalla de la tarea. Pasar a *En curso* una tarjeta de cualquiera la asigna a quien la empezó. *Hecho*
+  muestra los últimos 7 días (`DONE_DAYS`); lo anterior queda en la base.
+- **Para quién**: una persona (`staff_directory()`, porque `profiles` solo deja ver el propio) o *Cualquiera*; en una de
+  cualquiera, *Me la llevo* la toma. **Para cuándo** (fecha opcional; vencida = abierta con fecha pasada, en rojo) y
+  **Urgente** (bandera, borde rojo, primero en la columna). Orden: urgentes, vencidas, por fecha, las nuevas primero.
+- **Personal**: solo la ven quien la anotó y la persona asignada; **ni el admin**. No sale en *Actividad*. Una *Falta*
+  siempre es del equipo (almacén tiene que verla).
+- **Filtros**: Todos / Para mí (mías y de cualquiera) / Para cualquiera / de una persona, y por tipo. Quedan en el equipo.
+- **Atajos** en el detalle: *Ver en Faltantes*, *Contar E1-N2* / *Abrir conteo*, *Abrir OC-0012*, *Crear orden*
+  (`/proveedores/ordenes/nueva?tarjeta=…&proveedor=…`: al guardarla queda enlazada) y *Hacer cotización* (abre el editor
+  con el cliente y la nota; al guardar, la tarjeta queda hecha y enlazada). Proveedor, orden y faltante solo se ven
+  como admin o almacén; la cotización, como admin o caja (RLS de cada tabla).
+- **Falta → Faltantes** (triggers `board_cards_falta`, `board_cards_sync_need`, `product_needs_to_board`): anotar una
+  falta, aunque sea un cajero, crea el faltante (`reference = 'Tablero'`, origen *Cliente* si se anotó quién lo pidió).
+  Editar la tarjeta lo corrige mientras esté pendiente; marcarla hecha lo atiende y reabrirla lo reabre; quitarla lo
+  descarta si nadie lo atendió. Al revés, cuando almacén lo atiende o llega en una orden recibida, la tarjeta se cierra.
+  Una falta no cambia de tipo y su `need_id` lo pone solo la base.
+- **Órdenes** (trigger `board_cards_on_po`): recibida cierra *Recibir pedido* y *Orden de compra* de esa orden; enviada
+  cierra *Orden de compra*.
+- **Permisos** (RLS + `board_cards_guard`): todos ven las del equipo y anotan para cualquiera. Editar o quitar: quien la
+  anotó o el admin (el admin no quita personales ajenas). Los demás solo cambian el estado, la toman si es de cualquiera
+  y le enlazan la orden o la cotización que hicieron desde ella.
+- Aviso en el menú: número de tarjetas abiertas **asignadas a mí** junto a *Tablero* (rojo si alguna es urgente o está
+  vencida) y un punto en *Más* del celular. Se refresca cada minuto.
+- *Actividad* (tipo *Tablero*): tarjeta anotada, hecha, reabierta y quitada (solo las del equipo; las faltas ya quedan
+  como faltante).
+
 ## Agenda (`/agenda`, todos los roles)
 
 Calendario de fechas importantes del negocio (migración `20261104210000_agenda`). Tipos, cada uno con su color e icono:
@@ -429,6 +476,7 @@ de la base, así queda todo lo que cambia, venga del POS, del celular o de SQL d
 - **Compras**: orden creada, precios pedidos, precios recibidos, pedido enviado, recibida (entró al stock), cancelada,
   devuelta a borrador y eliminada.
 - **Stock**: ajuste de un producto o conteo físico (una línea por conteo, con la diferencia y el stock final de cada producto).
+- **Tablero**: tarjeta anotada, hecha, reabierta y quitada (solo las del equipo, no las personales ni las faltas).
 
 Cada línea guarda el usuario (`auth.uid()`, o el cajero de la venta) y su nombre al momento; sin usuario se muestra
 *Sistema*. Las cargas de Claude (`/facturas`, `/stock`) fijan `app.origen = 'claude'` y salen marcadas «vía Claude».
