@@ -39,11 +39,14 @@
 @utility bottom-safe-3 { bottom: calc(0.75rem + var(--nav-h, 0px) + env(safe-area-inset-bottom)); }
 @utility bottom-safe-4 { bottom: calc(1rem + var(--nav-h, 0px) + env(safe-area-inset-bottom)); }
 @utility bottom-safe-20 { bottom: calc(5rem + var(--nav-h, 0px) + env(safe-area-inset-bottom)); }
-/* Debajo de la barra superior (solo existe desde md; en el celular se navega con las pestañas). */
+/* Debajo de la barra superior. ponytail: ya no hay barra superior (en escritorio es lateral), queda en 0. */
 @utility top-below-header { top: calc(var(--header-h) + env(safe-area-inset-top)); }
+/* Barras fijas de ancho completo: empiezan después de la barra lateral del escritorio (--side-w, ver Layout). */
+@utility inset-x-main { left: var(--side-w); right: 0; }
 
-:root { --header-h: 0px; }
-@media (min-width: 48rem) { :root { --header-h: 2.75rem; } }
+:root { --header-h: 0px; --side-w: 0px; }
+@media (min-width: 48rem) { :root { --side-w: 4rem; } }
+@media (min-width: 64rem) { :root { --side-w: 13rem; } }
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }

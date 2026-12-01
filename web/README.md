@@ -25,6 +25,11 @@ el mouse (solo en equipos con mouse) y se oscurece al tocarlo; el elegido no cam
 muestran la manito y un anillo de foco al navegar con teclado (`index.css`). Un filtro nuevo usa estas clases en
 lugar de repetir los colores.
 
+**Navegación** (`components/Layout.tsx`): en el celular, pestañas abajo (las de todos los días de cada rol + *Más*);
+en el escritorio, barra lateral con todas las secciones, sus avisos y *Salir* (en tablet solo íconos, desde 1024 px
+con nombres). Una barra fija de ancho completo usa `inset-x-main` (no `inset-x-0`) para no quedar debajo de la barra
+lateral.
+
 ## Puesta en marcha
 
 Proyecto Supabase: `la-constructora` (`fsrlcvuhcfbojbextoax`, región sa-east-1). Migraciones de
@@ -289,6 +294,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   el resto (y los productos sin categoría) a **Ferretería**. Para mover un producto de caja, cambia su categoría.
 - En **Ventas** se elige la caja arriba (queda guardada en el equipo). Cada caja tiene su color, su catálogo, sus
   categorías como filtros y su propio ticket (se puede dejar uno a medias y atender en la otra).
+- **Líneas del ticket**: foto del producto, nombre, cantidad y subtotal. Se quitan con la ✕ o, en el celular,
+  deslizándolas a la izquierda; las dos dan *Deshacer*.
 - **Vender sin stock en el sistema** (`features/pos/stock.ts`): no se bloquea (lo que está en el mostrador se vende), pero
   al agregar un producto cuyo ticket pasa lo que hay en el sistema sale un aviso (una vez por producto: «sin stock en el
   sistema» o «solo hay N»), y la línea del ticket lo dice mientras lo pase. Después de cobrar, el producto queda en negativo

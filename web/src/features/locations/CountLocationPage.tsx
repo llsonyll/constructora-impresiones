@@ -205,7 +205,7 @@ export default function CountLocationPage() {
         {!rows.length && <li className="p-6 text-center text-sm text-stone-500">Casillero vacío. Busca o escanea lo que hay en él.</li>}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t bg-white px-safe-3 pt-2 pb-safe-3 shadow">
+      <div className="fixed inset-x-main bottom-0 z-20 flex items-center gap-2 border-t bg-white px-safe-3 pt-2 pb-safe-3 shadow">
         <span className="min-w-0 flex-1 text-sm">
           {plan.lines.length} contado{plan.lines.length === 1 ? '' : 's'}
           {uncounted > 0 && <span className="text-stone-500"> · {uncounted} sin contar</span>}

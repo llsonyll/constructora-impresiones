@@ -19,8 +19,9 @@ import ProductImage from '@/components/ProductImage'
 import { igvBreakdown, money } from '@/lib/format'
 import { useOverlay } from '@/lib/overlay'
 import { useProductMatcher } from '@/hooks/use-product-search'
-import type { Caja, Category, PaymentMethod, Product } from '@/types/domain'
+import type { Caja, CartLine, Category, PaymentMethod, Product } from '@/types/domain'
 import { useCarts } from './useCart'
+import SwipeRow from './SwipeRow'
 import { checkout } from './checkout'
 import QtyPad from './QtyPad'
 import PresentationPicker, { type PickedLine } from './PresentationPicker'
@@ -198,6 +199,15 @@ export default function PosPage() {
     }
   }
 
+  /** Quitar una línea (✕ o deslizando): con Deshacer, porque deslizar sin querer es fácil. */
+  function removeLine(l: CartLine) {
+    dispatch({ type: 'remove', key: l.key })
+    const undo = () => l.product_id
+      ? dispatch({ type: 'addLine', product_id: l.product_id, description: l.description, qty: l.qty, unit_price: l.unit_price, factor: l.factor })
+      : dispatch({ type: 'addCustom', description: l.description, qty: l.qty, unit_price: l.unit_price })
+    toast(`Quitado: ${l.description}`, { id: 'pos', action: { label: 'Deshacer', onClick: undo } })
+  }
+
   const count = lines.length
   const countOf = (c: Caja) => carts[c].lines.length
 
@@ -367,25 +377,34 @@ export default function PosPage() {
               <button aria-label="Quitar lo devuelto" onClick={() => dispatch({ type: 'remove', key: l.key })} className="-mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
             </li>
           ) : (
-            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm">
-              <span className="min-w-0 flex-1 break-words">{l.description}
-                {(() => {
-                  // Más de lo que hay en el sistema: se cobra igual, pero queda a la vista (y el producto, para contar).
-                  const p = l.product_id ? products.find(x => x.id === l.product_id) : undefined
-                  return p && overStock(p, inTicket(lines, p.id)) && (
-                    <span className="block text-xs text-amber-700">Sin stock suficiente en el sistema (hay {Math.max(p.stock, 0)} {p.unit})</span>
-                  )
-                })()}
-              </span>
-              <div className="flex items-center rounded border">
-                <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty - 1 })} aria-label="Menos">−</button>
-                <input type="number" min={0} step="any" value={l.qty} className="min-h-11 w-12 border-x text-center text-base"
-                       onChange={e => dispatch({ type: 'setQty', key: l.key, qty: Number(e.target.value) })} />
-                <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty + 1 })} aria-label="Más">+</button>
-              </div>
-              <span className="w-16 shrink-0 text-right">{money(l.qty * l.unit_price)}</span>
-              <button aria-label="Quitar" onClick={() => dispatch({ type: 'remove', key: l.key })} className="-mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
-            </li>
+            (() => {
+              // Más de lo que hay en el sistema: se cobra igual, pero queda a la vista (y el producto, para contar).
+              const p = l.product_id ? products.find(x => x.id === l.product_id) : undefined
+              return (
+                <SwipeRow key={l.key} onRemove={() => removeLine(l)} className="flex gap-2.5 py-2 text-sm">
+                  <ProductImage path={p?.image_path} size="xs" className="size-12 shrink-0 rounded-md" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start">
+                      <span className="min-w-0 flex-1 break-words font-medium">{l.description}
+                        {p && overStock(p, inTicket(lines, p.id)) && (
+                          <span className="block text-xs font-normal text-amber-700">Sin stock suficiente en el sistema (hay {Math.max(p.stock, 0)} {p.unit})</span>
+                        )}
+                      </span>
+                      <button aria-label="Quitar" onClick={() => removeLine(l)} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <div className="flex items-center rounded-lg border">
+                        <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty - 1 })} aria-label="Menos">−</button>
+                        <input type="number" min={0} step="any" value={l.qty} aria-label="Cantidad" className="min-h-11 w-12 border-x text-center text-base"
+                               onChange={e => dispatch({ type: 'setQty', key: l.key, qty: Number(e.target.value) })} />
+                        <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty + 1 })} aria-label="Más">+</button>
+                      </div>
+                      <span className="font-semibold tabular-nums">{money(l.qty * l.unit_price)}</span>
+                    </div>
+                  </div>
+                </SwipeRow>
+              )
+            })()
           ))}
           {!lines.length && <li className="py-4 text-center text-sm text-stone-500">Ticket vacío</li>}
         </ul>
