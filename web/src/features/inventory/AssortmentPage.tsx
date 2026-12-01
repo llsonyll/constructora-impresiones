@@ -248,7 +248,7 @@ export default function AssortmentPage() {
       )}
 
       {selected.length > 0 && (
-        <div className="fixed inset-x-0 bottom-safe-4 z-20 mx-auto flex max-w-5xl items-center gap-2 px-3 md:px-4">
+        <div className="fixed inset-x-main bottom-safe-4 z-20 mx-auto flex max-w-5xl items-center gap-2 px-3 md:px-4">
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-stone-900 p-2 pl-4 text-white shadow-lg">
             <span className="mr-auto min-w-0 text-sm leading-tight">
               <b className="text-base">{selected.length}</b> producto{selected.length !== 1 && 's'}

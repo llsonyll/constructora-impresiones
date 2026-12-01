@@ -87,7 +87,7 @@ export default function PricingPage() {
   const panelProduct = panel ? byId.get(panel.id) : undefined
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-below-header z-20 bg-stone-950 text-white">
+    <div className="fixed inset-x-main bottom-0 top-below-header z-20 bg-stone-950 text-white">
       <div className="mx-auto h-full max-w-md">
         {/* Controles superpuestos */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto max-w-md bg-gradient-to-b from-black/70 to-transparent pb-6">

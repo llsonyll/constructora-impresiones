@@ -556,7 +556,7 @@ export default function PurchaseOrderPage() {
 
       {/* Acciones */}
       {!receipt && (
-        <div className="fixed inset-x-0 bottom-0 z-20 space-y-2 border-t bg-white px-safe-3 pt-3 pb-safe-3 shadow">
+        <div className="fixed inset-x-main bottom-0 z-20 space-y-2 border-t bg-white px-safe-3 pt-3 pb-safe-3 shadow">
           {actionError && <p className="text-sm text-red-600">{actionError}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-auto text-sm">{form.lines.length} productos · <strong>{money(total)}</strong>

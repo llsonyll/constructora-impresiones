@@ -113,7 +113,7 @@ export default function StockCountPage() {
         })}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_auto] items-center gap-2 border-t bg-white px-safe-3 pt-2 pb-safe-3 shadow
+      <div className="fixed inset-x-main bottom-0 z-20 grid grid-cols-[1fr_auto] items-center gap-2 border-t bg-white px-safe-3 pt-2 pb-safe-3 shadow
                       md:flex">
         <span className="text-sm">{entered.length} contados · {changes} con diferencia</span>
         <button onClick={() => { if (confirm('¿Borrar todo lo ingresado?')) { setCounts({}); setTimes({}) } }} className="min-h-11 rounded-lg border px-3 text-sm md:order-last">Limpiar</button>

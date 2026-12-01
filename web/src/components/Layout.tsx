@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import { CalendarClock, CalendarDays, ChartColumn, Ellipsis, FileText, History, LogOut, MapPin, Package, ShoppingCart, SquareKanban, Truck, Wallet, type LucideIcon } from 'lucide-react'
 import { Toaster } from 'sonner'
@@ -66,11 +66,11 @@ export default function Layout() {
     '/agenda': { count: agenda.overdue.length + agenda.today.length, red: agenda.overdue.length > 0 },
     '/tablero': board,
   }
-  const badge = (to: string) => {
+  const badge = (to: string, className?: string) => {
     const a = alerts[to]
     return a && a.count > 0 && (
       <span className={cn('ml-1 inline-grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-5 text-white',
-                          a.red ? 'bg-red-600' : 'bg-amber-600')}
+                          a.red ? 'bg-red-600' : 'bg-amber-600', className)}
             aria-label={`${a.count} pendientes`}>{a.count}</span>
     )
   }
@@ -84,19 +84,36 @@ export default function Layout() {
       {/* Celular: sin barra superior; solo el color de la marca detrás de la hora y el notch. */}
       <div aria-hidden className="sticky top-0 z-10 h-[env(safe-area-inset-top)] bg-amber-800 md:hidden print:hidden" />
 
-      <header className="sticky top-0 z-10 flex items-center gap-3 bg-amber-800 pt-safe px-safe-3 text-white max-md:hidden print:hidden">
-        <strong>La Constructora</strong>
-        <nav className="flex flex-1 gap-3 overflow-x-auto text-sm">
-          {mine.map(n => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/inventario' && mine.some(s => s.to === '/inventario/ubicaciones')}
-                     className={({ isActive }) => `flex min-h-11 shrink-0 items-center px-1 ${isActive ? 'underline' : 'opacity-80'}`}>{n.label}{badge(n.to)}</NavLink>
-          ))}
+      {/* Escritorio: barra lateral. En tablet solo íconos (el POS necesita el ancho); desde lg, con nombres. */}
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-[var(--side-w)] flex-col bg-amber-800 pt-safe text-white max-md:hidden print:hidden">
+        <div className="flex h-14 shrink-0 items-center justify-center font-semibold lg:justify-start lg:px-4" title="La Constructora">
+          <span className="lg:hidden">LC</span><span className="max-lg:hidden">La Constructora</span>
+        </div>
+        <nav aria-label="Secciones" className="flex-1 space-y-0.5 overflow-y-auto px-2">
+          {mine.map(s => {
+            const active = current === s
+            return (
+              <Link key={s.to} to={s.to} aria-current={active ? 'page' : undefined} title={s.label}
+                    className={cn('relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm max-lg:justify-center',
+                                  active ? 'bg-white/15 font-semibold' : 'opacity-80 hover:bg-white/10 hover:opacity-100')}>
+                <s.icon className="size-5 shrink-0" strokeWidth={active ? 2.25 : 1.75} />
+                <span className="flex-1 max-lg:sr-only">{s.label}</span>
+                {badge(s.to, 'max-lg:absolute max-lg:top-0.5 max-lg:right-0.5')}
+              </Link>
+            )
+          })}
         </nav>
-        <span className="text-xs">{profile?.full_name} · {profile?.role}</span>
-        <button className="min-h-11 shrink-0 px-1 text-xs underline" onClick={() => signOut()}>Salir</button>
-      </header>
+        <div className="border-t border-white/15 p-2">
+          <div className="truncate px-3 pt-1 text-sm max-lg:hidden">{profile?.full_name}</div>
+          <div className="px-3 pb-1 text-xs opacity-70 max-lg:hidden">{profile && ROLE_LABEL[profile.role]}</div>
+          <button onClick={() => signOut()} title="Salir"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm opacity-80 hover:bg-white/10 hover:opacity-100 max-lg:justify-center">
+            <LogOut className="size-5 shrink-0" /><span className="max-lg:sr-only">Salir</span>
+          </button>
+        </div>
+      </aside>
 
-      <div className="pb-[var(--nav-h,0px)] print:pb-0">
+      <div className="pb-[var(--nav-h,0px)] md:pl-[var(--side-w)] print:p-0">
         <ErrorBoundary
           key={pathname}
           fallback={(error, reset) => (
