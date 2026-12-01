@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import ErrorBoundary from '@/components/ErrorBoundary'
-import { CalendarClock, CalendarDays, ChartColumn, Ellipsis, FileText, History, LogOut, MapPin, Package, ShoppingCart, Truck, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarClock, CalendarDays, ChartColumn, Ellipsis, FileText, History, LogOut, MapPin, Package, ShoppingCart, SquareKanban, Truck, Wallet, type LucideIcon } from 'lucide-react'
 import { Toaster } from 'sonner'
 import Sheet from '@/components/Sheet'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useAgendaAlerts } from '@/features/agenda/api'
+import { useBoardAlerts } from '@/features/board/api'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/types/domain'
 
@@ -20,6 +21,7 @@ const SECTIONS: Section[] = [
   { to: '/inventario/ubicaciones', label: 'Ubicaciones', icon: MapPin, roles: ['admin', 'cajero', 'almacen'] },
   { to: '/proveedores', label: 'Proveedores', icon: Truck, roles: ['admin', 'almacen'] },
   { to: '/documentos', label: 'Documentos', icon: FileText, roles: ['admin', 'cajero'] },
+  { to: '/tablero', label: 'Tablero', icon: SquareKanban, roles: ['admin', 'cajero', 'almacen'] },
   { to: '/agenda', label: 'Agenda', icon: CalendarClock, roles: ['admin', 'cajero', 'almacen'] },
   { to: '/actividad', label: 'Actividad', icon: History, roles: ['admin'] },
 ]
@@ -57,14 +59,23 @@ export default function Layout() {
   const current = sectionOf(pathname, mine)
   const showTabs = !FOCUSED.some(r => r.test(pathname))
   const closeMore = () => { setMoreOpen(false); setConfirmOut(false) }
-  // Aviso de la agenda: vencidos y de hoy sin marcar.
+  // Avisos del menú. Agenda: vencidos y de hoy sin marcar. Tablero: lo abierto asignado a mí (rojo si hay urgente o vencido).
   const agenda = useAgendaAlerts(!!profile)
-  const agendaCount = agenda.overdue.length + agenda.today.length
-  const badge = (to: string) => to === '/agenda' && agendaCount > 0 && (
-    <span className={cn('ml-1 inline-grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-5 text-white',
-                        agenda.overdue.length ? 'bg-red-600' : 'bg-amber-600')}
-          aria-label={`${agendaCount} pendientes`}>{agendaCount}</span>
-  )
+  const board = useBoardAlerts(!!profile)
+  const alerts: Record<string, { count: number; red: boolean }> = {
+    '/agenda': { count: agenda.overdue.length + agenda.today.length, red: agenda.overdue.length > 0 },
+    '/tablero': board,
+  }
+  const badge = (to: string) => {
+    const a = alerts[to]
+    return a && a.count > 0 && (
+      <span className={cn('ml-1 inline-grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-5 text-white',
+                          a.red ? 'bg-red-600' : 'bg-amber-600')}
+            aria-label={`${a.count} pendientes`}>{a.count}</span>
+    )
+  }
+  // Punto en "Más" del celular si alguna sección de ahí tiene aviso.
+  const moreAlerts = more.map(s => alerts[s.to]).filter(a => a && a.count > 0)
 
   return (
     // --nav-h: alto de las pestañas inferiores; las barras flotantes (bottom-safe-*) se ponen encima.
@@ -127,8 +138,8 @@ export default function Layout() {
                                 current && more.includes(current) ? 'font-semibold text-amber-800' : 'text-stone-500')}>
             <span className="relative">
               <Ellipsis className="size-6" />
-              {more.some(s => s.to === '/agenda') && agendaCount > 0 && (
-                <span aria-hidden className={cn('absolute -right-1 -top-0.5 size-2.5 rounded-full ring-2 ring-white', agenda.overdue.length ? 'bg-red-600' : 'bg-amber-600')} />
+              {moreAlerts.length > 0 && (
+                <span aria-hidden className={cn('absolute -right-1 -top-0.5 size-2.5 rounded-full ring-2 ring-white', moreAlerts.some(a => a.red) ? 'bg-red-600' : 'bg-amber-600')} />
               )}
             </span>Más
           </button>

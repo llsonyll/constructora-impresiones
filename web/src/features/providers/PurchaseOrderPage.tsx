@@ -17,6 +17,7 @@ import {
 import ReceiptSummary from './ReceiptSummary'
 import SendOrderSheet, { type SendKind } from './SendOrderSheet'
 import { fetchNeedsByIds, linkNeedsToOrder, needKeys } from '@/features/needs/api'
+import { boardKeys, linkCardToOrder } from '@/features/board/api'
 
 // Arriba: abajo está la barra de acciones de la orden.
 const flashMsg = (text: string) => toast(text, { id: 'orden', position: 'top-center' })
@@ -54,6 +55,8 @@ export default function PurchaseOrderPage() {
   // Faltantes con los que se arma esta orden (?faltantes=1,2,3 desde Proveedores → Faltantes): al guardarla quedan enlazados.
   const needIds = useMemo(() => (isNew ? (params.get('faltantes') ?? '').split(',').map(Number).filter(n => n > 0) : []),
                           [isNew, params])
+  // Tarjeta «Orden de compra» del tablero (?tarjeta=…): al guardar la orden queda enlazada y se cierra al enviarla.
+  const cardId = isNew ? params.get('tarjeta') : null
 
   const { data: order, isLoading, error: loadError } = usePurchaseOrder(isNew ? undefined : routeId)
   const { data: products = [] } = useInventory()
@@ -250,6 +253,11 @@ export default function PurchaseOrderPage() {
         await linkNeedsToOrder(needIds, id)
         qc.invalidateQueries({ queryKey: needKeys.all })
       }
+      if (isNew && cardId) {
+        // La orden ya está guardada: si el enlace falla, solo se avisa.
+        await linkCardToOrder(cardId, id).catch(() => flashMsg('La orden se guardó, pero no se pudo enlazar a la tarjeta del tablero'))
+        qc.invalidateQueries({ queryKey: boardKeys.all })
+      }
       if (isNew) { loadedFor.current = id; navigate(`/proveedores/ordenes/${id}`, { replace: true }) }
       return id
     } catch (e) { setActionError(friendlyPoError(e)); return null }
@@ -336,7 +344,7 @@ export default function PurchaseOrderPage() {
     navigate('/proveedores', { replace: true })
   })
 
-  const back = () => { if (!dirty || confirm('Tienes cambios sin guardar. ¿Salir igual?')) navigate(needIds.length ? '/proveedores?tab=faltantes' : '/proveedores') }
+  const back = () => { if (!dirty || confirm('Tienes cambios sin guardar. ¿Salir igual?')) navigate(cardId ? '/tablero' : needIds.length ? '/proveedores?tab=faltantes' : '/proveedores') }
 
   const ref = !isNew && order ? ` (${poLabel(order.number)})` : ''
   const waText = (kind: SendKind) => [
