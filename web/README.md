@@ -321,7 +321,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   caja), por categoría y tabla caja × turno. Filtro por caja.
 - Filtros por turno, medio de pago y cajero (solo admin). RLS: el cajero ve solo sus ventas; el admin, todas.
 - Incluye las ventas que siguen en la cola del equipo (⏳ por sincronizar) y se actualiza en vivo (Realtime en `sales`).
-- Detalle de cada venta al tocarla; **Anular venta** solo admin (`void_sale`, repone el stock). Las anuladas no suman y
+- Detalle de cada venta al tocarla, con **Ticket** (reimprimirlo por la ticketera o en PDF; una venta en la cola sale
+  «por sincronizar», una anulada con *ANULADO*); **Anular venta** solo admin (`void_sale`, repone el stock). Las anuladas no suman y
   se pueden ver con *Ver anuladas*.
 - **Cambio / devolución** en el detalle de una venta de los últimos 7 días (ver la sección siguiente). Los cambios llevan
   la etiqueta *cambio* o *devolución* y sus líneas devueltas en rojo con ↩; la venta original queda *con devolución* y
@@ -379,13 +380,54 @@ por RPC.
   (el comprobante válido es el PDF de SOL). El cajero registra en sus ventas; **Quitar registro** solo admin
   (`void_document`; no la anula en SUNAT). En *Hoy* cada venta muestra su comprobante (p. ej. *Boleta EB01-15*), hay
   filtro *Con / Sin boleta ni factura* y, al anular una venta con comprobante, se avisa que hay que anularlo también en SOL.
-- Cada documento se ve como hoja A4: **Imprimir / PDF** (`window.print`; al imprimir se ocultan barras y botones) y
+- Cada documento se ve como hoja A4: **Imprimir A4 / PDF** (`window.print`; al imprimir se ocultan barras y botones),
+  **Ticket** (el mismo documento en 80 mm por la ticketera, o en PDF de 80 mm si esta PC no tiene; ver *Ticketera*) y
   **WhatsApp** (texto con el detalle, al celular del cliente si tiene 9 dígitos). **Anular** (`void_document`):
   cotizaciones admin y cajero; notas de venta solo admin.
 - Encabezado y pie: tabla `business_info` (nombre, RUC, dirección, teléfono, pie), editable por el admin con el botón
   del edificio en *Documentos*.
 - Pendiente (en pausa): emisión electrónica de boletas y facturas desde la app vía OSE/PSE; `documents` ya tiene
   `sunat_status` y `external_id`.
+
+## Ticketera (tickets de 80 mm)
+
+Tickets en una ticketera térmica ESC/POS (Xprinter, Epson y compatibles) conectada a la PC de la tienda, con respaldo en
+PDF de 80 mm desde el navegador. Lógica en `features/ticketera/`; la cola y el envío, en el agente local
+(`collector-agent/src/ticketera`, ver su README).
+
+| Documento | Dónde |
+|---|---|
+| Ticket de venta (y de un cambio o devolución) | Al cobrar en Ventas (automático si está activado; si no, botón *Ticket* del aviso) y en *Hoy* → detalle |
+| Cotización, nota de venta | Botón *Ticket* del documento (la hoja A4 sigue igual) |
+| Cierre de caja | *Imprimir cierre* en el turno cerrado |
+| Prueba | Pantalla *Ticketera* |
+
+- **Un modelo, dos salidas**: cada ticket es una lista de bloques (`bloques.ts`: texto, fila descripción/importe,
+  separador, espacio) que se maqueta en líneas de letra fija según las columnas (48 / 42 en 80 mm, 32 en 58 mm). De
+  esas mismas líneas salen los bytes ESC/POS (`escpos.ts`) y la página HTML de 80 mm para el PDF (`html.ts`, una página
+  por ticket con su alto): lo que se ve en el PDF es lo que sale en el papel. Los documentos se arman en `tickets.ts` y
+  se traducen desde ventas, documentos y cierres en `desde.ts`.
+- **Acentos**: página de códigos CP850 (la más compatible) o WPC1252, configurable. Lo que no está en la página se
+  reemplaza por un equivalente (— → -, … → ...) o la letra sin tilde (`codificacion.ts`).
+- El ticket de venta es **interno, no comprobante de pago**: no desglosa IGV y lleva la misma leyenda que la nota de
+  venta (`NOTE_DISCLAIMER`, en `tickets.ts`). Si la venta tiene boleta o factura de SOL anotada, la nombra. La cotización
+  sí desglosa op. gravada e IGV, como su hoja A4.
+- **Quién imprime**: el navegador arma los bytes y se los manda al agente de **esa misma PC** (`localhost:4000/ticketera`),
+  que los guarda en su cola y los envía. En un equipo sin agente (otra PC, el celular) o sin ticketera configurada,
+  todo sale en PDF de 80 mm (iframe oculto e `print()`; si el navegador lo bloquea, el aviso ofrece *Abrir*). Si el
+  agente no recibe un ticket, también sale en PDF: nunca se pierde.
+- **Al cobrar**: con *Imprimir el ticket al cobrar* activado, la venta espera unos segundos su número (si hay
+  internet; si no, sale «por sincronizar») y el ticket va solo a la ticketera; el aviso solo informa. Reimprimir el
+  mismo documento antes de que salga reemplaza el trabajo pendiente (un doble toque no imprime dos veces).
+- **Estado** (`TicketeraProvider`, consulta al agente cada 5 s si responde, cada minuto si no): en Ventas, junto al
+  total, *Ticketera lista* o, si falla, el aviso «⚠️ La ticketera no responde. Se reintenta sola cada pocos segundos.
+  Revise que esté encendida, con papel y conectada».
+- **Pantalla *Ticketera*** (`/ticketera`, solo admin, en la PC de la ticketera): conexión (sin ticketera, puerto COM
+  para Bluetooth o USB-serie, impresora de Windows, red con IP, archivo de prueba), *Buscar dispositivos*, columnas,
+  página de códigos, si corta el papel, imprimir al cobrar y copias del ticket de venta (1–3); *Imprimir prueba*,
+  *Prueba en PDF* y la cola con *Reintentar* y *Cancelar*. Los ajustes los guarda el **agente** (son de esa PC), no la
+  base. El encabezado sale de *Datos del negocio* (Documentos), guardado en el equipo para imprimir sin internet.
+- Pendiente: logo e imagen QR (`GS v 0`) cuando haya un logo en blanco y negro o emisión electrónica con QR.
 
 ## Cierre de caja (`/caja`)
 
@@ -400,6 +442,8 @@ por RPC.
   de ese turno sin sincronizar.
 - Si después se anula una venta, el cierre no cambia y la pantalla avisa que las ventas cambiaron. **Reabrir**
   (solo admin) borra el cierre para volver a cerrar. Historial de los últimos 30 días abajo.
+- **Imprimir cierre** en un turno cerrado: el resumen (ventas por medio de pago, gastos, esperado, contado, cuadra /
+  sobra / falta, nota y línea de firma) por la ticketera o en PDF de 80 mm.
 
 ## Tablero (`/tablero`, todos los roles)
 

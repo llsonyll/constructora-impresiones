@@ -9,6 +9,8 @@ import { CAJAS, CAJA_LABEL, CAJA_THEME } from '@/lib/caja'
 import { chip, segmentIdle } from '@/lib/chip'
 import { currentShift, money, round2 } from '@/lib/format'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import { impresionCierre } from '@/features/ticketera/desde'
 import {
   type CashClosure, type CashExpense, friendlyCashError, useAddExpense, useCloseCash, useClosures, useDeleteExpense, useExpenses, useReopenCash,
 } from './api'
@@ -231,6 +233,7 @@ function OpenShift({ caja, day, shift, total, count, byMethod, cash, expected, p
 
 function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: CashClosure; liveTotal: number; closedBy: string; canReopen: boolean }) {
   const reopen = useReopenCash()
+  const ticketera = useTicketera()
   const [error, setError] = useState('')
   const changed = Math.abs(liveTotal - c.total_sales) >= 0.005
   async function onReopen() {
@@ -261,9 +264,14 @@ function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: C
         </p>
       )}
       {error && <p className="text-red-600">{error}</p>}
-      {canReopen && (
-        <button onClick={onReopen} disabled={reopen.isPending} className="min-h-11 rounded-lg border px-3 text-sm">Reabrir turno</button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => void ticketera.imprimir(impresionCierre(c, ticketera.negocio, closedBy))} className="min-h-11 rounded-lg border px-3 text-sm">
+          Imprimir cierre{ticketera.activa ? '' : ' (PDF)'}
+        </button>
+        {canReopen && (
+          <button onClick={onReopen} disabled={reopen.isPending} className="min-h-11 rounded-lg border px-3 text-sm">Reabrir turno</button>
+        )}
+      </div>
     </section>
   )
 }

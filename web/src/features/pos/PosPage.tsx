@@ -19,7 +19,7 @@ import ProductImage from '@/components/ProductImage'
 import { igvBreakdown, money } from '@/lib/format'
 import { useOverlay } from '@/lib/overlay'
 import { useProductMatcher } from '@/hooks/use-product-search'
-import type { Caja, CartLine, Category, PaymentMethod, Product } from '@/types/domain'
+import type { Caja, CartLine, Category, PaymentMethod, PendingSale, Product } from '@/types/domain'
 import { useCarts } from './useCart'
 import SwipeRow from './SwipeRow'
 import { checkout } from './checkout'
@@ -30,6 +30,9 @@ import ReturnSheet from './ReturnSheet'
 import { ticketKind } from './returns'
 import { inTicket, overStock, stockWarning } from './stock'
 import type { QuoteFromTicket } from '@/features/documents/QuoteEditorPage'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import TicketeraAviso from '@/features/ticketera/TicketeraAviso'
+import { impresionVenta, numeroDeVenta } from '@/features/ticketera/desde'
 
 const METHODS: { id: PaymentMethod; label: string }[] = [
   { id: 'efectivo', label: 'Efectivo' }, { id: 'yape', label: 'Yape' },
@@ -64,6 +67,7 @@ export default function PosPage() {
   const [detailFor, setDetailFor] = useState<Product | null>(null)
   const [returnOpen, setReturnOpen] = useState(false)
   const agent = usePrintAgent()
+  const ticketera = useTicketera()
   // Bloqueo síncrono contra el doble toque: el estado `paying` recién se aplica en el siguiente render.
   const payingRef = useRef(false)
   // Un id por ticket: si el cobro se reintenta, se reutiliza y no se duplica la venta.
@@ -185,18 +189,28 @@ export default function PosPage() {
     try {
       // Ticket cargado desde una cotización: la venta lleva su cliente y queda enlazada a ella.
       const extra = quote ? { quote_id: quote.id, customer_name: quote.customer_name ?? undefined, customer_doc: quote.customer_doc ?? undefined } : {}
-      await checkout(lines, caja, method, extra, ids[caja]!)
+      const sale = await checkout(lines, caja, method, extra, ids[caja]!)
       ids[caja] = null
       dispatch({ type: 'clear' })
       setTicketOpen(false)
-      toast.success(kind === 'venta' ? `Venta registrada en ${CAJA_LABEL[caja]}`
-        : kind === 'cambio' ? 'Cambio registrado' : 'Devolución registrada', { id: 'pos' })
+      const msg = kind === 'venta' ? `Venta registrada en ${CAJA_LABEL[caja]}` : kind === 'cambio' ? 'Cambio registrado' : 'Devolución registrada'
+      // Con la ticketera imprimiendo sola, solo se informa; si no, el aviso ofrece el ticket (ticketera o PDF).
+      const auto = ticketera.activa && !!ticketera.ajustes?.alCobrar
+      if (auto) void printSale(sale, true)
+      toast.success(auto ? `${msg} · 🖨️ ticket a la ticketera` : msg,
+                    { id: 'pos', action: auto ? undefined : { label: 'Ticket', onClick: () => void printSale(sale, false) } })
     } catch {
       toast.error('No se pudo registrar la venta. Intenta de nuevo.', { id: 'pos' })
     } finally {
       payingRef.current = false
       setPaying(false)
     }
+  }
+
+  /** Ticket de una venta recién cobrada: espera unos segundos su número (si hay internet) y lo imprime. */
+  async function printSale(sale: PendingSale, silencioso: boolean) {
+    const number = await numeroDeVenta(sale.id)
+    await ticketera.imprimir({ ...impresionVenta({ ...sale, number }, ticketera.negocio, profile?.full_name), silencioso })
   }
 
   /** Quitar una línea (✕ o deslizando): con Deshacer, porque deslizar sin querer es fácil. */
@@ -442,6 +456,7 @@ export default function PosPage() {
         <div className="flex items-baseline justify-between text-lg font-semibold">
           <span>Total</span><span>{money(total)}</span>
         </div>
+        <TicketeraAviso />
         {blockedReturn && <p className="text-xs text-rose-700">Solo el administrador registra devoluciones de dinero sin cambio.</p>}
         <button disabled={!lines.length || paying || blockedReturn} onClick={pay} aria-busy={paying}
                 className={`w-full rounded-lg p-3 font-medium text-white disabled:opacity-40 ${total < 0 ? 'bg-rose-700' : theme.solid}`}>

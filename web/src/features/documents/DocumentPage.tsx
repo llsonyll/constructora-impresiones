@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
-import { MessageCircle, Pencil, Printer, ShoppingCart } from 'lucide-react'
+import { MessageCircle, Pencil, Printer, ReceiptText, ShoppingCart } from 'lucide-react'
 import { toast } from 'sonner'
 import PageHeader from '@/components/PageHeader'
 import { localDb } from '@/db/local'
@@ -7,6 +7,8 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { PAYMENT_LABEL } from '@/features/sales/api'
 import { useCarts } from '@/features/pos/useCart'
 import { CAJA_LABEL, cajaOf, saveCajaPref } from '@/lib/caja'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import { impresionDocumento } from '@/features/ticketera/desde'
 import { igvBreakdown, money } from '@/lib/format'
 import type { Caja } from '@/types/domain'
 import {
@@ -23,6 +25,7 @@ export default function DocumentPage() {
   const { data: biz } = useBusinessInfo()
   const voidDoc = useVoidDocument()
   const carts = useCarts()
+  const ticketera = useTicketera()
 
   if (isLoading) return <p className="p-6 text-stone-500">Cargando…</p>
   if (error || !doc) return <p className="p-6 text-red-600">No se pudo abrir el documento{error ? `: ${friendlyDocError(error)}` : ''}.</p>
@@ -80,7 +83,10 @@ export default function DocumentPage() {
               <ShoppingCart className="size-4" />Pasar a venta
             </button>
           )}
-          <button onClick={() => window.print()} className={btn}><Printer className="size-4" />Imprimir / PDF</button>
+          <button onClick={() => window.print()} className={btn}><Printer className="size-4" />Imprimir A4 / PDF</button>
+          <button onClick={() => void ticketera.imprimir(impresionDocumento(doc, ticketera.negocio))} className={btn}>
+            <ReceiptText className="size-4" />Ticket{ticketera.activa ? '' : ' 80 mm (PDF)'}
+          </button>
           <a href={whatsappUrl(shareText(doc, biz), doc.payload.phone)} target="_blank" rel="noreferrer" className={btn}>
             <MessageCircle className="size-4" />WhatsApp
           </a>

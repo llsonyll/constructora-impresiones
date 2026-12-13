@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import { todayLocal } from '@/features/sales/api'
 import type { Caja, PaymentMethod } from '@/types/domain'
+import { NOTE_DISCLAIMER } from '@/features/ticketera/tickets'
 
 export type DocType = 'cotizacion' | 'nota_venta'
 
@@ -37,8 +38,8 @@ export interface SaleReceipt { id: string; type: ReceiptType; series: string; nu
 /** EB01-15 (sin ceros a la izquierda, como lo muestra SOL). */
 export const receiptNumber = (r: Pick<SaleReceipt, 'series' | 'number'>) => `${r.series}-${r.number}`
 
-/** Leyenda de la nota de venta: es un documento interno, no un comprobante de pago. */
-export const NOTE_DISCLAIMER = 'No válido como comprobante de pago. Solicite su boleta o factura.'
+/** Leyenda de la nota de venta: es un documento interno, no un comprobante de pago (la misma va en el ticket). */
+export { NOTE_DISCLAIMER }
 
 export interface BusinessInfo { name: string; ruc: string | null; address: string | null; phone: string | null; footer: string | null }
 

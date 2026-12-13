@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import ErrorBoundary from '@/components/ErrorBoundary'
-import { CalendarClock, CalendarDays, ChartColumn, Ellipsis, FileText, History, LogOut, MapPin, Package, ShoppingCart, SquareKanban, Truck, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarClock, CalendarDays, ChartColumn, Ellipsis, FileText, History, LogOut, MapPin, Package, Printer, ShoppingCart, SquareKanban, Truck, Wallet, type LucideIcon } from 'lucide-react'
 import { Toaster } from 'sonner'
 import Sheet from '@/components/Sheet'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -24,6 +24,7 @@ const SECTIONS: Section[] = [
   { to: '/tablero', label: 'Tablero', icon: SquareKanban, roles: ['admin', 'cajero', 'almacen'] },
   { to: '/agenda', label: 'Agenda', icon: CalendarClock, roles: ['admin', 'cajero', 'almacen'] },
   { to: '/actividad', label: 'Actividad', icon: History, roles: ['admin'] },
+  { to: '/ticketera', label: 'Ticketera', icon: Printer, roles: ['admin'] },
 ]
 
 /** Pestañas inferiores del celular: lo de todos los días de cada rol. El resto va en "Más". */

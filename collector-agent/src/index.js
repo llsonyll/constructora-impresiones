@@ -4,6 +4,7 @@ const { createPoller } = require('./snmpKonica');
 const { createWatcher } = require('./papercutWatcher');
 const { createLocalServer } = require('./localServer');
 const { createJobBuffer } = require('./jobBuffer');
+const { createTicketera } = require('./ticketera');
 
 const configPath = path.join(__dirname, '..', 'config.json');
 if (!fs.existsSync(configPath)) {
@@ -49,7 +50,11 @@ async function revisarAhora() {
   return nuevos;
 }
 
-createLocalServer(config, { log, jobBuffer, revisarAhora });
+// Ticketera térmica: cola persistente en state/ticketera (ajustes, trabajos y bytes de cada ticket).
+const ticketera = createTicketera({ dir: path.join(config.statePath, 'ticketera'), log });
+ticketera.iniciar();
+
+createLocalServer(config, { log, jobBuffer, revisarAhora, ticketera });
 
 log('Agente de captura iniciado (modo local).');
 

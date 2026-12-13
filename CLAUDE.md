@@ -12,10 +12,10 @@ cada pantalla. Este archivo solo reúne lo que vale para todo el proyecto.
 | Ruta | Qué es |
 |---|---|
 | `web/` | POS: React 18 + TS + Vite + Tailwind 4 + TanStack Query + Dexie (offline) + Supabase. PWA en Vercel. |
-| `web/src/features/<módulo>/` | Un directorio por módulo (`pos`, `inventory`, `providers`, `cash`, `documents`, `print`…), con su `api.ts`. |
+| `web/src/features/<módulo>/` | Un directorio por módulo (`pos`, `inventory`, `providers`, `cash`, `documents`, `print` = trabajos de copias, `ticketera` = tickets de 80 mm…), con su `api.ts`. |
 | `supabase/migrations/` | Esquema, RPC, triggers y RLS. **Fuente de verdad del modelo.** |
 | `scripts/sql/` | Correcciones de datos de una sola vez; se corren a mano en el SQL Editor. No son migraciones. |
-| `collector-agent/` | Servicio de Windows en la PC de la tienda (PaperCut CSV + SNMP del Konica). Solo se prueba allí. |
+| `collector-agent/` | Servicio de Windows en la PC de la tienda (PaperCut CSV + SNMP del Konica + cola de la ticketera). Lo que toca hardware solo se prueba allí; `npm test` cubre la cola de la ticketera. |
 | `.claude/skills/` | `/facturas`, `/stock`, `/pedidos`: procedimientos que escriben o leen la base real. |
 
 Supabase: proyecto `la-constructora` (`fsrlcvuhcfbojbextoax`). Producción del POS: Vercel despliega `web/` en cada
