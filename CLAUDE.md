@@ -15,7 +15,7 @@ cada pantalla. Este archivo solo reúne lo que vale para todo el proyecto.
 | `web/src/features/<módulo>/` | Un directorio por módulo (`pos`, `inventory`, `providers`, `cash`, `documents`, `print` = trabajos de copias, `ticketera` = tickets de 80 mm…), con su `api.ts`. |
 | `supabase/migrations/` | Esquema, RPC, triggers y RLS. **Fuente de verdad del modelo.** |
 | `scripts/sql/` | Correcciones de datos de una sola vez; se corren a mano en el SQL Editor. No son migraciones. |
-| `collector-agent/` | Servicio de Windows en la PC de la tienda (PaperCut CSV + SNMP del Konica + cola de la ticketera). Lo que toca hardware solo se prueba allí; `npm test` cubre la cola de la ticketera. |
+| `collector-agent/` | Servicio de Windows en la PC de la tienda (PaperCut CSV + SNMP del Konica + cola de la ticketera + boletas y facturas bajadas de SOL en Descargas). Lo que toca hardware solo se prueba allí; `npm test` cubre la ticketera y los comprobantes descargados. |
 | `.claude/skills/` | `/facturas`, `/stock`, `/pedidos`: procedimientos que escriben o leen la base real. |
 
 Supabase: proyecto `la-constructora` (`fsrlcvuhcfbojbextoax`). Producción del POS: Vercel despliega `web/` en cada

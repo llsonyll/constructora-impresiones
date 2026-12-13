@@ -376,10 +376,32 @@ por RPC.
   *Copiar datos para SOL*, y pide serie y número (por defecto `EB01` boleta, `E001` factura; la última serie usada queda
   en el equipo y se sugiere el siguiente número). Factura: razón social y RUC válido (dígito verificador, `ruc_valido`);
   boleta desde S/ 700: aviso de que debe llevar DNI. Una boleta o factura vigente por venta y cada serie-número en una
-  sola venta. Se guarda en `documents` (`payload.source = 'sol'`, `sunat_status = 'aceptado'`); la app **no la imprime**
-  (el comprobante válido es el PDF de SOL). El cajero registra en sus ventas; **Quitar registro** solo admin
+  sola venta. Se guarda en `documents` (`payload.source = 'sol'`, `sunat_status = 'aceptado'`). Anotada a mano, la app
+  no la imprime (el comprobante válido es el PDF de SOL); bajada de SOL en la PC de la tienda, sí (ver *Descargas SOL*). El cajero registra en sus ventas; **Quitar registro** solo admin
   (`void_document`; no la anula en SUNAT). En *Hoy* cada venta muestra su comprobante (p. ej. *Boleta EB01-15*), hay
   filtro *Con / Sin boleta ni factura* y, al anular una venta con comprobante, se avisa que hay que anularlo también en SOL.
+- **Descargas SOL** (`/descargas-sol`, panel solo admin): en la PC de la tienda, el agente vigila las Descargas y la
+  boleta o factura que se baja de SOL (`BOLETAEB01-125.zip` / `FACTURAE001-37.xml`) **se registra sola en su venta**, sin
+  escribir serie ni número. Con la hoja *Boleta / factura SOL* abierta: *1) Emita el comprobante en SOL con estos
+  datos. 2) Descárguelo: aparece aquí solo. 3) Se registra en la venta y se imprime al momento.* Mientras espera dice
+  *⏳ Esperando la descarga…*; al llegar, *🏛️ Boleta EB01-125 recibida de Descargas* y llena tipo, serie, número y
+  cliente (del XML). Si el total es el de la venta y algún ítem se parece, la registra sola; si no, avisa y espera a
+  *Registrar*. Sin hoja abierta, a los 1.5 s la pantalla de esta PC busca la venta (`coincidencias.ts`, probado en
+  `coincidencias.test.ts`): ventas vigentes, sin comprobante, del **mismo total** y a lo más **un día** de diferencia;
+  compara los ítems (mismo precio unitario con IGV y descripción parecida: palabras en común sin tildes ni «de, la,
+  con…»; las líneas repetidas de la venta se suman). Una sola venta posible con algún ítem en común → se registra;
+  varias y solo una con *✅ mismos ítems* → en esa; si no, pregunta de cuál es (de la más parecida: *✅ mismos ítems*,
+  *ítems parecidos*, *2 de 3 ítems coinciden*, *ítems distintos*) o **Ninguna**. Sin venta posible, o si nadie la toma
+  en 30 s, queda **«sin venta»** en el agente: la hoja *Boleta / factura SOL* de cualquier venta la lista (*Bajados de
+  SOL y aún sin venta* → *Usar*). Respaldo: arrastrar el .zip o .xml a la hoja, o *Elegir…*; y siempre se puede anotar
+  a mano. Al registrarla se imprime su **representación impresa** (desde el XML: cliente, ítems, op. gravada, IGV,
+  total y valor resumen) por la ticketera, o queda el botón *Imprimir* del aviso. Una sola pantalla se lleva cada
+  comprobante (el agente responde 409 a la segunda); el que ya está en otra venta no se registra (lo rechaza
+  `register_sol_receipt`). El panel enciende la vigilancia, muestra las Descargas de cada usuario de Windows con ✅/❌,
+  permite agregar hasta 10 carpetas más (*Probar* dice si existe, si se puede leer y cuántos comprobantes del portal
+  tiene, sin nombres de archivos), el último detectado y los que quedaron sin venta (*Quitar*). Se aplica sin
+  reiniciar el agente; solo se toman comprobantes del RUC de la tienda (`business_info`). En otros equipos (sin
+  agente) la hoja queda como antes.
 - Cada documento se ve como hoja A4 o, con el selector **Ticket 80 mm | Hoja A4** (ver *Ticketera*), como su ticket.
   **Imprimir** sale en el formato elegido: la hoja A4 con `window.print` (al imprimir se ocultan barras y botones; Ctrl+P
   siempre da la hoja) o el ticket por la ticketera, o en PDF de 80 mm si esta PC no tiene. Además, **WhatsApp** (texto con el detalle, al celular del cliente si tiene 9 dígitos). **Anular** (`void_document`):

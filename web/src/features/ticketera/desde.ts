@@ -8,7 +8,8 @@ import { RECEIPT_LABEL, docNumber, receiptNumber, type Doc } from '@/features/do
 import type { CashClosure } from '@/features/cash/api'
 import type { PaymentMethod, PendingSale } from '@/types/domain'
 import type { Impresion } from './TicketeraProvider'
-import { ticketCierre, ticketDocumento, ticketVenta, type Negocio } from './tickets'
+import type { ComprobanteSol } from '@/features/documents/coincidencias'
+import { ticketCierre, ticketComprobante, ticketDocumento, ticketVenta, type Negocio } from './tickets'
 
 /** Venta del día (*Hoy*) o recién cobrada (cola del equipo) → ticket de venta. */
 export function impresionVenta(s: DaySale | (PendingSale & { number?: number | null }), negocio: Negocio, cajero?: string | null): Impresion {
@@ -75,4 +76,22 @@ export async function numeroDeVenta(id: string, esperaMs = 5000): Promise<number
     await new Promise(r => setTimeout(r, 400))
   }
   return null
+}
+
+/** Boleta o factura bajada de SOL (su XML) → su representación impresa. */
+export function impresionComprobante(c: ComprobanteSol, negocio: Negocio, venta?: number | null): Impresion {
+  const titulo = `${RECEIPT_LABEL[c.tipo]} ${c.serie}-${c.numero}`
+  return {
+    tipo: 'comprobante',
+    ref: `${c.tipo}:${c.serie}-${c.numero}`,
+    titulo,
+    paginas: [ticketComprobante({
+      tipo: c.tipo, serie: c.serie, numero: c.numero, ruc: c.rucEmisor, fecha: c.fecha, hora: c.hora,
+      cliente: c.cliente.numDoc && /[1-9]/.test(c.cliente.numDoc) ? c.cliente.nombre : null,
+      tipoDoc: c.cliente.tipoDoc, documento: c.cliente.numDoc && /[1-9]/.test(c.cliente.numDoc) ? c.cliente.numDoc : null,
+      venta: venta ?? null,
+      items: c.lineas.map(l => ({ description: l.descripcion, qty: l.cantidad, unit_price: l.precioUnitario })),
+      opGravada: c.opGravada, igv: c.igv, total: c.total, valorResumen: c.valorResumen,
+    }, negocio)],
+  }
 }

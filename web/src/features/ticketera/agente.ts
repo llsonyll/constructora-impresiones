@@ -3,7 +3,7 @@ import { AGENT_URL } from '@/features/print/agent'
 import type { PaginaCodigos } from './codificacion'
 
 export type Modo = 'ninguna' | 'com' | 'windows' | 'red' | 'archivo'
-export type TipoTrabajo = 'venta' | 'cotizacion' | 'nota_venta' | 'cierre' | 'prueba'
+export type TipoTrabajo = 'venta' | 'cotizacion' | 'nota_venta' | 'cierre' | 'prueba' | 'comprobante'
 
 export interface AjustesTicketera {
   modo: Modo

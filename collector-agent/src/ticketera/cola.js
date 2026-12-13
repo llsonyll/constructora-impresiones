@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { escribirSeguro } = require('./ajustes');
 
-const TIPOS = ['venta', 'cotizacion', 'nota_venta', 'cierre', 'prueba'];
+const TIPOS = ['venta', 'cotizacion', 'nota_venta', 'cierre', 'prueba', 'comprobante'];
 const DIAS_GUARDADOS = 7;
 
 function createCola({ dir, log = () => {}, enviar, pausada = () => false, esperaBaseMs = 5000, esperaMaxMs = 60000, ahora = () => Date.now() }) {

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { aEscPos } from './escpos.ts'
 import { emular } from './emulador.ts'
-import { NOTE_DISCLAIMER, copias, fechaDia, fechaHora, ticketCierre, ticketDocumento, ticketPrueba, ticketVenta, type Negocio, type VentaTicket } from './tickets.ts'
+import { NOTE_DISCLAIMER, copias, fechaDia, fechaHora, ticketCierre, ticketComprobante, ticketDocumento, ticketPrueba, ticketVenta, type Negocio, type VentaTicket } from './tickets.ts'
 import type { Pagina } from './bloques.ts'
 
 const biz: Negocio = { name: 'La Constructora', ruc: '10123456789', address: 'Av. de la Cultura 123, Cusco', phone: '984000000', footer: '¡Gracias por su compra!' }
@@ -99,4 +99,22 @@ test('copias', () => {
   const p: Pagina = [{ tipo: 'linea' }]
   assert.equal(copias([p], 2).length, 2)
   assert.equal(copias([p], 0).length, 1)
+})
+
+test('boleta de SOL impresa desde su XML: serie, cliente, IGV, valor resumen y sin la leyenda de «no válido»', () => {
+  const l = imprimir(ticketComprobante({
+    tipo: 'boleta', serie: 'EB01', numero: 125, ruc: '20000000001', fecha: '2026-12-13', hora: '10:32:00',
+    cliente: 'CLIENTE DE PRUEBA', tipoDoc: '1', documento: '12345678', venta: 1234,
+    items: [{ description: 'CEMENTO SOL 42.5 KG', qty: 2, unit_price: 32.5 }],
+    opGravada: 55.08, igv: 9.92, total: 65, valorResumen: 'q1w2e3r4t5y6u7i8o9p0=',
+  }, { ...biz, ruc: null }))
+  assert.ok(l.includes('RUC 20000000001'))
+  assert.ok(l.includes('BOLETA DE VENTA ELECTRÓNICA'))
+  assert.ok(l.includes('EB01-125'))
+  assert.ok(l.includes('Fecha de emisión: 13/12/2026 10:32'))
+  assert.ok(l.includes('DNI: 12345678'))
+  assert.ok(l.some(x => /^IGV +9\.92$/.test(x)))
+  assert.ok(l.some(x => /^TOTAL +S\/ 65\.00$/.test(x)))
+  assert.ok(l.some(x => x.includes('q1w2e3r4t5y6u7i8o9p0=')))
+  assert.ok(!l.some(x => x.includes('No válido')))
 })

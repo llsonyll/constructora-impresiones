@@ -180,6 +180,55 @@ export function ticketCierre(c: CierreTicket, n: Negocio): Pagina {
   ]
 }
 
+export interface ComprobanteTicket {
+  tipo: 'boleta' | 'factura'
+  serie: string
+  numero: number
+  ruc: string                      // del emisor (la tienda), por si los datos del negocio no lo tienen
+  fecha: string                    // YYYY-MM-DD
+  hora?: string | null             // 10:32:00
+  cliente?: string | null
+  tipoDoc?: string | null          // catálogo 06 de SUNAT: 1 DNI, 4 CE, 6 RUC, 7 pasaporte
+  documento?: string | null
+  venta?: number | null
+  items: LineaTicket[]
+  opGravada?: number | null
+  igv?: number | null
+  total: number
+  valorResumen?: string | null
+}
+
+const DOC_LABEL: Record<string, string> = { '1': 'DNI', '4': 'C.E.', '6': 'RUC', '7': 'Pasaporte' }
+
+/**
+ * Boleta o factura emitida en SOL, impresa desde su XML (el que se bajó de SOL): mismos datos que el PDF de SUNAT, con
+ * el valor resumen. No lleva la leyenda de «no válido como comprobante»: este sí lo es.
+ */
+export function ticketComprobante(c: ComprobanteTicket, n: Negocio): Pagina {
+  const nombre = c.tipo === 'factura' ? 'factura electrónica' : 'boleta de venta electrónica'
+  const doc = c.documento ? `${DOC_LABEL[c.tipoDoc ?? ''] ?? (c.documento.length === 11 ? 'RUC' : 'DNI')}: ${c.documento}` : null
+  return [
+    ...cabecera({ ...n, ruc: n.ruc || c.ruc }),
+    texto(nombre.toUpperCase(), { alinear: 'centro', negrita: true }),
+    texto(`${c.serie}-${c.numero}`, { tam: 'doble', negrita: true, alinear: 'centro' }),
+    linea,
+    texto(`Fecha de emisión: ${fechaDia(c.fecha)}${c.hora ? ` ${c.hora.slice(0, 5)}` : ''}`),
+    ...si(c.cliente, texto(`${c.tipo === 'factura' ? 'Razón social' : 'Cliente'}: ${c.cliente}`)),
+    ...si(doc, texto(doc ?? '')),
+    ...si(c.venta != null, texto(`Venta #${c.venta}`)),
+    linea,
+    ...items(c.items),
+    linea,
+    ...si(c.opGravada != null, fila('Op. gravada', importe(c.opGravada ?? 0))),
+    ...si(c.igv != null, fila('IGV', importe(c.igv ?? 0))),
+    fila('TOTAL', money(c.total), { tam: 'doble', negrita: true }),
+    { tipo: 'espacio' },
+    ...si(c.valorResumen, texto(`Valor resumen: ${c.valorResumen}`, { alinear: 'centro' })),
+    texto(`Representación impresa de la ${nombre}. Consulte su validez en SUNAT Virtual: www.sunat.gob.pe`, { alinear: 'centro' }),
+    ...pie(n, false),
+  ]
+}
+
 /** Ticket de prueba: para elegir la página de códigos (acentos) y las columnas (la regla debe llenar el ancho). */
 export function ticketPrueba(f: Formato & { modo: string; cortar: boolean }, n: Negocio, ahora = new Date().toISOString()): Pagina {
   const regla = Array.from({ length: f.columnas }, (_, i) => String((i + 1) % 10)).join('')
