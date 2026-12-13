@@ -5,6 +5,7 @@ import { useBusinessInfo } from '@/features/documents/api'
 import { ErrorAgente, encolar, leer, type AjustesTicketera, type EstadoTicketera, type Lectura, type TipoTrabajo } from './agente'
 import type { Formato, Pagina } from './bloques'
 import { aBase64, aEscPos } from './escpos'
+import { aHtmlA4 } from './a4'
 import { aHtml } from './html'
 import { abrirHtml, imprimirHtml } from './pdf'
 import { copias, type Negocio } from './tickets'
@@ -17,6 +18,10 @@ import { copias, type Negocio } from './tickets'
  * - lista: hay agente con ticketera (activa o no según sus ajustes).
  */
 export type Conexion = 'buscando' | 'sin-agente' | 'agente-viejo' | 'lista'
+
+/** Ticket de 80 mm (por la ticketera, o en PDF de 80 mm si no hay) u hoja A4 (impresora de hojas o PDF). */
+export type FormatoImpresion = '80mm' | 'a4'
+export const FORMATO_LABEL: Record<FormatoImpresion, string> = { '80mm': 'Ticket 80 mm', a4: 'Hoja A4' }
 
 export interface Impresion {
   tipo: TipoTrabajo
@@ -36,7 +41,14 @@ interface Ctx {
   /** Hay ticketera configurada en esta PC: los tickets salen por ella. */
   activa: boolean
   negocio: Negocio
-  imprimir: (i: Impresion) => Promise<'ticketera' | 'pdf'>
+  /**
+   * Formato elegido en este equipo (el último que se tocó en el selector). Si nunca se eligió: ticket de 80 mm con
+   * ticketera, hoja A4 sin ella.
+   */
+  formato: FormatoImpresion
+  setFormato: (f: FormatoImpresion) => void
+  /** Imprime en el formato dado (por defecto, el elegido en este equipo). */
+  imprimir: (i: Impresion, formato?: FormatoImpresion) => Promise<'ticketera' | 'pdf' | 'a4'>
   /** Solo el PDF de 80 mm, aunque haya ticketera. */
   verPdf: (i: Pick<Impresion, 'titulo' | 'paginas'>) => void
   refrescar: () => Promise<Conexion>
@@ -45,6 +57,7 @@ interface Ctx {
 
 const TicketeraCtx = createContext<Ctx | null>(null)
 const NEGOCIO_KEY = 'ticketera.negocio'
+const FORMATO_KEY = 'ticketera.formato'
 const FORMATO_PDF: Formato = { columnas: 48, paginaCodigos: 'cp850' }
 
 /** Datos del negocio para el encabezado; guardados en el equipo para imprimir también sin internet. */
@@ -62,6 +75,13 @@ export function TicketeraProvider({ children }: { children: ReactNode }) {
   const [lectura, setLectura] = useState<Lectura | null>(null)
   const negocio = useNegocio()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [elegido, setElegido] = useState<FormatoImpresion | null>(() => {
+    try { const f = localStorage.getItem(FORMATO_KEY); return f === '80mm' || f === 'a4' ? f : null } catch { return null }
+  })
+  const setFormato = useCallback((f: FormatoImpresion) => {
+    setElegido(f)
+    try { localStorage.setItem(FORMATO_KEY, f) } catch { /* sin espacio */ }
+  }, [])
 
   const aplicar = useCallback((l: Lectura) => { setLectura(l); setConexion('lista') }, [])
 
@@ -91,17 +111,26 @@ export function TicketeraProvider({ children }: { children: ReactNode }) {
 
   const ajustes = lectura?.ajustes ?? null
   const activa = conexion === 'lista' && !!lectura?.estado.activa
+  const formato: FormatoImpresion = elegido ?? (activa ? '80mm' : 'a4')
+
+  /** Diálogo de impresión del navegador con la página; si lo bloquea, el aviso ofrece abrirla en otra pestaña. */
+  const imprimirPagina = useCallback((html: string, aviso: string) => {
+    void imprimirHtml(html).then(ok => {
+      if (!ok && !abrirHtml(html)) toast.error('El navegador bloqueó la impresión.', { id: 'ticketera' })
+    })
+    toast(aviso, { id: 'ticketera', description: 'Si no se abrió la impresión:', action: { label: 'Abrir', onClick: () => abrirHtml(html) } })
+  }, [])
 
   const verPdf = useCallback(({ titulo, paginas }: Pick<Impresion, 'titulo' | 'paginas'>) => {
     const formato = ajustes ? { columnas: ajustes.columnas, paginaCodigos: ajustes.paginaCodigos } : FORMATO_PDF
-    const html = aHtml(paginas, formato, titulo)
-    void imprimirHtml(html).then(ok => {
-      if (!ok && !abrirHtml(html)) toast.error('El navegador bloqueó la impresión del ticket.', { id: 'ticketera' })
-    })
-    toast(`${titulo} en PDF`, { id: 'ticketera', description: 'Si no se abrió la impresión:', action: { label: 'Abrir', onClick: () => abrirHtml(html) } })
-  }, [ajustes])
+    imprimirPagina(aHtml(paginas, formato, titulo), `${titulo} en PDF de 80 mm`)
+  }, [ajustes, imprimirPagina])
 
-  const imprimir = useCallback(async (i: Impresion): Promise<'ticketera' | 'pdf'> => {
+  const imprimir = useCallback(async (i: Impresion, f: FormatoImpresion = formato): Promise<'ticketera' | 'pdf' | 'a4'> => {
+    if (f === 'a4') {
+      imprimirPagina(aHtmlA4(i.paginas, i.titulo), `${i.titulo} en hoja A4`)
+      return 'a4'
+    }
     if (activa && ajustes) {
       const paginas = i.tipo === 'venta' ? copias(i.paginas, ajustes.copiasVenta) : i.paginas
       const bytes = aEscPos(paginas, { columnas: ajustes.columnas, paginaCodigos: ajustes.paginaCodigos, cortar: ajustes.cortar })
@@ -118,12 +147,12 @@ export function TicketeraProvider({ children }: { children: ReactNode }) {
     }
     verPdf(i)
     return 'pdf'
-  }, [activa, ajustes, refrescar, verPdf])
+  }, [formato, activa, ajustes, refrescar, verPdf, imprimirPagina])
 
   const value = useMemo<Ctx>(() => ({
     conexion, ajustes, estado: lectura?.estado ?? null, plataforma: lectura?.plataforma ?? null, activa, negocio,
-    imprimir, verPdf, refrescar, aplicar,
-  }), [conexion, ajustes, lectura, activa, negocio, imprimir, verPdf, refrescar, aplicar])
+    formato, setFormato, imprimir, verPdf, refrescar, aplicar,
+  }), [conexion, ajustes, lectura, activa, negocio, formato, setFormato, imprimir, verPdf, refrescar, aplicar])
 
   return <TicketeraCtx.Provider value={value}>{children}</TicketeraCtx.Provider>
 }

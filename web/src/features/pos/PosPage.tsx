@@ -30,7 +30,7 @@ import ReturnSheet from './ReturnSheet'
 import { ticketKind } from './returns'
 import { inTicket, overStock, stockWarning } from './stock'
 import type { QuoteFromTicket } from '@/features/documents/QuoteEditorPage'
-import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import { useTicketera, type FormatoImpresion } from '@/features/ticketera/TicketeraProvider'
 import TicketeraAviso from '@/features/ticketera/TicketeraAviso'
 import { impresionVenta, numeroDeVenta } from '@/features/ticketera/desde'
 
@@ -196,9 +196,9 @@ export default function PosPage() {
       const msg = kind === 'venta' ? `Venta registrada en ${CAJA_LABEL[caja]}` : kind === 'cambio' ? 'Cambio registrado' : 'Devolución registrada'
       // Con la ticketera imprimiendo sola, solo se informa; si no, el aviso ofrece el ticket (ticketera o PDF).
       const auto = ticketera.activa && !!ticketera.ajustes?.alCobrar
-      if (auto) void printSale(sale, true)
-      toast.success(auto ? `${msg} · 🖨️ ticket a la ticketera` : msg,
-                    { id: 'pos', action: auto ? undefined : { label: 'Ticket', onClick: () => void printSale(sale, false) } })
+      if (auto) void printSale(sale, true, '80mm')
+      toast.success(auto ? `${msg} · 🖨️ ticket a la ticketera` : msg, { id: 'pos', action: auto ? undefined : {
+        label: ticketera.formato === 'a4' ? 'Imprimir A4' : 'Ticket', onClick: () => void printSale(sale, false) } })
     } catch {
       toast.error('No se pudo registrar la venta. Intenta de nuevo.', { id: 'pos' })
     } finally {
@@ -208,9 +208,9 @@ export default function PosPage() {
   }
 
   /** Ticket de una venta recién cobrada: espera unos segundos su número (si hay internet) y lo imprime. */
-  async function printSale(sale: PendingSale, silencioso: boolean) {
+  async function printSale(sale: PendingSale, silencioso: boolean, formato?: FormatoImpresion) {
     const number = await numeroDeVenta(sale.id)
-    await ticketera.imprimir({ ...impresionVenta({ ...sale, number }, ticketera.negocio, profile?.full_name), silencioso })
+    await ticketera.imprimir({ ...impresionVenta({ ...sale, number }, ticketera.negocio, profile?.full_name), silencioso }, formato)
   }
 
   /** Quitar una línea (✕ o deslizando): con Deshacer, porque deslizar sin querer es fácil. */

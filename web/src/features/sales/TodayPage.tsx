@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Printer, Undo2 } from 'lucide-react'
+import { Undo2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useQueryClient } from '@tanstack/react-query'
 import FilterBar from '@/components/FilterBar'
@@ -24,6 +24,7 @@ import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
 import { RECEIPT_LABEL, receiptNumber } from '@/features/documents/api'
 import { chip, chipSelect } from '@/lib/chip'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import Imprimir from '@/features/ticketera/Imprimir'
 import { impresionVenta } from '@/features/ticketera/desde'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -207,10 +208,7 @@ export default function TodayPage() {
                     </tbody>
                   </table>
                   {(s.customer_name || s.note) && <p className="text-stone-500">{[s.customer_name, s.note].filter(Boolean).join(' · ')}</p>}
-                  <button onClick={() => void ticketera.imprimir(impresionVenta(s, ticketera.negocio, s.cashier_id ? names[s.cashier_id] : null))}
-                          className="flex min-h-11 items-center gap-1.5 rounded border bg-white px-3">
-                    <Printer className="size-4" />Ticket{ticketera.activa ? '' : ' (PDF)'}
-                  </button>
+                  <Imprimir impresion={() => impresionVenta(s, ticketera.negocio, s.cashier_id ? names[s.cashier_id] : null)} />
                   {!anulada && (s.pending
                     ? <p className="text-xs text-stone-500">La nota de venta y la boleta o factura se pueden registrar cuando la venta se sincronice.</p>
                     : (

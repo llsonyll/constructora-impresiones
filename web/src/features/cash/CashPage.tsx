@@ -10,6 +10,7 @@ import { chip, segmentIdle } from '@/lib/chip'
 import { currentShift, money, round2 } from '@/lib/format'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import Imprimir from '@/features/ticketera/Imprimir'
 import { impresionCierre } from '@/features/ticketera/desde'
 import {
   type CashClosure, type CashExpense, friendlyCashError, useAddExpense, useCloseCash, useClosures, useDeleteExpense, useExpenses, useReopenCash,
@@ -265,9 +266,7 @@ function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: C
       )}
       {error && <p className="text-red-600">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => void ticketera.imprimir(impresionCierre(c, ticketera.negocio, closedBy))} className="min-h-11 rounded-lg border px-3 text-sm">
-          Imprimir cierre{ticketera.activa ? '' : ' (PDF)'}
-        </button>
+        <Imprimir impresion={() => impresionCierre(c, ticketera.negocio, closedBy)} />
         {canReopen && (
           <button onClick={onReopen} disabled={reopen.isPending} className="min-h-11 rounded-lg border px-3 text-sm">Reabrir turno</button>
         )}
