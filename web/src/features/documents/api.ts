@@ -210,17 +210,15 @@ export function useVoidDocument() {
     onSuccess: d => {
       qc.setQueryData(docKeys.one(d.id), d)
       void qc.invalidateQueries({ queryKey: ['documents', 'list'] })
-      if (d.sale_id) void qc.invalidateQueries({ queryKey: ['sales'] })   // registro de boleta SOL quitado
+      if (d.sale_id) {   // registro de boleta SOL quitado: su tarjeta «Emitir comprobante» se reabre
+        void qc.invalidateQueries({ queryKey: ['sales'] })
+        void qc.invalidateQueries({ queryKey: ['board'] })
+      }
     },
   })
 }
 
-/** RUC: 11 dígitos, prefijo de contribuyente y dígito verificador (módulo 11). Igual que `ruc_valido` en la BD. */
-export function rucValido(ruc: string) {
-  if (!/^(10|15|16|17|20)\d{9}$/.test(ruc)) return false
-  const sum = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((s, w, i) => s + w * Number(ruc[i]), 0)
-  return (11 - (sum % 11)) % 10 === Number(ruc[10])
-}
+export { rucValido } from './ruc'
 
 /** 32.5 → "32.50"; el valor sin IGV va con 6 decimales (sin ceros sobrantes) para que el total cuadre en SOL. */
 export const plain = (n: number, max = 2) => n.toFixed(max).replace(/(\.\d{2}\d*?)0+$/, '$1')
@@ -266,6 +264,7 @@ export function useRegisterSolReceipt() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['sales'] })
       void qc.invalidateQueries({ queryKey: ['documents'] })
+      void qc.invalidateQueries({ queryKey: ['board'] })   // la tarjeta «Emitir comprobante» de la venta se cierra sola
     },
   })
 }

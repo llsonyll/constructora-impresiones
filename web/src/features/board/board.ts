@@ -3,7 +3,7 @@
  * con `npm test`. Las fechas son `YYYY-MM-DD` locales (hora de Lima en la tienda), como en la Agenda.
  */
 
-export type CardKind = 'nota' | 'tarea' | 'falta' | 'vuelto' | 'reponer' | 'contar' | 'recibir' | 'cotizar' | 'orden'
+export type CardKind = 'nota' | 'tarea' | 'falta' | 'vuelto' | 'reponer' | 'contar' | 'recibir' | 'cotizar' | 'orden' | 'comprobante'
 export type CardStatus = 'pendiente' | 'en_curso' | 'hecho'
 export type Visibility = 'equipo' | 'personal'
 
@@ -32,7 +32,16 @@ export interface Card {
   po_number: number | null
   po_status: string | null
   document_id: string | null
+  /** Cotización (COT-000012) o boleta / factura registrada (EB01-125). */
   doc_label: string | null
+  doc_type: string | null
+  /** «Emitir comprobante»: venta, tipo pedido, DNI o RUC, y WhatsApp del cliente. */
+  sale_id: string | null
+  sale_number: number | null
+  sale_total: number | null
+  receipt_type: 'boleta' | 'factura' | null
+  customer_doc: string | null
+  phone: string | null
   need_id: number | null
   need_status: string | null
   need_po_number: number | null

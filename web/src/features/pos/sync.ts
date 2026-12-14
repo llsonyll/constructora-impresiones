@@ -44,11 +44,18 @@ export async function flushOutbox(): Promise<FlushResult> {
   try {
     const pending = await localDb.outbox.orderBy('sold_at').toArray()
     for (const sale of pending) {
-      const { total: _t, status: _s, error: _e, attempts: _a, quote_id, ...payload } = sale
+      const { total: _t, status: _s, error: _e, attempts: _a, quote_id, receipt_request, ...payload } = sale
       const { error } = await supabase.rpc('create_sale', { p_sale: payload })
       if (!error) {
         // Venta de una cotización: queda marcada como vendida. Si falla, la venta ya está; solo no se enlaza.
         if (quote_id) await supabase.rpc('link_quote_sale', { p_quote: quote_id, p_sale: sale.id })
+        // Boleta o factura pedida al cobrar: su tarjeta en el tablero (idempotente por venta). Sin internet, la venta
+        // queda en la cola y se reintenta todo (create_sale tampoco duplica); otro error no debe trabar la venta.
+        if (receipt_request) {
+          const r = await supabase.rpc('request_sale_receipt', { p: { ...receipt_request, sale_id: sale.id } })
+          if (r.error?.message.includes('Failed to fetch')) break
+          if (r.error) console.warn('request_sale_receipt', r.error.message)
+        }
         await localDb.outbox.delete(sale.id)
         sent++
       } else {

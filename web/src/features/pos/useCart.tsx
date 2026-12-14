@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import type { Caja, CartLine, Product } from '@/types/domain'
 import { round2 } from '@/lib/format'
+import type { ReceiptRequest } from '@/features/board/comprobante'
 import { sameLine, setLinePrice, setLineTotal } from './linePrice'
 
 type Action =
@@ -63,20 +64,27 @@ export interface TicketQuote { id: string; label: string; customer_name: string 
 export interface Cart {
   lines: CartLine[]; total: number; dispatch: (a: Action) => void
   quote: TicketQuote | null; setQuote: (q: TicketQuote | null) => void
+  /** Boleta o factura que el cliente pidió para emitirla después (tarjeta «Emitir comprobante» al sincronizar). */
+  receipt: ReceiptRequest | null; setReceipt: (r: ReceiptRequest | null) => void
 }
 
 type Tickets = Record<Caja, CartLine[]>
 const KEY = 'pos.tickets'
 const QUOTES_KEY = 'pos.quotes'
+const RECEIPTS_KEY = 'pos.receipts'
 const EMPTY: Tickets = { ferreteria: [], copias: [] }
 type Quotes = Record<Caja, TicketQuote | null>
+type Receipts = Record<Caja, ReceiptRequest | null>
 
-function loadQuotes(): Quotes {
+/** Lo guardado por caja en este equipo (cotización enlazada, comprobante pedido). */
+function loadPerCaja<T>(key: string): Record<Caja, T | null> {
   try {
-    const q = JSON.parse(localStorage.getItem(QUOTES_KEY) ?? 'null') as Partial<Quotes> | null
+    const q = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Record<Caja, T | null>> | null
     return { ferreteria: q?.ferreteria ?? null, copias: q?.copias ?? null }
   } catch { return { ferreteria: null, copias: null } }
 }
+const loadQuotes = () => loadPerCaja<TicketQuote>(QUOTES_KEY)
+const loadReceipts = () => loadPerCaja<ReceiptRequest>(RECEIPTS_KEY)
 
 function loadTickets(): Tickets {
   try {
@@ -100,11 +108,15 @@ export function CartsProvider({ children }: { children: ReactNode }) {
   const [quotes, setQuotes] = useState<Quotes>(loadQuotes)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(tickets)) } catch { /* sin almacenamiento */ } }, [tickets])
   useEffect(() => { try { localStorage.setItem(QUOTES_KEY, JSON.stringify(quotes)) } catch { /* sin almacenamiento */ } }, [quotes])
-  // Ticket vaciado (cobrado o borrado): ya no corresponde a la cotización.
+  const [receipts, setReceipts] = useState<Receipts>(loadReceipts)
+  useEffect(() => { try { localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts)) } catch { /* sin almacenamiento */ } }, [receipts])
+  // Ticket vaciado (cobrado o borrado): ya no corresponde a la cotización ni al comprobante pedido.
   useEffect(() => {
     if ((quotes.ferreteria && !tickets.ferreteria.length) || (quotes.copias && !tickets.copias.length))
       setQuotes(q => ({ ferreteria: tickets.ferreteria.length ? q.ferreteria : null, copias: tickets.copias.length ? q.copias : null }))
-  }, [tickets, quotes])
+    if ((receipts.ferreteria && !tickets.ferreteria.length) || (receipts.copias && !tickets.copias.length))
+      setReceipts(r => ({ ferreteria: tickets.ferreteria.length ? r.ferreteria : null, copias: tickets.copias.length ? r.copias : null }))
+  }, [tickets, quotes, receipts])
   const carts = useMemo(() => {
     const cart = (caja: Caja): Cart => ({
       lines: tickets[caja],
@@ -112,9 +124,11 @@ export function CartsProvider({ children }: { children: ReactNode }) {
       dispatch: action => dispatch({ caja, action }),
       quote: quotes[caja],
       setQuote: q => setQuotes(s => ({ ...s, [caja]: q })),
+      receipt: receipts[caja],
+      setReceipt: r => setReceipts(s => ({ ...s, [caja]: r })),
     })
     return { ferreteria: cart('ferreteria'), copias: cart('copias') }
-  }, [tickets, quotes])
+  }, [tickets, quotes, receipts])
   return <CartsCtx.Provider value={carts}>{children}</CartsCtx.Provider>
 }
 

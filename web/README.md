@@ -391,6 +391,9 @@ por RPC.
   no la imprime (el comprobante válido es el PDF de SOL); bajada de SOL en la PC de la tienda, sí (ver *Descargas SOL*). El cajero registra en sus ventas; **Quitar registro** solo admin
   (`void_document`; no la anula en SUNAT). En *Hoy* cada venta muestra su comprobante (p. ej. *Boleta EB01-15*), hay
   filtro *Con / Sin boleta ni factura* y, al anular una venta con comprobante, se avisa que hay que anularlo también en SOL.
+  Si el cliente lo pidió al cobrar (tarjeta *Emitir comprobante*, ver *Tablero*), la venta muestra *🧾 Boleta por
+  emitir* y la hoja muestra el pedido (tipo, DNI o RUC, WhatsApp) y llena con él tipo y cliente; al registrarla, si
+  dejó WhatsApp, el aviso ofrece *💬 Enviar* (abre el chat y cierra la tarjeta).
 - **Descargas SOL** (`/descargas-sol`, panel solo admin): en la PC de la tienda, el agente vigila las Descargas y la
   boleta o factura que se baja de SOL (`BOLETAEB01-125.zip` / `FACTURAE001-37.xml`) **se registra sola en su venta**, sin
   escribir serie ni número. Con la hoja *Boleta / factura SOL* abierta: *1) Emita el comprobante en SOL con estos
@@ -498,6 +501,7 @@ tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y lo
 | **Contar** | producto y/o ubicación | — |
 | **Recibir pedido** | proveedor y orden de compra | al recibir la orden |
 | **Hacer cotización** | cliente | al guardar la cotización desde la tarjeta |
+| **Emitir comprobante** | boleta o factura; sin datos, DNI o RUC; nombre o razón social; WhatsApp | al registrar la boleta o factura de su venta (con WhatsApp, al enviársela) |
 | **Orden de compra** | proveedor (y la orden) | al enviar o recibir la orden |
 
 - **Estados**: Pendiente → En curso → Hecho (y de vuelta). En PC y tablet, tres columnas; en el celular, una pestaña por
@@ -519,6 +523,22 @@ tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y lo
   Editar la tarjeta lo corrige mientras esté pendiente; marcarla hecha lo atiende y reabrirla lo reabre; quitarla lo
   descarta si nadie lo atendió. Al revés, cuando almacén lo atiende o llega en una orden recibida, la tarjeta se cierra.
   Una falta no cambia de tipo y su `need_id` lo pone solo la base.
+- **Emitir comprobante** (migración `20261214010000_tablero_comprobantes`): la boleta o factura que el cliente pide
+  y no espera. En **Ventas**, con productos en el ticket, *Boleta o factura (emitir después)* abre la hoja del pedido
+  (`ReceiptFields`, lógica en `comprobante.ts`, probada en `comprobante.test.ts`): **Boleta / Factura**; **Sin datos /
+  DNI / RUC** (la factura, solo RUC; DNI de 8 dígitos, RUC con dígito verificador); nombre o razón social (opcional:
+  SOL la completa con el RUC); y el **WhatsApp** del cliente (opcional, 9 dígitos que empiezan con 9; acepta +51).
+  Boleta sin datos desde S/ 700: aviso de que debe llevar DNI. El pedido queda en el ticket de esa caja (como la
+  cotización: se guarda en el equipo y se borra al vaciar el ticket) y al cobrar viaja con la venta, que además lleva
+  el DNI o RUC y el nombre. Al sincronizar, `request_sale_receipt` crea la tarjeta enlazada a la venta («Boleta de la
+  venta #123», para el día de la venta, para cualquiera); es idempotente por venta, así que reintentar sin internet no
+  la duplica. No se ofrece en cambios ni devoluciones. También se anota a mano en el tablero, sin venta.
+  - En la tarjeta: *Registrar boleta / factura* abre la hoja *Boleta / factura SOL* de su venta (solo quien la cobró o
+    el admin, como en *Hoy*). Al registrarla (a mano o bajada de SOL), el trigger `documents_receipt_to_board` la
+    enlaza al comprobante: sin WhatsApp queda **hecha**; con WhatsApp pasa a **en curso** («falta enviar») y
+    *Enviar EB01-125 por WhatsApp* abre el chat con el mensaje (*le enviamos su boleta electrónica EB01-125 de … por
+    S/ …*; el PDF de SOL se adjunta en el chat) y la da por hecha. **Quitar registro** del comprobante la reabre.
+  - La venta de la tarjeta no se cambia; la tarjeta no cambia de tipo. Sus datos los edita quien la anotó o el admin.
 - **Órdenes** (trigger `board_cards_on_po`): recibida cierra *Recibir pedido* y *Orden de compra* de esa orden; enviada
   cierra *Orden de compra*.
 - **Permisos** (RLS + `board_cards_guard`): todos ven las del equipo y anotan para cualquiera. Editar o quitar: quien la
@@ -617,6 +637,9 @@ hiciera falta reimportar desde el respaldo final de Firebase (13/10/2026, guarda
 
 `checkout()` guarda la venta en Dexie con un UUID generado en el cliente y `flushOutbox()` la envía con la
 RPC `create_sale`, que es idempotente por ese UUID: reintentar nunca duplica ventas ni descuenta stock dos veces.
+Después de cada venta enviada se enlaza su cotización (`link_quote_sale`) y se crea la tarjeta de la boleta o factura
+pedida (`request_sale_receipt`, idempotente por venta); si eso falla por falta de internet, la venta queda en la cola
+y se reintenta entera.
 
 **Fotos sin internet**: el service worker guarda cada foto de producto la primera vez que se ve en ese equipo
 (caché `product-images`, *CacheFirst*, hasta 1500 fotos / 180 días; se descartan las menos usadas). Es seguro no

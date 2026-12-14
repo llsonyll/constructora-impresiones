@@ -13,24 +13,31 @@ export const DONE_DAYS = 7
 
 const COLS = `id, kind, title, details, status, visibility, assignee_id, urgent, due_date, person, amount, product_id, qty,
   location_id, provider_id, purchase_order_id, document_id, need_id, created_by, created_at, done_at, done_by,
-  locations(code), providers(name), purchase_orders(number, status), documents(series, number),
+  sale_id, receipt_type, customer_doc, phone,
+  locations(code), providers(name), purchase_orders(number, status), documents(type, series, number), sales(number, total),
   product_needs(status, purchase_orders(number))`
 
-type Row = Omit<Card, 'location_code' | 'provider_name' | 'po_number' | 'po_status' | 'doc_label' | 'need_status' | 'need_po_number' | 'amount' | 'qty'> & {
+type Row = Omit<Card, 'location_code' | 'provider_name' | 'po_number' | 'po_status' | 'doc_label' | 'doc_type' | 'need_status' | 'need_po_number'
+  | 'sale_number' | 'sale_total' | 'amount' | 'qty'> & {
   amount: string | number | null
   qty: string | number | null
   locations: { code: string } | null
   providers: { name: string } | null
   purchase_orders: { number: number; status: string } | null
-  documents: { series: string; number: number } | null
+  documents: { type: string; series: string; number: number } | null
+  sales: { number: number; total: string | number } | null
   product_needs: { status: string; purchase_orders: { number: number } | null } | null
 }
 
 const num = (v: string | number | null) => (v == null ? null : Number(v))
+/** COT-000012 para la cotización; EB01-125 para la boleta o factura (como lo muestra SOL). */
+const docLabel = (d: { type: string; series: string; number: number }) =>
+  d.type === 'boleta' || d.type === 'factura' ? `${d.series}-${Number(d.number)}` : `${d.series}-${String(d.number).padStart(6, '0')}`
 
 /**
  * Tarjetas abiertas (todas) y las hechas de los últimos días. RLS ya deja fuera las personales de otros. Proveedor,
- * orden y faltante solo llegan a admin y almacén; la cotización, a admin y cajero.
+ * orden y faltante solo llegan a admin y almacén; la cotización y el comprobante, a admin y cajero; la venta, al admin
+ * y al cajero que la cobró.
  */
 export function useBoard(enabled = true) {
   return useQuery({
@@ -43,16 +50,29 @@ export function useBoard(enabled = true) {
         .or(`status.neq.hecho,done_at.gte.${since}`)
         .order('created_at', { ascending: false }).limit(1000)
       if (error) throw error
-      return (data as unknown as Row[]).map(({ locations, providers, purchase_orders, documents, product_needs, amount, qty, ...c }) => ({
+      return (data as unknown as Row[]).map(({ locations, providers, purchase_orders, documents, sales, product_needs, amount, qty, ...c }) => ({
         ...c, amount: num(amount), qty: num(qty),
         location_code: locations?.code ?? null,
         provider_name: providers?.name ?? null,
         po_number: purchase_orders?.number ?? null, po_status: purchase_orders?.status ?? null,
-        doc_label: documents ? `${documents.series}-${String(documents.number).padStart(6, '0')}` : null,
+        doc_label: documents ? docLabel(documents) : null, doc_type: documents?.type ?? null,
+        sale_number: sales?.number ?? null, sale_total: num(sales?.total ?? null),
         need_status: product_needs?.status ?? null, need_po_number: product_needs?.purchase_orders?.number ?? null,
       }))
     },
   })
+}
+
+/** Tarjetas «Emitir comprobante» por venta (para marcar en «Hoy» las ventas que esperan su boleta o factura). */
+export function useReceiptCards(enabled = true) {
+  const { data } = useBoard(enabled)
+  return useMemo(() => new Map((data ?? []).filter(c => c.kind === 'comprobante' && c.sale_id).map(c => [c.sale_id!, c])), [data])
+}
+
+/** El comprobante ya se le envió al cliente por WhatsApp: la tarjeta queda hecha (sin hook: sirve tras cerrar la hoja). */
+export async function markReceiptSent(cardId: string) {
+  const { error } = await supabase.from('board_cards').update({ status: 'hecho' }).eq('id', cardId).neq('status', 'hecho')
+  if (error) throw error
 }
 
 /** Aviso del menú: lo abierto asignado a mí (rojo si hay urgente o vencido). */
@@ -94,6 +114,9 @@ export interface CardInput {
   location_id: number | null
   provider_id: string | null
   purchase_order_id: string | null
+  receipt_type: 'boleta' | 'factura' | null
+  customer_doc: string | null
+  phone: string | null
 }
 
 export function useSaveCard() {
@@ -160,8 +183,9 @@ export async function linkCardToQuote(cardId: string, documentId: string) {
 
 export function friendlyBoardError(e: unknown) {
   const err = e as { code?: string; message?: string }
-  if (/^(Solo quien|El faltante|Una falta)/.test(err.message ?? '')) return err.message!
+  if (/^(Solo quien|El faltante|Una falta|La venta del comprobante)/.test(err.message ?? '')) return err.message!
   if (err.code === '42501' || /row-level security/i.test(err.message ?? '')) return 'No tienes permiso: solo quien la anotó o el administrador puede cambiarla.'
+  if (/board_cards_factura_ruc/.test(err.message ?? '')) return 'La factura va con RUC.'
   if (err.code === '23514') return 'Revisa los datos: la cantidad y el monto deben ser mayores que 0.'
   return err.message ?? 'Error inesperado'
 }

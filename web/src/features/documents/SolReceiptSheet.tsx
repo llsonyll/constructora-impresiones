@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Copy, FileUp } from 'lucide-react'
 import { toast } from 'sonner'
+import { useQueryClient } from '@tanstack/react-query'
+import type { Card } from '@/features/board/board'
+import { boardKeys, markReceiptSent } from '@/features/board/api'
+import { BOLETA_DOC_DESDE, describeReceipt, fmtPhone, receiptMessage } from '@/features/board/comprobante'
+import { whatsappUrl } from '@/features/providers/api'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import Sheet from '@/components/Sheet'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { DaySale } from '@/features/sales/api'
@@ -51,8 +57,6 @@ function Recibido({ t, sale }: { t: Tomado; sale: DaySale }) {
   )
 }
 
-/** Desde S/ 700 la boleta debe identificar al cliente (DNI, CE o pasaporte). */
-const BOLETA_DOC_DESDE = 700
 const DEFAULT_SERIES: Record<ReceiptType, string> = { boleta: 'EB01', factura: 'E001' }
 
 // Serie usada la última vez en este equipo (SOL asigna una por tipo; casi nunca cambia).
@@ -65,16 +69,27 @@ function savedSeries(t: ReceiptType) {
  * Boleta o factura emitida a mano en el portal SOL: muestra los datos de la venta para copiarlos en SOL
  * y anota en la venta la serie y el número. La app no la emite ni la imprime (el comprobante válido es el de SOL).
  */
-export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onClose: () => void }) {
+/** Pedido de comprobante anotado en caja (tarjeta «Emitir comprobante» de la venta). */
+export type ReceiptCard = Pick<Card, 'id' | 'receipt_type' | 'customer_doc' | 'person' | 'phone' | 'status'>
+
+export default function SolReceiptSheet({ sale, request, onClose, onRegistered }: {
+  sale: DaySale
+  request?: ReceiptCard | null
+  onClose: () => void
+  /** Además de cerrar la hoja, al quedar registrada (p. ej. para cerrar la tarjeta que la abrió). */
+  onRegistered?: () => void
+}) {
   const { profile } = useAuth()
+  const qc = useQueryClient()
+  const ticketera = useTicketera()
   const register = useRegisterSolReceipt()
   const voidDoc = useVoidDocument()
   const receipt = sale.receipt
-  const [type, setType] = useState<ReceiptType>(() => sale.customer_doc?.length === 11 ? 'factura' : 'boleta')
+  const [type, setType] = useState<ReceiptType>(() => request?.receipt_type ?? ((sale.customer_doc ?? request?.customer_doc)?.length === 11 ? 'factura' : 'boleta'))
   const [series, setSeries] = useState(() => savedSeries(type))
   const [number, setNumber] = useState('')
-  const [name, setName] = useState(sale.customer_name ?? '')
-  const [docNum, setDocNum] = useState(sale.customer_doc ?? '')
+  const [name, setName] = useState(sale.customer_name ?? request?.person ?? '')
+  const [docNum, setDocNum] = useState(sale.customer_doc ?? request?.customer_doc ?? '')
   const [error, setError] = useState('')
   const { data: last } = useLastReceiptNumber(type, series)
   const descargas = useDescargas()
@@ -95,6 +110,23 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
   const warning = type === 'factura'
     ? (doc && !rucValido(doc) ? 'El RUC no es válido: revisa los 11 dígitos.' : '')
     : (sale.total >= BOLETA_DOC_DESDE && !doc ? `Desde ${money(BOLETA_DOC_DESDE)} la boleta debe llevar el DNI del cliente.` : '')
+
+  /** Registrada: si el cliente dejó su WhatsApp, el aviso ofrece enviársela (y la tarjeta queda hecha). */
+  function afterRegister(r: { type: ReceiptType; label: string }) {
+    void qc.invalidateQueries({ queryKey: boardKeys.all })
+    const wa = request && request.status !== 'hecho' && whatsappUrl(request.phone, receiptMessage({
+      name: name.trim() || request.person, business: ticketera.negocio?.name || null, receipt: r, total: sale.total,
+    }))
+    if (wa && request) toast(`¿Enviarla al WhatsApp ${fmtPhone(request.phone!)}?`, {
+      id: `sol-wa-${request.id}`, duration: 30_000,
+      description: 'Adjunte el PDF del comprobante en el chat.',
+      action: { label: '💬 Enviar', onClick: () => {
+        window.open(wa, '_blank', 'noreferrer')
+        markReceiptSent(request.id).then(() => qc.invalidateQueries({ queryKey: boardKeys.all }), () => {})
+      } },
+    })
+    onRegistered?.()
+  }
 
   /** Llegó el comprobante (de Descargas, de la lista o arrastrado): se llenan los datos y, si cuadra, se registra solo. */
   function alRecibir(t: Tomado) {
@@ -117,6 +149,7 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
       await descargas.registrar(t, sale)
       pendiente.current = null
       onClose()
+      afterRegister({ type: t.comprobante.tipo, label: `${t.comprobante.serie}-${t.comprobante.numero}` })
     } catch (err) {
       pendiente.current = null   // registrar ya lo dejó «sin venta»
       setError(friendlyDocError(err))
@@ -165,6 +198,7 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
       try { localStorage.setItem(seriesKey(type), d.series) } catch { /* sin almacenamiento: se usa la serie por defecto */ }
       toast.success(`${RECEIPT_LABEL[type]} ${receiptNumber(d)} registrada en la venta #${sale.number}`)
       onClose()
+      afterRegister({ type, label: receiptNumber(d) })
     } catch (err) { setError(friendlyDocError(err)) }
   }
 
@@ -199,6 +233,12 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
            className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-amber-600' : ''}`}>
       <h2 className="text-lg font-semibold">Boleta o factura de SOL</h2>
       <p className="text-sm text-stone-500">Venta #{sale.number} · {money(sale.total)}.</p>
+      {request && (
+        <p className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-900">
+          🧾 Pedido en caja: {describeReceipt({ receipt_type: request.receipt_type, customer_doc: request.customer_doc, customer_name: request.person })}
+          {request.phone && <span className="block text-xs">💬 Enviar al WhatsApp {fmtPhone(request.phone)}</span>}
+        </p>
+      )}
       {descargas.disponible ? (
         <ol className="space-y-0.5 text-sm text-stone-600">
           <li>1) Emita el comprobante en SOL con estos datos.</li>

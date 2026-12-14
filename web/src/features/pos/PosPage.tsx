@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, FileText, MapPin, Maximize2, Plus, Printer, ScanBarcode, Undo2 } from 'lucide-react'
+import { BookOpen, FileText, MapPin, Maximize2, Plus, Printer, ReceiptText, ScanBarcode, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLiveQuery } from 'dexie-react-hooks'
 import BarcodeScanner from '@/components/BarcodeScanner'
@@ -35,6 +35,8 @@ import type { QuoteFromTicket } from '@/features/documents/QuoteEditorPage'
 import { useTicketera, type FormatoImpresion } from '@/features/ticketera/TicketeraProvider'
 import TicketeraAviso from '@/features/ticketera/TicketeraAviso'
 import { impresionVenta, numeroDeVenta } from '@/features/ticketera/desde'
+import { describeReceipt, fmtPhone, formOf } from '@/features/board/comprobante'
+import ReceiptRequestSheet from './ReceiptRequestSheet'
 
 const METHODS: { id: PaymentMethod; label: string }[] = [
   { id: 'efectivo', label: 'Efectivo' }, { id: 'yape', label: 'Yape' },
@@ -68,6 +70,7 @@ export default function PosPage() {
   const [presFor, setPresFor] = useState<Product | null>(null)
   const [detailFor, setDetailFor] = useState<Product | null>(null)
   const [returnOpen, setReturnOpen] = useState(false)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const agent = usePrintAgent()
   const ticketera = useTicketera()
   // Bloqueo síncrono contra el doble toque: el estado `paying` recién se aplica en el siguiente render.
@@ -77,7 +80,7 @@ export default function PosPage() {
   // Un ticket por caja: se puede atender a alguien en copias sin perder el ticket de ferretería a medias.
   // Viven en CartsProvider: otras pantallas (Ubicaciones) también agregan a ellos.
   const carts = useCarts()
-  const { lines, total, dispatch, quote } = carts[caja]
+  const { lines, total, dispatch, quote, receipt } = carts[caja]
   // Cambio: el ticket lleva lo que el cliente devuelve (en negativo) y lo que se lleva; se cobra la diferencia.
   const kind = ticketKind(lines)
   const returned = lines.filter(l => l.returns_item_id != null)
@@ -191,11 +194,17 @@ export default function PosPage() {
     try {
       // Ticket cargado desde una cotización: la venta lleva su cliente y queda enlazada a ella.
       const extra = quote ? { quote_id: quote.id, customer_name: quote.customer_name ?? undefined, customer_doc: quote.customer_doc ?? undefined } : {}
-      const sale = await checkout(lines, caja, method, extra, ids[caja]!)
+      // Boleta o factura pedida para emitir después: sus datos de cliente van en la venta y, al sincronizar, a su tarjeta.
+      const withReceipt = !!receipt && kind === 'venta'
+      const sale = await checkout(lines, caja, method, withReceipt ? {
+        ...extra, receipt_request: receipt,
+        customer_name: receipt.customer_name ?? extra.customer_name, customer_doc: receipt.customer_doc ?? extra.customer_doc,
+      } : extra, ids[caja]!)
       ids[caja] = null
       dispatch({ type: 'clear' })
       setTicketOpen(false)
-      const msg = kind === 'venta' ? `Venta registrada en ${CAJA_LABEL[caja]}` : kind === 'cambio' ? 'Cambio registrado' : 'Devolución registrada'
+      const msg = (kind === 'venta' ? `Venta registrada en ${CAJA_LABEL[caja]}` : kind === 'cambio' ? 'Cambio registrado' : 'Devolución registrada')
+        + (withReceipt ? ' · 🧾 comprobante en el Tablero' : '')
       // Con la ticketera imprimiendo sola, solo se informa; si no, el aviso ofrece el ticket (ticketera o PDF).
       const auto = ticketera.activa && !!ticketera.ajustes?.alCobrar
       if (auto) void printSale(sale, true, '80mm')
@@ -448,6 +457,24 @@ export default function PosPage() {
           </button>
         )}
 
+        {/* Boleta o factura para emitir después en SOL: queda como tarjeta en el tablero (solo ventas, no cambios). */}
+        {kind === 'venta' && lines.length > 0 && (receipt ? (
+          <div className="flex items-center gap-2 rounded-lg bg-cyan-50 py-1 pl-3 text-sm text-cyan-900">
+            <ReceiptText className="size-4 shrink-0" />
+            <button onClick={() => setReceiptOpen(true)} className="min-h-11 min-w-0 flex-1 text-left">
+              <span className="block truncate">{describeReceipt(receipt)}</span>
+              {receipt.phone && <span className="block text-xs">💬 {fmtPhone(receipt.phone)}</span>}
+            </button>
+            <button onClick={() => carts[caja].setReceipt(null)} aria-label="Quitar el comprobante pedido"
+                    className="grid size-11 shrink-0 place-items-center text-cyan-700">✕</button>
+          </div>
+        ) : (
+          <button onClick={() => setReceiptOpen(true)}
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-stone-700">
+            <ReceiptText className="size-4" />Boleta o factura (emitir después)
+          </button>
+        ))}
+
         {total < 0 && <p className="text-xs text-stone-500">¿Cómo se le devuelve el dinero?</p>}
         <div className="flex flex-wrap gap-1">
           {METHODS.map(m => (
@@ -540,6 +567,13 @@ export default function PosPage() {
                        if (sale.caja !== caja) setCaja(sale.caja)
                        if (rl.length) toast(`Devolución en el ticket de ${CAJA_LABEL[sale.caja]}: agrega lo que se lleva el cliente`, { id: 'pos' })
                      }} />
+      )}
+
+      {receiptOpen && (
+        <ReceiptRequestSheet total={total} editing={!!receipt} onClose={() => setReceiptOpen(false)}
+                             initial={formOf(receipt ?? (quote?.customer_doc ? { customer_doc: quote.customer_doc, customer_name: quote.customer_name } : null))}
+                             onSave={r => { carts[caja].setReceipt(r); setReceiptOpen(false) }}
+                             onRemove={() => { carts[caja].setReceipt(null); setReceiptOpen(false) }} />
       )}
 
       {scanning && <BarcodeScanner onClose={() => setScanning(false)} onDetected={c => { setScanning(false); handleCode(c) }} />}

@@ -1,3 +1,4 @@
+import type { ReceiptRequest } from '@/features/board/comprobante'
 export type Role = 'admin' | 'cajero' | 'almacen'
 export type PaymentMethod = 'efectivo' | 'yape' | 'plin' | 'tarjeta' | 'transferencia'
 export type Shift = 'manana' | 'tarde'
@@ -77,6 +78,7 @@ export interface PendingSale {
   customer_doc?: string
   note?: string
   quote_id?: string       // cotización que se cobra: se enlaza a la venta al sincronizar (link_quote_sale)
+  receipt_request?: ReceiptRequest  // boleta o factura pedida al cobrar: al sincronizar crea su tarjeta (request_sale_receipt)
   items: Omit<CartLine, 'key'>[]
   total: number
   status: 'pending' | 'error'

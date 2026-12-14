@@ -14,6 +14,7 @@ import { poLabel } from '@/features/providers/api'
 import type { Product } from '@/types/domain'
 import { type Card, type CardKind, type CardStatus, type Filters, STATUSES, STATUS_LABEL, columns, fmtQty, isOverdue } from './board'
 import { KIND, KINDS } from './kinds'
+import { DOC_KIND_LABEL, docKindOf, fmtPhone } from './comprobante'
 import { DONE_DAYS, friendlyBoardError, useBoard, usePatchCard, useStaff } from './api'
 import CardSheet from './CardSheet'
 
@@ -173,7 +174,10 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
     c.location_code,
     c.provider_name,
     c.po_number != null && poLabel(c.po_number),
+    c.kind === 'comprobante' && c.customer_doc && `${DOC_KIND_LABEL[docKindOf(c.customer_doc)]} ${c.customer_doc}`,
+    c.sale_total != null && money(c.sale_total),
     c.doc_label,
+    c.kind === 'comprobante' && c.phone && `💬 ${fmtPhone(c.phone)}${c.document_id && !done ? ' · falta enviar' : ''}`,
     c.kind === 'falta' && c.need_status === 'pendiente' && c.need_po_number != null && `pedido en ${poLabel(c.need_po_number)}`,
   ].filter(Boolean).join(' · ')
 
