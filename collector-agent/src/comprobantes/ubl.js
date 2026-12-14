@@ -4,11 +4,16 @@ const { parsear, hijo, hijos, textoDe, buscar } = require('./xml');
 
 const TIPOS = { '01': 'factura', '03': 'boleta' };
 
-/** Bytes → texto: UTF-8 estricto y, si no lo es, Latin-1. Sin BOM. */
+/**
+ * Bytes → texto: UTF-8 estricto y, si no lo es, Latin-1 leído como Windows-1252 (lo que de verdad escriben los
+ * programas de Windows: así “ ” – salen como comillas y guion y no como caracteres invisibles). Sin BOM.
+ */
 function decodificar(buf) {
   let s;
   try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
-  catch { s = Buffer.from(buf).toString('latin1'); }
+  catch {
+    try { s = new TextDecoder('windows-1252').decode(buf); } catch { s = Buffer.from(buf).toString('latin1'); }
+  }
   return s.charCodeAt(0) === 0xfeff ? s.slice(1) : s;
 }
 

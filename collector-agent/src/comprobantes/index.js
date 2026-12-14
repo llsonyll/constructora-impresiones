@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const fsReal = require('fs');
 const { escribirSeguro } = require('../ticketera/ajustes');
 const { esNombrePortal, LIMITE_BYTES } = require('./nombre');
-const { xmlDeZip } = require('./zip');
+const { xmlsDeZip } = require('./zip');
 const { leerComprobante } = require('./ubl');
 const { createVigilante, carpetasDeUsuarios } = require('./vigilante');
 
@@ -54,7 +54,7 @@ function leerJson(archivo, porDefecto, fs) {
 
 function createDescargas({
   dir, log = () => {}, config = {}, plataforma = process.platform, fs = fsReal, ahora = Date.now,
-  intervaloMs = 2000, sinTomarMs = 30_000, tomadoMs = 120_000, refrescarCarpetasMs = 60_000,
+  intervaloMs = 2000, sinTomarMs = 30_000, tomadoMs = 10 * 60_000, refrescarCarpetasMs = 60_000,
   raizUsuarios, home = os.homedir(),
 } = {}) {
   fs.mkdirSync(dir, { recursive: true });
@@ -113,12 +113,21 @@ function createDescargas({
     numero: e.comprobante.numero, total: e.comprobante.total, fecha: e.comprobante.fecha, edadMs: Math.max(0, ahora() - e.recibido),
   });
 
+  /** ZIP: el primer .xml que sea una boleta o factura (no la constancia de recepción que puede venir al lado). */
+  function leer(nombre, datos) {
+    if (!/\.zip$/i.test(nombre)) return leerComprobante(datos);
+    let primerError = null;
+    for (const x of xmlsDeZip(datos)) {
+      try { return leerComprobante(x.datos); } catch (e) { primerError = primerError || e; }
+    }
+    throw primerError;
+  }
+
   /** Lee el archivo y lo deja listo para el POS. `subido`: lo arrastró la persona (no vino de Descargas). */
   function procesar({ nombre, datos, carpeta, subido = false }) {
     let c;
     try {
-      const xml = /\.zip$/i.test(nombre) ? xmlDeZip(datos).datos : datos;
-      c = leerComprobante(xml);
+      c = leer(nombre, datos);
     } catch (e) {
       log(`[descargas] ${nombre}: no se pudo leer (${e.message})`);
       if (subido) throw err(`No se pudo leer el comprobante: ${e.message}`, 400);
@@ -129,9 +138,10 @@ function createDescargas({
       if (subido) throw err(`El comprobante es de otro RUC (${c.rucEmisor}), no de la tienda.`, 400);
       return null;
     }
-    if (vinculados.has(clave(c))) {
+    // Bajada otra vez: ya está en su venta, no se ofrece. Arrastrada a mano sí (p. ej. tras «Quitar registro» en la
+    // app): la base decide si se puede registrar.
+    if (!subido && vinculados.has(clave(c))) {
       log(`[descargas] ${nombre}: ${etiqueta(c)} ya está registrada en su venta`);
-      if (subido) throw err(`${etiqueta(c)} ya está registrada en una venta.`, 409);
       return null;
     }
     const repetida = [...entradas.values()].find((e) => clave(e.comprobante) === clave(c));
@@ -158,10 +168,15 @@ function createDescargas({
     alListo: async ({ nombre, datos, carpeta }) => { procesar({ nombre, datos, carpeta }); },
   });
 
-  /** Lo que nadie tomó en 30 s, o se tomó y no se registró en 2 min (se cerró la pantalla), queda sin venta. */
+  /**
+   * Lo que nadie tomó en 30 s, o se tomó y no se registró en 10 min (se cerró el navegador con la hoja abierta),
+   * queda sin venta. Lo que lleva 30 días sin venta sale de la lista.
+   */
   function vencer() {
     let cambio = false;
+    const limite = ahora() - DIAS_SIN_VENTA * 86400_000;
     for (const e of entradas.values()) {
+      if (e.estado === 'sin-venta' && e.recibido < limite) { entradas.delete(e.token); cambio = true; continue; }
       if (e.estado === 'nuevo' && ahora() - e.recibido >= sinTomarMs) {
         e.estado = 'sin-venta';
         cambio = true;
