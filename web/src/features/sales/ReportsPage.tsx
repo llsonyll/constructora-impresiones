@@ -8,6 +8,7 @@ import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 import { PAYMENT_LABEL, SHIFT_LABEL, todayLocal, useCashierNames, useRangeSales } from './api'
 import { Breakdown, CajaByShift, byCategory, cajaShiftMatrix } from './summary'
 import { chip, chipSelect } from '@/lib/chip'
+import { plain } from '@/features/documents/api'
 
 const dayOf = (iso: string) => todayLocal(new Date(iso))
 const shiftDays = (day: string, n: number) => {
@@ -100,7 +101,7 @@ export default function ReportsPage() {
       v.number ?? '', dayOf(v.sold_at),
       new Date(v.sold_at).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
       SHIFT_LABEL[v.shift], v.cashier_id ? names[v.cashier_id] ?? '' : '', PAYMENT_LABEL[v.payment_method], v.status,
-      CAJA_LABEL[v.caja], i.category, i.description, i.qty, i.unit_price.toFixed(2), i.subtotal.toFixed(2),
+      CAJA_LABEL[v.caja], i.category, i.description, i.qty, plain(i.unit_price, 6), i.subtotal.toFixed(2),
       i.unit_cost == null ? '' : i.unit_cost.toFixed(2), v.total.toFixed(2),
     ]))
     const csv = [header, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n')

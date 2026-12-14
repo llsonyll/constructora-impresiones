@@ -24,8 +24,8 @@ import { useCarts } from './useCart'
 import SwipeRow from './SwipeRow'
 import { checkout } from './checkout'
 import QtyPad from './QtyPad'
-import LinePriceInput from './LinePriceInput'
-import { listPrice } from './linePrice'
+import LinePriceInput, { LineTotalInput } from './LinePriceInput'
+import { lineSubtotal, listPrice } from './linePrice'
 import PresentationPicker, { type PickedLine } from './PresentationPicker'
 import ProductDetailSheet from './ProductDetailSheet'
 import ReturnSheet from './ReturnSheet'
@@ -425,7 +425,8 @@ export default function PosPage() {
                         <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty + 1 })} aria-label="Más">+</button>
                       </div>
                       <div className="flex flex-col items-end">
-                        <span className="font-semibold tabular-nums">{money(l.qty * l.unit_price)}</span>
+                        <LineTotalInput total={lineSubtotal(l)} description={l.description}
+                                        onChange={total => dispatch({ type: 'setTotal', key: l.key, total })} />
                         <LinePriceInput price={l.unit_price} list={listPrice(p, l.factor)} description={l.description}
                                         onChange={unit_price => dispatch({ type: 'setPrice', key: l.key, unit_price })} />
                       </div>
