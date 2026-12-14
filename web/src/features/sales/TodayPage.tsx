@@ -23,6 +23,9 @@ import SaleNoteSheet from '@/features/documents/SaleNoteSheet'
 import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
 import { RECEIPT_LABEL, receiptNumber } from '@/features/documents/api'
 import { chip, chipSelect } from '@/lib/chip'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import Imprimir from '@/features/ticketera/Imprimir'
+import { impresionVenta } from '@/features/ticketera/desde'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const RECEIPT_FILTER = { con: 'Con boleta o factura', sin: 'Sin boleta ni factura' } as const
@@ -44,6 +47,7 @@ export default function TodayPage() {
   const [returnFor, setReturnFor] = useState<DaySale | null>(null)
   const navigate = useNavigate()
   const carts = useCarts()
+  const ticketera = useTicketera()
 
   const qc = useQueryClient()
   const { data: synced = [], isLoading, error } = useDaySales(day)
@@ -204,6 +208,7 @@ export default function TodayPage() {
                     </tbody>
                   </table>
                   {(s.customer_name || s.note) && <p className="text-stone-500">{[s.customer_name, s.note].filter(Boolean).join(' · ')}</p>}
+                  <Imprimir impresion={() => impresionVenta(s, ticketera.negocio, s.cashier_id ? names[s.cashier_id] : null)} />
                   {!anulada && (s.pending
                     ? <p className="text-xs text-stone-500">La nota de venta y la boleta o factura se pueden registrar cuando la venta se sincronice.</p>
                     : (

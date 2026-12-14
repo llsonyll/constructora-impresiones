@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Copy } from 'lucide-react'
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { Copy, FileUp } from 'lucide-react'
 import { toast } from 'sonner'
 import Sheet from '@/components/Sheet'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -10,6 +10,9 @@ import {
   useVoidDocument, type ReceiptType,
 } from './api'
 import { chipColors } from '@/lib/chip'
+import { useDescargas } from './DescargasProvider'
+import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './coincidencias'
+import { etiquetaComprobante, type Tomado } from './descargas'
 
 /** Fila de dato copiable para el formulario de SOL. */
 function SolField({ label, value }: { label: string; value: string }) {
@@ -29,6 +32,21 @@ function SolField({ label, value }: { label: string; value: string }) {
           <Copy className="size-3.5" />
         </button>
       </div>
+    </div>
+  )
+}
+
+/** Comprobante recibido: cuánto se parece a la venta (si no cuadra, se revisa antes de registrar). */
+function Recibido({ t, sale }: { t: Tomado; sale: DaySale }) {
+  const c = t.comprobante
+  const cmp = compararItems(sale.items, c.lineas)
+  const totalOk = mismoImporte(c.total, sale.total)
+  return (
+    <div className="space-y-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm">
+      <p className="font-medium text-sky-900">🏛️ {etiquetaComprobante(c)} recibida de Descargas</p>
+      <p className="text-xs text-stone-600">{money(c.total)} · {c.lineas.length} ítem(s) · {etiquetaComparacion(cmp)}</p>
+      {!totalOk && <p className="text-amber-700">El total del comprobante ({money(c.total)}) no es el de la venta ({money(sale.total)}): revise antes de registrar.</p>}
+      {totalOk && !cmp.coinciden && <p className="text-amber-700">Los ítems no se parecen a los de la venta: revise antes de registrar.</p>}
     </div>
   )
 }
@@ -59,6 +77,16 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
   const [docNum, setDocNum] = useState(sale.customer_doc ?? '')
   const [error, setError] = useState('')
   const { data: last } = useLastReceiptNumber(type, series)
+  const descargas = useDescargas()
+  const [recibido, setRecibido] = useState<Tomado | null>(null)
+  const [arrastrando, setArrastrando] = useState(false)
+  const [subiendo, setSubiendo] = useState(false)
+  const archivoRef = useRef<HTMLInputElement>(null)
+  // El comprobante tomado y no registrado vuelve a «sin venta» al cerrar la hoja.
+  const pendiente = useRef<string | null>(null)
+  const soltarRef = useRef(descargas.soltar)
+  soltarRef.current = descargas.soltar
+  useEffect(() => () => { if (pendiente.current) soltarRef.current(pendiente.current) }, [])
   const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base'
   const chip = (on: boolean) => `min-h-11 flex-1 rounded-lg border px-4 text-sm ${chipColors(on)}`
 
@@ -67,6 +95,54 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
   const warning = type === 'factura'
     ? (doc && !rucValido(doc) ? 'El RUC no es válido: revisa los 11 dígitos.' : '')
     : (sale.total >= BOLETA_DOC_DESDE && !doc ? `Desde ${money(BOLETA_DOC_DESDE)} la boleta debe llevar el DNI del cliente.` : '')
+
+  /** Llegó el comprobante (de Descargas, de la lista o arrastrado): se llenan los datos y, si cuadra, se registra solo. */
+  function alRecibir(t: Tomado) {
+    const c = t.comprobante
+    if (pendiente.current && pendiente.current !== t.token) descargas.soltar(pendiente.current)
+    pendiente.current = t.token
+    setRecibido(t)
+    setError('')
+    setType(c.tipo)
+    setSeries(c.serie)
+    setNumber(String(c.numero))
+    const cli = clienteDe(c)
+    if (cli.doc) { setDocNum(cli.doc); setName(cli.nombre) }
+    if (mismoImporte(c.total, sale.total) && compararItems(sale.items, c.lineas).coinciden > 0) void registrarTomado(t)
+  }
+
+  async function registrarTomado(t: Tomado) {
+    setError('')
+    try {
+      await descargas.registrar(t, sale)
+      pendiente.current = null
+      onClose()
+    } catch (err) {
+      pendiente.current = null   // registrar ya lo dejó «sin venta»
+      setError(friendlyDocError(err))
+    }
+  }
+
+  // La hoja abierta espera la descarga: el agente le entrega el próximo comprobante que llegue.
+  useEffect(() => {
+    if (receipt || !descargas.disponible) return
+    return descargas.esperar({ alRecibir })
+  })
+
+  async function usar(token: string) {
+    try { alRecibir(await descargas.tomar(token)) } catch (err) { setError((err as Error).message) }
+  }
+
+  async function subirArchivo(f: File | undefined) {
+    if (!f) return
+    setSubiendo(true)
+    try { alRecibir(await descargas.subir(f)) } catch (err) { setError((err as Error).message) } finally { setSubiendo(false) }
+  }
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    setArrastrando(false)
+    if (descargas.disponible) void subirArchivo(e.dataTransfer.files[0])
+  }
 
   function pickType(t: ReceiptType) { setType(t); setSeries(savedSeries(t)); setError('') }
 
@@ -82,6 +158,8 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
     setError('')
     if (type === 'factura' && !rucValido(doc)) return setError('La factura necesita un RUC válido (11 dígitos).')
     if (type === 'factura' && !name.trim()) return setError('La factura necesita la razón social del cliente.')
+    const c = recibido?.comprobante
+    if (recibido && c && c.tipo === type && c.serie === series && String(c.numero) === number) return registrarTomado(recibido)
     try {
       const d = await register.mutateAsync({ sale_id: sale.id, type, series, number, customer_name: name, customer_doc: doc })
       try { localStorage.setItem(seriesKey(type), d.series) } catch { /* sin almacenamiento: se usa la serie por defecto */ }
@@ -117,10 +195,46 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
 
   return (
     <Sheet onClose={onClose} label="Boleta o factura de SOL" className="space-y-3 sm:max-w-md" dismissible={false}>
+      <div onDragOver={e => { if (descargas.disponible) { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
+           className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-amber-600' : ''}`}>
       <h2 className="text-lg font-semibold">Boleta o factura de SOL</h2>
-      <p className="text-sm text-stone-500">
-        Venta #{sale.number} · {money(sale.total)}. Emite el comprobante en el portal SOL de SUNAT y anota aquí su serie y número.
-      </p>
+      <p className="text-sm text-stone-500">Venta #{sale.number} · {money(sale.total)}.</p>
+      {descargas.disponible ? (
+        <ol className="space-y-0.5 text-sm text-stone-600">
+          <li>1) Emita el comprobante en SOL con estos datos.</li>
+          <li>2) {descargas.activo ? 'Descárguelo: aparece aquí solo.' : 'Descárguelo y arrástrelo aquí (o elíjalo abajo).'}</li>
+          <li>3) Se registra en la venta y se imprime al momento.</li>
+        </ol>
+      ) : (
+        <p className="text-sm text-stone-500">Emite el comprobante en el portal SOL de SUNAT y anota aquí su serie y número.</p>
+      )}
+      {recibido ? <Recibido t={recibido} sale={sale} /> : descargas.activo && (
+        <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-stone-500">⏳ Esperando la descarga…</p>
+      )}
+      {!recibido && descargas.sinVenta.length > 0 && (
+        <div className="space-y-1 text-sm">
+          <p className="text-xs text-stone-500">Bajados de SOL y aún sin venta:</p>
+          {[...descargas.sinVenta]
+            .sort((a, b) => Number(mismoImporte(b.total, sale.total)) - Number(mismoImporte(a.total, sale.total)) || a.edadMs - b.edadMs)
+            .slice(0, 5)
+            .map(c => (
+              <button key={c.token} type="button" onClick={() => void usar(c.token)}
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left">
+                <span>{etiquetaComprobante(c)} · {c.fecha.split('-').reverse().slice(0, 2).join('/')}</span>
+                <span className={mismoImporte(c.total, sale.total) ? 'font-medium text-emerald-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
+              </button>
+            ))}
+        </div>
+      )}
+      {descargas.disponible && !recibido && (
+        <>
+          <input ref={archivoRef} type="file" accept=".zip,.xml" className="hidden" onChange={e => { void subirArchivo(e.target.files?.[0]); e.target.value = '' }} />
+          <button type="button" onClick={() => archivoRef.current?.click()} disabled={subiendo}
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed bg-white px-3 text-sm text-stone-600 disabled:opacity-50">
+            <FileUp className="size-4" />{subiendo ? 'Leyendo…' : 'Elegir el .zip o .xml de SOL (o arrastrarlo aquí)'}
+          </button>
+        </>
+      )}
       <form onSubmit={onSubmit} className="space-y-2">
         <div className="flex gap-2" role="radiogroup" aria-label="Tipo de comprobante">
           {(['boleta', 'factura'] as const).map(t => (
@@ -179,6 +293,7 @@ export default function SolReceiptSheet({ sale, onClose }: { sale: DaySale; onCl
           </button>
         </div>
       </form>
+      </div>
     </Sheet>
   )
 }

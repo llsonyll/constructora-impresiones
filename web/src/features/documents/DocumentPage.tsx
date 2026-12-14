@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useMemo } from 'react'
 import { MessageCircle, Pencil, Printer, ShoppingCart } from 'lucide-react'
 import { toast } from 'sonner'
 import PageHeader from '@/components/PageHeader'
@@ -7,6 +8,10 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { PAYMENT_LABEL } from '@/features/sales/api'
 import { useCarts } from '@/features/pos/useCart'
 import { CAJA_LABEL, cajaOf, saveCajaPref } from '@/lib/caja'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import { FormatoToggle, useEtiquetaImprimir } from '@/features/ticketera/Imprimir'
+import VistaTicket from '@/features/ticketera/VistaTicket'
+import { impresionDocumento } from '@/features/ticketera/desde'
 import { igvBreakdown, money } from '@/lib/format'
 import type { Caja } from '@/types/domain'
 import {
@@ -23,6 +28,9 @@ export default function DocumentPage() {
   const { data: biz } = useBusinessInfo()
   const voidDoc = useVoidDocument()
   const carts = useCarts()
+  const ticketera = useTicketera()
+  const etiqueta = useEtiquetaImprimir()
+  const ticket = useMemo(() => doc && doc.payload.source !== 'sol' ? impresionDocumento(doc, ticketera.negocio) : null, [doc, ticketera.negocio])
 
   if (isLoading) return <p className="p-6 text-stone-500">Cargando…</p>
   if (error || !doc) return <p className="p-6 text-red-600">No se pudo abrir el documento{error ? `: ${friendlyDocError(error)}` : ''}.</p>
@@ -68,6 +76,7 @@ export default function DocumentPage() {
   }
 
   const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm'
+  const a4 = ticketera.formato === 'a4'
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4 print:max-w-none print:p-0">
       <div className="space-y-3 print:hidden">
@@ -80,7 +89,11 @@ export default function DocumentPage() {
               <ShoppingCart className="size-4" />Pasar a venta
             </button>
           )}
-          <button onClick={() => window.print()} className={btn}><Printer className="size-4" />Imprimir / PDF</button>
+          <FormatoToggle />
+          {/* Hoja A4: la de abajo, con el diálogo de impresión del navegador. Ticket: por la ticketera o en PDF de 80 mm. */}
+          <button onClick={() => (a4 ? window.print() : ticket && void ticketera.imprimir(ticket, '80mm'))} className={btn}>
+            <Printer className="size-4" />{etiqueta}
+          </button>
           <a href={whatsappUrl(shareText(doc, biz), doc.payload.phone)} target="_blank" rel="noreferrer" className={btn}>
             <MessageCircle className="size-4" />WhatsApp
           </a>
@@ -92,7 +105,9 @@ export default function DocumentPage() {
         {status === 'vendida' && <p className="rounded-lg bg-sky-50 p-2 text-sm text-sky-900">Se vendió: la venta quedó registrada con esta cotización.</p>}
       </div>
 
-      <DocSheet doc={doc} biz={biz} />
+      {/* Con «Ticket 80 mm» se ve el ticket; la hoja A4 sigue siendo lo que sale con Ctrl+P. */}
+      {!a4 && ticket && <div className="print:hidden"><VistaTicket paginas={ticket.paginas} titulo={ticket.titulo} /></div>}
+      <div className={a4 ? '' : 'hidden print:block'}><DocSheet doc={doc} biz={biz} /></div>
     </div>
   )
 }

@@ -4,6 +4,8 @@ const { createPoller } = require('./snmpKonica');
 const { createWatcher } = require('./papercutWatcher');
 const { createLocalServer } = require('./localServer');
 const { createJobBuffer } = require('./jobBuffer');
+const { createTicketera } = require('./ticketera');
+const { createDescargas } = require('./comprobantes');
 
 const configPath = path.join(__dirname, '..', 'config.json');
 if (!fs.existsSync(configPath)) {
@@ -49,7 +51,15 @@ async function revisarAhora() {
   return nuevos;
 }
 
-createLocalServer(config, { log, jobBuffer, revisarAhora });
+// Ticketera térmica: cola persistente en state/ticketera (ajustes, trabajos y bytes de cada ticket).
+const ticketera = createTicketera({ dir: path.join(config.statePath, 'ticketera'), log });
+ticketera.iniciar();
+
+// Boletas y facturas bajadas de SOL en Descargas: se ofrecen al POS para registrarlas en su venta.
+const descargas = createDescargas({ dir: path.join(config.statePath, 'comprobantes'), log, config });
+descargas.iniciar();
+
+createLocalServer(config, { log, jobBuffer, revisarAhora, ticketera, descargas });
 
 log('Agente de captura iniciado (modo local).');
 

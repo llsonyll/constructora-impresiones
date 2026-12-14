@@ -26,6 +26,10 @@ import QuoteEditorPage from '@/features/documents/QuoteEditorPage'
 import ActivityPage from '@/features/activity/ActivityPage'
 import AgendaPage from '@/features/agenda/AgendaPage'
 import BoardPage from '@/features/board/BoardPage'
+import TicketeraPage from '@/features/ticketera/TicketeraPage'
+import { TicketeraProvider } from '@/features/ticketera/TicketeraProvider'
+import DescargasPage from '@/features/documents/DescargasPage'
+import { DescargasProvider } from '@/features/documents/DescargasProvider'
 import type { Role } from '@/types/domain'
 import type { ReactNode } from 'react'
 
@@ -74,6 +78,8 @@ export default function AppRoutes() {
 
   return (
     <CartsProvider>
+    <TicketeraProvider>
+    <DescargasProvider>
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -84,6 +90,8 @@ export default function AppRoutes() {
           <Route path="reportes" element={<RequireRole roles={['admin']}><ReportsPage /></RequireRole>} />
           <Route path="tablero" element={<RequireRole roles={['admin', 'cajero', 'almacen']}><BoardPage /></RequireRole>} />
           <Route path="agenda" element={<RequireRole roles={['admin', 'cajero', 'almacen']}><AgendaPage /></RequireRole>} />
+          <Route path="ticketera" element={<RequireRole roles={['admin']}><TicketeraPage /></RequireRole>} />
+          <Route path="descargas-sol" element={<RequireRole roles={['admin']}><DescargasPage /></RequireRole>} />
           <Route path="actividad" element={<RequireRole roles={['admin']}><ActivityPage /></RequireRole>} />
           <Route path="inventario" element={<RequireRole roles={['admin', 'almacen']}><InventoryPage /></RequireRole>} />
           <Route path="inventario/conteo" element={<RequireRole roles={['admin', 'almacen']}><StockCountPage /></RequireRole>} />
@@ -105,6 +113,8 @@ export default function AppRoutes() {
         </Route>
       </Routes>
     </HashRouter>
+    </DescargasProvider>
+    </TicketeraProvider>
     </CartsProvider>
   )
 }

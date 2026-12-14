@@ -22,5 +22,9 @@
     "allowedOrigin": ["https://web-five-kohl-92.vercel.app"],
     "bufferSize": 300
   },
+  "comprobantes": {
+    "vigilarDescargas": false,
+    "carpetaDescargas": []
+  },
   "statePath": "./state"
 }
