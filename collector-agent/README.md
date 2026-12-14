@@ -112,15 +112,18 @@ registrarla en su venta sin escribir la serie y el número (ver *Descargas SOL* 
   ejecuta, borra ni mueve nada. Cada 2 s (`readdir` + `stat`): un archivo está listo cuando su tamaño y su fecha no
   cambiaron entre dos vueltas. Al empezar a vigilar una carpeta solo se toman los de los últimos 2 minutos. Un archivo
   (ruta + tamaño + fecha) se procesa una sola vez.
-- **Lectura** (`src/comprobantes`, sin dependencias): ZIP por su directorio central + `inflateRaw`; XML UBL 2.1 con un
-  lector propio que no evalúa nada y rechaza `DOCTYPE`/entidades; UTF-8 estricto o Latin-1, sin BOM, con CDATA. Toma
+- **Lectura** (`src/comprobantes`, sin dependencias): ZIP por su directorio central + `inflateRaw` (si trae también la
+  constancia de recepción `R-….xml`, se usa el .xml que sea boleta o factura); XML UBL 2.1 con un lector propio que no
+  evalúa nada y rechaza `DOCTYPE`/entidades; UTF-8 estricto o, si no, Latin-1 leído como Windows-1252 (“ ” – salen
+  bien), sin BOM, con CDATA. Toma
   tipo (01 factura, 03 boleta), serie-número, fecha y hora, RUC del emisor, cliente, ítems (precio con IGV de
   `PricingReference` tipo 01, o (valor + IGV) / cantidad), op. gravada, IGV, total y valor resumen (`DigestValue`).
   Un archivo inválido solo deja una línea en el log. Con el RUC de la tienda configurado, uno de otro RUC se ignora.
 - **Entrega**: cada comprobante queda en memoria con un token al azar. `GET /descargas` lo anuncia sin datos del
   cliente; `POST /descargas/:token/tomar` lo entrega a **una** pantalla (la segunda recibe 409). Si nadie lo toma en
-  30 s (o se tomó y no se registró en 2 min), queda «sin venta» en `state/comprobantes/sin-venta.json` (30 días) para
-  registrarlo después. Los ya registrados quedan en `vinculados.json`: bajarlos otra vez no los vuelve a ofrecer.
+  30 s (o se tomó y no se registró en 10 min), queda «sin venta» en `state/comprobantes/sin-venta.json` (30 días) para
+  registrarlo después. Los ya registrados quedan en `vinculados.json`: bajarlos otra vez no los vuelve a ofrecer
+  (arrastrarlos a mano a la hoja sí, p. ej. tras *Quitar registro*; la base decide).
 - **Ajustes**: `state/comprobantes/ajustes.json` (`activo`, `carpetas`, `ruc`), desde el panel del POS; sin ese
   archivo se usan `comprobantes.vigilarDescargas` (por defecto `false`) y `comprobantes.carpetaDescargas` de
   `config.json`. Se aplican sin reiniciar.

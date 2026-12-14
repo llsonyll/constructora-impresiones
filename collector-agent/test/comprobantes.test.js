@@ -254,3 +254,67 @@ test('rutas HTTP: origen permitido, JSON, toma única con 409', async () => {
     assert.equal((await post('/descargas/zzz/tomar')).status, 404);
   } finally { server.close(); }
 });
+
+/** ZIP con varios archivos. */
+function zipVarios(entradas) {
+  const partes = [], central = [];
+  let off = 0;
+  for (const [nombre, datos] of entradas) {
+    const n = Buffer.from(nombre), comp = zlib.deflateRawSync(datos);
+    const l = Buffer.alloc(30);
+    l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(8, 8); l.writeUInt32LE(comp.length, 18); l.writeUInt32LE(datos.length, 22); l.writeUInt16LE(n.length, 26);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(comp.length, 20); c.writeUInt32LE(datos.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(off, 42);
+    partes.push(l, n, comp); central.push(c, n); off += 30 + n.length + comp.length;
+  }
+  const cd = Buffer.concat(central), f = Buffer.alloc(22);
+  f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(entradas.length, 8); f.writeUInt16LE(entradas.length, 10); f.writeUInt32LE(cd.length, 12); f.writeUInt32LE(off, 16);
+  return Buffer.concat([...partes, cd, f]);
+}
+
+test('ZIP con la constancia de recepción (R-….xml) antes del comprobante', () => {
+  const cdr = Buffer.from('<?xml version="1.0"?><ar:ApplicationResponse xmlns:ar="urn:ar"><cbc:ID xmlns:cbc="urn:cbc">1</cbc:ID></ar:ApplicationResponse>');
+  const d = createDescargas({ dir: tmp(), home: tmp() });
+  const e = d.procesar({ nombre: 'FACTURAE001-37.zip', datos: zipVarios([['R-20000000001-01-E001-37.xml', cdr], ['20000000001-01-E001-37.xml', Buffer.from(ublBoleta({ id: 'E001-37', tipo: '01' }))]]) });
+  assert.equal(e.comprobante.numero, 37);
+  // Solo la constancia: no es un comprobante, y se dice por qué.
+  const logs = [];
+  const d2 = createDescargas({ dir: tmp(), home: tmp(), log: (m) => logs.push(m) });
+  assert.equal(d2.procesar({ nombre: 'FACTURAE001-38.zip', datos: zipVarios([['R-x.xml', cdr]]) }), null);
+  assert.match(logs.join('\n'), /No es una boleta ni una factura \(ApplicationResponse\)/);
+});
+
+test('Windows-1252: comillas y guiones de Word no salen como caracteres invisibles', () => {
+  const xml = ublBoleta({ lineas: [{ desc: 'CODO PVC 1/2” PAVCO – ÑANDÚ', cant: '1', valor: '27.54', igv: '4.96', precio: '32.50' }] });
+  const c = leerComprobante(Buffer.from(xml.replace('UTF-8', 'ISO-8859-1').replace('”', '\x94').replace('–', '\x96'), 'latin1'));
+  assert.equal(c.lineas[0].descripcion, 'CODO PVC 1/2” PAVCO – ÑANDÚ');
+});
+
+test('arrastrar a mano una ya registrada (tras «Quitar registro»): se ofrece; bajada otra vez, no', async () => {
+  const carpeta = tmp();
+  const d = createDescargas({ dir: tmp(), home: tmp() });
+  d.guardarAjustes({ activo: true, carpetas: [carpeta] });
+  const datos = zip('b.xml', Buffer.from(ublBoleta()));
+  const t = d.subir({ nombre: 'BOLETAEB01-125.zip', datos: datos.toString('base64') });
+  d.vinculado(t.token);
+  fs.writeFileSync(path.join(carpeta, 'BOLETAEB01-125 (1).zip'), datos);
+  await d.tick(); await d.tick();
+  assert.equal(d.pendientes().comprobantes.length, 0);
+  assert.equal(d.subir({ nombre: 'BOLETAEB01-125.zip', datos: datos.toString('base64') }).comprobante.numero, 125);
+});
+
+test('tomado y sin registrar 10 min vuelve a sin venta; 30 días sin venta salen de la lista', async () => {
+  let ahora = Date.now();
+  const d = createDescargas({ dir: tmp(), home: tmp(), ahora: () => ahora });
+  const e = d.procesar({ nombre: 'BOLETAEB01-125.zip', datos: zip('b.xml', Buffer.from(ublBoleta())) });
+  d.tomar(e.token);
+  ahora += 5 * 60_000;
+  await d.tick();
+  assert.equal(d.pendientes().comprobantes.length, 0);                    // la hoja sigue con él
+  ahora += 5 * 60_000;
+  await d.tick();
+  assert.equal(d.pendientes().comprobantes[0].estado, 'sin-venta');
+  ahora += 31 * 86400_000;
+  await d.tick();
+  assert.equal(d.pendientes().comprobantes.length, 0);
+});

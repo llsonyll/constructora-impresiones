@@ -9,8 +9,12 @@ const LIMITE_XML = 5 * 1024 * 1024;
 
 const error = (m) => new Error(`ZIP inválido: ${m}`);
 
-/** Devuelve { nombre, datos } del primer .xml del ZIP. Lanza un Error si el ZIP no sirve. */
-function xmlDeZip(buf) {
+/**
+ * Devuelve [{ nombre, datos }] con cada .xml del ZIP, en orden (SOL puede juntar el comprobante con su constancia de
+ * recepción, el «R-….xml»). Lanza un Error si el ZIP no sirve o no trae ningún .xml.
+ */
+function xmlsDeZip(buf) {
+  const xmls = [];
   if (!Buffer.isBuffer(buf) || buf.length < 22) throw error('demasiado corto');
   // El registro de fin está al final, detrás de un comentario opcional de hasta 64 KB.
   let fin = -1;
@@ -43,9 +47,13 @@ function xmlDeZip(buf) {
       try { datos = zlib.inflateRawSync(crudo, { maxOutputLength: LIMITE_XML }); }
       catch (e) { throw error(`no se pudo descomprimir (${e.message})`); }
     } else throw error(`compresión no soportada (${metodo})`);
-    return { nombre, datos };
+    xmls.push({ nombre, datos });
   }
-  throw error('no trae un .xml');
+  if (!xmls.length) throw error('no trae un .xml');
+  return xmls;
 }
 
-module.exports = { xmlDeZip };
+/** El primer .xml del ZIP. */
+const xmlDeZip = (buf) => xmlsDeZip(buf)[0];
+
+module.exports = { xmlsDeZip, xmlDeZip };

@@ -129,14 +129,16 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
     volvio.current = false
     for (const c of lista) {
       if (atendidos.current.has(c.token)) continue
+      // Al volver a la pestaña también cuenta lo que venció hace poco: mientras la pestaña está detrás de SOL, el navegador
+      // la frena y el comprobante pudo quedar «sin venta» antes de que esta pantalla lo viera.
+      const reciente = c.estado === 'nuevo' || (alVolver && c.edadMs < RECIENTE_MS)
       const espera = esperando.current
-      if (c.estado === 'nuevo' && espera) {
+      if (espera && reciente) {
         atendidos.current.add(c.token)
         try { espera.alRecibir(await agente.tomar(c.token)) } catch { /* otra pantalla se la llevó */ }
         continue
       }
-      // Al volver a la pestaña (el navegador la frena mientras está atrás): también lo que venció hace poco.
-      const toca = c.estado === 'nuevo' ? c.edadMs >= ESPERA_OTRA_PANTALLA_MS : alVolver && c.edadMs < RECIENTE_MS
+      const toca = c.estado === 'nuevo' ? c.edadMs >= ESPERA_OTRA_PANTALLA_MS : reciente
       if (!toca || ocupado.current) continue
       atendidos.current.add(c.token)
       await automatico(c)
@@ -158,7 +160,8 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
         const lista = r.comprobantes.filter(c => c.estado === 'sin-venta')
         const firma = lista.map(c => c.token).join(',')
         if (firma !== firmaSinVenta.current) { firmaSinVenta.current = firma; setSinVenta(lista) }
-        siguiente = r.activo || esperando.current ? 2000 : 10_000
+        // Con una hoja esperando, cada segundo: así la toma antes que otra pestaña (que espera 1.5 s).
+        siguiente = esperando.current ? 1000 : r.activo ? 2000 : 10_000
         await atender(r.comprobantes)
       } catch (e) {
         if (!vivo) return
