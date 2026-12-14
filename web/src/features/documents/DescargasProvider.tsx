@@ -88,6 +88,7 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(`sol.series.${c.tipo}`, c.serie) } catch { /* sin almacenamiento */ }
     void qc.invalidateQueries({ queryKey: ['sales'] })
     void qc.invalidateQueries({ queryKey: ['documents'] })
+    void qc.invalidateQueries({ queryKey: ['board'] })
     const tk = ticketeraRef.current
     const impresion = impresionComprobante(c, tk.negocio, venta.number)
     if (tk.activa) void tk.imprimir({ ...impresion, silencioso: true }, '80mm')

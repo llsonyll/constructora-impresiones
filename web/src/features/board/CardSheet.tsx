@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ExternalLink, Lock, Trash2 } from 'lucide-react'
+import { ExternalLink, Lock, MessageCircle, ReceiptText, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import Sheet from '@/components/Sheet'
 import { localDb } from '@/db/local'
@@ -12,11 +12,17 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { addDays, dayKey } from '@/features/agenda/agenda'
 import { useLocations } from '@/features/locations/api'
-import { isOpenPo, poLabel, usePurchaseOrders, useProviderList } from '@/features/providers/api'
+import { isOpenPo, poLabel, usePurchaseOrders, useProviderList, whatsappUrl } from '@/features/providers/api'
+import { fetchSale, type DaySale } from '@/features/sales/api'
+import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import { money } from '@/lib/format'
 import type { Product, Role } from '@/types/domain'
 import { type Card, type CardKind, type CardStatus, STATUSES, STATUS_LABEL, fmtQty } from './board'
 import { type CardField, KIND, KINDS } from './kinds'
 import { friendlyBoardError, useDeleteCard, usePatchCard, useSaveCard, useStaff } from './api'
+import { RECEIPT_KIND_LABEL, checkReceipt, formOf, receiptMessage } from './comprobante'
+import ReceiptFields from './ReceiptFields'
 
 /** Llega a la cotización nueva desde una tarjeta «Hacer cotización». */
 export interface QuoteFromCard { id: string; customer: string | null; note: string | null }
@@ -49,6 +55,10 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   const save = useSaveCard()
   const patch = usePatchCard()
   const remove = useDeleteCard()
+  const ticketera = useTicketera()
+  // Boleta o factura de la venta de la tarjeta: se registra desde aquí con la misma hoja que en «Hoy».
+  const [solSale, setSolSale] = useState<DaySale | null>(null)
+  const [loadingSale, setLoadingSale] = useState(false)
 
   const [initial] = useState(() => ({
     kind: card?.kind ?? kind, title: card?.title ?? '', details: card?.details ?? '',
@@ -56,6 +66,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
     due_date: card?.due_date ?? '', person: card?.person ?? '', amount: card?.amount != null ? String(card.amount) : '',
     product_id: card?.product_id ?? null as string | null, qty: card?.qty != null ? fmtQty(card.qty) : '',
     location_code: card?.location_code ?? '', provider_id: card?.provider_id ?? '', purchase_order_id: card?.purchase_order_id ?? '',
+    receipt: formOf(card?.kind === 'comprobante' ? { receipt_type: card.receipt_type, customer_doc: card.customer_doc, customer_name: card.person, phone: card.phone } : null),
   }))
   const [f, setF] = useState(initial)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(s => ({ ...s, [k]: v }))
@@ -70,6 +81,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   const canDelete = !!card && (card.created_by === me || (role === 'admin' && card.visibility === 'equipo'))
   const product = products.find(p => p.id === f.product_id)
   const today = dayKey()
+  const receiptCheck = f.kind === 'comprobante' ? checkReceipt(f.receipt, card?.sale_total ?? undefined) : null
 
   // Producto: búsqueda en el catálogo del equipo (funciona para todos los roles y sin internet).
   const [query, setQuery] = useState('')
@@ -82,7 +94,10 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    const title = f.title.trim() || (f.kind === 'falta' ? product?.name ?? '' : '')
+    if (receiptCheck && !receiptCheck.ok) return setError(receiptCheck.error)
+    const receipt = receiptCheck?.ok ? receiptCheck.value : null
+    const title = f.title.trim() || (f.kind === 'falta' ? product?.name ?? ''
+      : receipt ? `${RECEIPT_KIND_LABEL[receipt.receipt_type]}${receipt.customer_name ? ` para ${receipt.customer_name}` : ''}` : '')
     if (!title) return setError('Escribe de qué se trata.')
     const qty = f.qty.trim() ? Number(f.qty.replace(',', '.')) : null
     if (qty != null && !(qty > 0)) return setError('La cantidad debe ser mayor que 0.')
@@ -96,7 +111,8 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
       await save.mutateAsync({
         id: card?.id, kind: f.kind, title, details: f.details,
         visibility: f.kind === 'falta' ? 'equipo' : f.visibility, assignee_id: f.assignee_id || null, urgent: f.urgent,
-        due_date: f.due_date || null, person: keep('person', f.person), amount: keep('amount', amount),
+        due_date: f.due_date || null, person: receipt ? receipt.customer_name : keep('person', f.person), amount: keep('amount', amount),
+        receipt_type: receipt?.receipt_type ?? null, customer_doc: receipt?.customer_doc ?? null, phone: receipt?.phone ?? null,
         product_id: keep('product', f.product_id), qty: keep('qty', qty), location_id: keep('location', loc?.id ?? null),
         provider_id: keep('provider', f.provider_id || null), purchase_order_id: keep('po', f.purchase_order_id || null),
       })
@@ -114,6 +130,25 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   async function take() {
     if (!card) return
     try { await patch.mutateAsync({ id: card.id, assignee_id: me }); toast.success('Te la asignaste'); onClose() } catch (err) { setError(friendlyBoardError(err)) }
+  }
+  async function openSol() {
+    if (!card?.sale_id) return
+    setLoadingSale(true)
+    setError('')
+    try {
+      const sale = await fetchSale(card.sale_id)
+      if (sale) setSolSale(sale)
+      else setError('Solo quien cobró la venta o el administrador puede registrar su boleta o factura.')
+    } catch (err) { setError(friendlyBoardError(err)) } finally { setLoadingSale(false) }
+  }
+  /** Enviado por WhatsApp con el comprobante ya registrado: la tarjeta queda hecha. */
+  function onWhatsApp() {
+    if (!card?.document_id || card.status === 'hecho') return
+    // Después del toque: si la hoja se cierra durante el clic, el enlace ya no abre WhatsApp.
+    setTimeout(() => patch.mutate({ id: card.id, status: 'hecho' }, {
+      onSuccess: () => { toast.success('Comprobante enviado ✓'); onClose() },
+      onError: err => setError(friendlyBoardError(err)),
+    }), 300)
   }
   async function onDelete() {
     if (!card) return
@@ -146,6 +181,25 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
     }
   }
 
+  if (card?.kind === 'comprobante') {
+    const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-cyan-800'
+    if (card.sale_id && !card.document_id && card.status !== 'hecho' && canQuote(role)) actions.push(
+      <button key="sol" type="button" onClick={openSol} disabled={loadingSale} className={btn}>
+        <ReceiptText className="size-4" />{loadingSale ? 'Abriendo la venta…' : 'Registrar boleta / factura'}
+      </button>,
+    )
+    const wa = whatsappUrl(card.phone, receiptMessage({
+      name: card.person, business: ticketera.negocio?.name || null, total: card.sale_total,
+      receipt: card.document_id && card.doc_label && (card.doc_type === 'boleta' || card.doc_type === 'factura')
+        ? { type: card.doc_type, label: card.doc_label } : null,
+    }))
+    if (wa) actions.push(
+      <a key="wa" href={wa} target="_blank" rel="noreferrer" onClick={onWhatsApp} className={btn}>
+        <MessageCircle className="size-4" />{card.document_id ? `Enviar ${card.doc_label ?? 'comprobante'} por WhatsApp` : 'Escribir por WhatsApp'}
+      </a>,
+    )
+  }
+
   const needText = card?.kind === 'falta' && card.need_status && (
     card.need_status === 'pendiente'
       ? card.need_po_number != null ? `Faltante pedido en ${poLabel(card.need_po_number)}` : 'Faltante pendiente de pedir'
@@ -154,8 +208,8 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   const byName = (id: string | null) => staff.find(s => s.id === id)?.full_name || 'alguien'
   const title = card ? K.label : 'Anotar en el tablero'
 
-  return (
-    <Sheet onClose={requestClose} label={title} dismissible={!dirty} className="sm:max-w-lg">
+  return (<>
+    <Sheet onClose={requestClose} label={title} dismissible={!dirty} className="sm:max-w-lg" hidden={!!solSale}>
       <div className="mb-2 flex items-center pt-2">
         <h2 className="flex-1 text-lg font-semibold">{title}</h2>
         <button onClick={requestClose} aria-label="Cerrar" className="-mr-2 grid size-11 place-items-center text-xl">✕</button>
@@ -175,6 +229,13 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
             <p className="text-xs text-stone-500">{K.done} por {byName(card.done_by)} el {new Date(card.done_at).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' })}</p>
           )}
           {needText && <p className="text-xs text-orange-800">{needText}</p>}
+          {card.kind === 'comprobante' && card.sale_id && (
+            <p className="text-xs text-cyan-800">
+              {card.sale_number != null ? `Venta #${card.sale_number} · ${money(card.sale_total ?? 0)}` : 'Venta cobrada por otra persona (la ve quien la cobró y el administrador)'}
+              {card.document_id ? ` · ${card.doc_label ?? 'comprobante'} registrada${card.phone && card.status !== 'hecho' ? ': falta enviarla por WhatsApp (adjunte el PDF de SOL en el chat)' : ''}`
+                : ' · sin boleta ni factura registrada'}
+            </p>
+          )}
           {(actions.length > 0 || (card.assignee_id == null && card.status !== 'hecho')) && (
             <div className="flex flex-wrap gap-2">
               {card.assignee_id == null && card.status !== 'hecho' && (
@@ -192,7 +253,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
           {canEdit && <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Tipo">
             {KINDS.map(k => {
               const M = KIND[k], on = f.kind === k
-              const locked = !!card && (card.kind === 'falta' || k === 'falta') && k !== card.kind
+              const locked = !!card && (card.kind === 'falta' || k === 'falta' || !!card.sale_id) && k !== card.kind
               return (
                 <button key={k} type="button" onClick={() => set('kind', k)} aria-pressed={on} disabled={locked}
                         className={cn('flex min-h-11 items-center gap-1.5 rounded-lg border px-2 text-left text-xs leading-tight disabled:opacity-40',
@@ -241,7 +302,10 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
             </div>
           )}
 
-          <Field label={f.kind === 'falta' ? 'Qué falta' : f.kind === 'nota' ? 'Nota' : 'Qué hay que hacer'}>
+          {has('receipt') && <ReceiptFields value={f.receipt} onChange={v => set('receipt', v)} />}
+          {receiptCheck?.ok && receiptCheck.warning && <p className="text-sm text-amber-700">{receiptCheck.warning}</p>}
+
+          <Field label={f.kind === 'falta' ? 'Qué falta' : f.kind === 'nota' ? 'Nota' : f.kind === 'comprobante' ? 'Título (opcional)' : 'Qué hay que hacer'}>
             <input className={input} value={f.title} onChange={e => set('title', e.target.value)} placeholder={K.placeholder} autoFocus={!card} maxLength={200} />
           </Field>
 
@@ -337,7 +401,10 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
         )}
       </form>
     </Sheet>
-  )
+    {solSale && (
+      <SolReceiptSheet sale={solSale} request={card} onClose={() => setSolSale(null)} onRegistered={onClose} />
+    )}
+  </>)
 }
 
 /** Proveedor y orden de compra (solo admin y almacén: RLS no deja verlos a caja). */

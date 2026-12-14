@@ -26,6 +26,8 @@ import { chip, chipSelect } from '@/lib/chip'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import Imprimir from '@/features/ticketera/Imprimir'
 import { impresionVenta } from '@/features/ticketera/desde'
+import { useReceiptCards } from '@/features/board/api'
+import { RECEIPT_KIND_LABEL } from '@/features/board/comprobante'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const RECEIPT_FILTER = { con: 'Con boleta o factura', sin: 'Sin boleta ni factura' } as const
@@ -48,6 +50,8 @@ export default function TodayPage() {
   const navigate = useNavigate()
   const carts = useCarts()
   const ticketera = useTicketera()
+  // Ventas con boleta o factura pedida en caja (tarjeta «Emitir comprobante» del tablero).
+  const receiptCards = useReceiptCards()
 
   const qc = useQueryClient()
   const { data: synced = [], isLoading, error } = useDaySales(day)
@@ -72,7 +76,7 @@ export default function TodayPage() {
       .map(s => ({
         id: s.id, number: null, cashier_id: profile?.id ?? null, caja: s.caja ?? 'ferreteria', shift: s.shift, payment_method: s.payment_method,
         total: s.total, status: 'completada', sold_at: s.sold_at, customer_name: s.customer_name ?? null, customer_doc: s.customer_doc ?? null,
-        note: s.note ?? null, pending: true,
+        note: s.note ?? null, pending: true, receipt_request: s.receipt_request,
         items: s.items.map(i => ({
           description: i.description, qty: i.qty, unit_price: i.unit_price, subtotal: Math.round(i.qty * i.unit_price * 100) / 100,
           category: i.product_id == null ? FREE_ITEM : prodCat.get(i.product_id) ?? NO_CATEGORY,
@@ -184,6 +188,14 @@ export default function TodayPage() {
                     {' · '}<CajaIcon caja={s.caja} /> {PAYMENT_LABEL[s.payment_method]} · {SHIFT_LABEL[s.shift]}
                     {isAdmin && s.cashier_id && ` · ${names[s.cashier_id] ?? 'Cajero'}`}
                     {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-sky-100 px-1 text-sky-800">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}</span>}
+                    {!s.receipt && !anulada && receiptCards.has(s.id) && (
+                      <span className="ml-1 whitespace-nowrap rounded bg-cyan-100 px-1 text-cyan-800">
+                        🧾 {receiptCards.get(s.id)!.receipt_type ? RECEIPT_KIND_LABEL[receiptCards.get(s.id)!.receipt_type!] : 'Comprobante'} por emitir
+                      </span>
+                    )}
+                    {s.pending && s.receipt_request && (
+                      <span className="ml-1 whitespace-nowrap rounded bg-cyan-100 px-1 text-cyan-800">🧾 {RECEIPT_KIND_LABEL[s.receipt_request.receipt_type]} por emitir</span>
+                    )}
                     {isChange(s) && <span className="ml-1 whitespace-nowrap rounded bg-rose-100 px-1 text-rose-800"><Undo2 className="inline size-3 align-[-0.1em]" /> {s.items.some(i => i.qty > 0) ? 'cambio' : 'devolución'}</span>}
                     {s.items.some(i => (i.returned_qty ?? 0) > 0) && <span className="ml-1 whitespace-nowrap rounded bg-stone-100 px-1 text-stone-600">con devolución</span>}
                     {anulada && <span className="ml-1 rounded bg-stone-200 px-1 text-stone-600">anulada</span>}
@@ -247,7 +259,7 @@ export default function TodayPage() {
         {!isLoading && !listed.length && <li className="p-6 text-center text-stone-500">No hay ventas {isToday ? 'hoy' : 'ese día'}.</li>}
       </ul>
       {noteFor && <SaleNoteSheet sale={noteFor} onClose={() => setNoteFor(null)} />}
-      {receiptFor && <SolReceiptSheet sale={receiptFor} onClose={() => setReceiptFor(null)} />}
+      {receiptFor && <SolReceiptSheet sale={receiptFor} request={receiptCards.get(receiptFor.id)} onClose={() => setReceiptFor(null)} />}
       {returnFor && (
         <ReturnSheet saleNumber={returnFor.number ?? undefined} current={carts[returnFor.caja].lines}
                      onClose={() => setReturnFor(null)}

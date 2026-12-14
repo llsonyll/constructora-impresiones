@@ -1,8 +1,8 @@
-import { ClipboardList, FileText, HandCoins, ListChecks, ListTodo, PackagePlus, PackageX, StickyNote, Truck, type LucideIcon } from 'lucide-react'
+import { ClipboardList, FileText, HandCoins, ListChecks, ListTodo, PackagePlus, PackageX, ReceiptText, StickyNote, Truck, type LucideIcon } from 'lucide-react'
 import type { CardKind } from './board'
 
 /** Campos que pide cada tipo de tarjeta, además del título. */
-export type CardField = 'person' | 'amount' | 'product' | 'qty' | 'location' | 'provider' | 'po'
+export type CardField = 'person' | 'amount' | 'product' | 'qty' | 'location' | 'provider' | 'po' | 'receipt'
 
 export interface KindMeta {
   label: string
@@ -60,7 +60,13 @@ export const KIND: Record<CardKind, KindMeta> = {
     placeholder: 'Ej. Pedir cemento a Distribuidora Sur', fields: ['provider', 'po'], doneAction: 'Enviada', done: 'Enviada',
     hint: 'Desde la tarjeta, «Crear orden» la arma con el proveedor; se cierra sola al enviarla o recibirla.',
   },
+  comprobante: {
+    label: 'Emitir comprobante', icon: ReceiptText, soft: 'bg-cyan-100', text: 'text-cyan-800',
+    placeholder: 'Ej. Boleta de la compra de pintura', fields: ['receipt'], doneAction: 'Emitido', done: 'Emitido',
+    hint: 'Las que se piden al cobrar en Ventas quedan enlazadas a la venta: se cierran solas al registrar su boleta o '
+      + 'factura (con WhatsApp, al enviársela al cliente).',
+  },
 }
 
 /** Orden en que se ofrecen al anotar: lo más común primero. */
-export const KINDS: CardKind[] = ['tarea', 'nota', 'falta', 'vuelto', 'reponer', 'contar', 'recibir', 'cotizar', 'orden']
+export const KINDS: CardKind[] = ['tarea', 'nota', 'falta', 'vuelto', 'reponer', 'contar', 'recibir', 'cotizar', 'comprobante', 'orden']

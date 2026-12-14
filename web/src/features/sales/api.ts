@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { SaleReceipt } from '@/features/documents/api'
+import type { ReceiptRequest } from '@/features/board/comprobante'
 import type { ReturnableSale } from '@/features/pos/returns'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 
@@ -36,6 +37,7 @@ export interface DaySale {
   note: string | null
   items: SaleLine[]
   pending?: boolean              // guardada en el equipo, aún sin sincronizar
+  receipt_request?: ReceiptRequest // en la cola: boleta o factura pedida al cobrar (la tarjeta se crea al sincronizar)
   receipt?: SaleReceipt | null   // boleta o factura emitida en SOL y anotada en la venta
   returns_sale_id?: string | null // cambio o devolución: venta de la que se devolvieron productos
 }
@@ -61,7 +63,7 @@ export function todayLocal(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-type Row = Omit<DaySale, 'items' | 'pending' | 'receipt'> & {
+type Row = Omit<DaySale, 'items' | 'pending' | 'receipt' | 'receipt_request'> & {
   sale_items: { description: string; qty: number; unit_price: number; subtotal: number; product_id: string | null;
                 unit_cost: number | null; returns_item_id: number | null; returned_qty: number;
                 products: { categories: { name: string } | null } | null }[]
@@ -90,7 +92,21 @@ export async function fetchSales(from: string, to: string): Promise<DaySale[]> {
     rows.push(...(data as unknown as Row[]))
     if (data.length < PAGE) break
   }
-  return rows.map(({ sale_items, documents, ...s }) => ({
+  return rows.map(toDaySale)
+}
+
+/**
+ * Una venta por su id (p. ej. la de una tarjeta «Emitir comprobante»). null si no existe o RLS no deja verla
+ * (el cajero solo ve las suyas).
+ */
+export async function fetchSale(id: string): Promise<DaySale | null> {
+  const { data, error } = await supabase.from('sales').select(SALE_COLS).eq('id', id).maybeSingle()
+  if (error) throw error
+  return data ? toDaySale(data as unknown as Row) : null
+}
+
+function toDaySale({ sale_items, documents, ...s }: Row): DaySale {
+  return {
     ...s,
     total: Number(s.total),
     receipt: documents.filter(d => (d.type === 'boleta' || d.type === 'factura') && !d.voided_at)
@@ -101,7 +117,7 @@ export async function fetchSales(from: string, to: string): Promise<DaySale[]> {
       returns_item_id: i.returns_item_id, returned_qty: Number(i.returned_qty ?? 0),
       category: i.product_id == null ? FREE_ITEM : i.products?.categories?.name ?? NO_CATEGORY,
     })),
-  }))
+  }
 }
 
 /** Ventas de un rango de días locales `YYYY-MM-DD` (ambos inclusive). */
