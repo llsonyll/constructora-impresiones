@@ -518,7 +518,7 @@ tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y lo
   Editar la tarjeta lo corrige mientras esté pendiente; marcarla hecha lo atiende y reabrirla lo reabre; quitarla lo
   descarta si nadie lo atendió. Al revés, cuando almacén lo atiende o llega en una orden recibida, la tarjeta se cierra.
   Una falta no cambia de tipo y su `need_id` lo pone solo la base.
-- **Emitir comprobante** (migración `20261214000000_tablero_comprobantes`): la boleta o factura que el cliente pide
+- **Emitir comprobante** (migración `20261214010000_tablero_comprobantes`): la boleta o factura que el cliente pide
   y no espera. En **Ventas**, con productos en el ticket, *Boleta o factura (emitir después)* abre la hoja del pedido
   (`ReceiptFields`, lógica en `comprobante.ts`, probada en `comprobante.test.ts`): **Boleta / Factura**; **Sin datos /
   DNI / RUC** (la factura, solo RUC; DNI de 8 dígitos, RUC con dígito verificador); nombre o razón social (opcional:
