@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import type { Caja, CartLine, Product } from '@/types/domain'
 import { round2 } from '@/lib/format'
-import { sameLine, setLinePrice } from './linePrice'
+import { sameLine, setLinePrice, setLineTotal } from './linePrice'
 
 type Action =
   | { type: 'addProduct'; product: Product }
@@ -9,6 +9,7 @@ type Action =
   | { type: 'addLine'; product_id: string; description: string; qty: number; unit_price: number; factor?: number }
   | { type: 'setQty'; key: string; qty: number }
   | { type: 'setPrice'; key: string; unit_price: number }
+  | { type: 'setTotal'; key: string; total: number }
   | { type: 'undoAdd'; product_id: string; unit_price: number; qty: number; factor?: number }
   | { type: 'remove'; key: string }
   | { type: 'setReturns'; lines: Omit<CartLine, 'key'>[] }
@@ -37,6 +38,8 @@ function reducer(state: CartLine[], a: Action): CartLine[] {
                         : state.map(l => l.key === a.key ? { ...l, qty: a.qty } : l)
     // Se cobró a otro precio que el del catálogo: solo esta venta, el catálogo no cambia.
     case 'setPrice': return setLinePrice(state, a.key, a.unit_price)
+    // Se cobró un total redondo por la línea (3 por S/ 2.00): el precio por unidad sale de dividir.
+    case 'setTotal': return setLineTotal(state, a.key, a.total)
     // "Deshacer" del aviso: resta lo que se acaba de sumar (y quita la línea si queda en 0).
     case 'undoAdd': {
       const line = state.find(l => sameLine(l, a.product_id, a.unit_price, a.factor))

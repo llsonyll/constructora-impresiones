@@ -311,6 +311,11 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   el precio sale en ámbar con *Lista S/ 2.00 · Volver*. La venta guarda el precio cobrado, así que *Hoy*, *Reportes*,
   el ticket y los datos para SOL salen con ese precio. Si con el cambio la línea queda igual a otra del mismo producto,
   se juntan. Lo devuelto en un cambio no se edita (se devuelve a lo que pagó).
+- **Cobrar un total redondo** (3 tornillos de S/ 0.70 por S/ 2.00): se toca el **subtotal** de la línea y se escribe lo
+  cobrado. El precio por unidad sale de dividir y se guarda con 6 decimales (`sale_items.unit_price numeric(16,6)`,
+  `20261214000000_precio_unitario_decimales`): en pantalla y en el ticket se ve *S/ 0.67 c/u*, pero el subtotal queda en
+  S/ 2.00 exacto, y en los datos para SOL el valor unitario sin IGV (0.564972) da 2.00 al emitir. Subtotales y totales
+  siguen al céntimo. Una cotización hecha desde ese ticket redondea el precio a 2 decimales.
 - **Vender sin stock en el sistema** (`features/pos/stock.ts`): no se bloquea (lo que está en el mostrador se vende), pero
   al agregar un producto cuyo ticket pasa lo que hay en el sistema sale un aviso (una vez por producto: «sin stock en el
   sistema» o «solo hay N»), y la línea del ticket lo dice mientras lo pase. Después de cobrar, el producto queda en negativo

@@ -1,7 +1,7 @@
 // npm test (node --test). Precio de una línea cambiado solo para esa venta.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { listPrice, parsePrice, setLinePrice } from './linePrice.ts'
+import { lineSubtotal, listPrice, parsePrice, setLinePrice, setLineTotal } from './linePrice.ts'
 
 const lija = { key: 'a', product_id: 'lija', description: 'LIJA DE FIERRO N°100', qty: 2, unit_price: 2 }
 
@@ -49,6 +49,29 @@ test('setLinePrice no toca lo devuelto ni acepta precios inválidos', () => {
   assert.deepEqual(setLinePrice([lija], 'a', -1), [lija])
   assert.deepEqual(setLinePrice([lija], 'a', Number.NaN), [lija])
   assert.deepEqual(setLinePrice([lija], 'zz', 3), [lija])
+})
+
+test('setLineTotal: 3 tornillos de S/ 0.70 cobrados en S/ 2.00 dan 2.00 exacto', () => {
+  const tornillo = { key: 't', product_id: 'tor', description: 'TORNILLO 8x1', qty: 3, unit_price: 0.7 }
+  const [l] = setLineTotal([tornillo], 't', 2)
+  assert.equal(l.unit_price, 0.666667)
+  assert.equal(lineSubtotal(l), 2)
+})
+
+test('setLineTotal cuadra el total con cantidades y totales difíciles', () => {
+  for (const qty of [3, 6, 7, 9, 11, 13, 2.5, 0.75, 120, 999])
+    for (const total of [1, 2, 5, 10, 0.1, 13.33, 100, 1234.56]) {
+      const [l] = setLineTotal([{ key: 'k', product_id: null, qty, unit_price: 1 }], 'k', total)
+      assert.equal(lineSubtotal(l), total, `${qty} por S/ ${total}`)
+    }
+})
+
+test('setLineTotal: precio por unidad exacto si se puede, y nada con datos inválidos', () => {
+  assert.equal(setLineTotal([lija], 'a', 5)[0].unit_price, 2.5)
+  assert.deepEqual(setLineTotal([lija], 'a', -1), [lija])
+  assert.deepEqual(setLineTotal([{ ...lija, qty: 0 }], 'a', 5), [{ ...lija, qty: 0 }])
+  const devuelto = { ...lija, key: 'r', qty: -1, returns_item_id: 7 }
+  assert.deepEqual(setLineTotal([devuelto], 'r', 5), [devuelto])
 })
 
 test('listPrice: unidad base o presentación', () => {

@@ -233,7 +233,7 @@ export function solText(sale: { number: number | null; total: number; items: { d
     `Venta #${sale.number}`,
     customer.name || customer.doc ? `Cliente: ${[customer.name, customer.doc].filter(Boolean).join(' · ')}` : null,
     '',
-    ...sale.items.map((i, n) => `${n + 1}. ${i.qty} × ${i.description}\n   Precio con IGV ${plain(i.unit_price)} · ` +
+    ...sale.items.map((i, n) => `${n + 1}. ${i.qty} × ${i.description}\n   Precio con IGV ${plain(i.unit_price, 6)} · ` +
       `Valor unit. sin IGV ${plain(i.unit_price / (1 + IGV_RATE), 6)} · Importe ${plain(i.subtotal)}`),
     '',
     `Op. gravada ${plain(base)} · IGV ${plain(igv)} · Total ${plain(total)}`,
