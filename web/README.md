@@ -305,6 +305,12 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   categorías como filtros y su propio ticket (se puede dejar uno a medias y atender en la otra).
 - **Líneas del ticket**: foto del producto, nombre, cantidad y subtotal. Se quitan con la ✕ o, en el celular,
   deslizándolas a la izquierda; las dos dan *Deshacer*.
+- **Cobrar a otro precio** (`features/pos/linePrice.ts`, cualquier rol que venda): bajo el subtotal va el precio por
+  unidad (*S/ 2.00 c/u*); al tocarlo se escribe el que se cobró (acepta coma) y la línea se recalcula. Vale **solo para
+  esa venta**: el catálogo no cambia (para eso, Inventario). Si queda distinto al del catálogo (o al de la presentación),
+  el precio sale en ámbar con *Lista S/ 2.00 · Volver*. La venta guarda el precio cobrado, así que *Hoy*, *Reportes*,
+  el ticket y los datos para SOL salen con ese precio. Si con el cambio la línea queda igual a otra del mismo producto,
+  se juntan. Lo devuelto en un cambio no se edita (se devuelve a lo que pagó).
 - **Vender sin stock en el sistema** (`features/pos/stock.ts`): no se bloquea (lo que está en el mostrador se vende), pero
   al agregar un producto cuyo ticket pasa lo que hay en el sistema sale un aviso (una vez por producto: «sin stock en el
   sistema» o «solo hay N»), y la línea del ticket lo dice mientras lo pase. Después de cobrar, el producto queda en negativo
