@@ -486,6 +486,9 @@ PDF de 80 mm desde el navegador, o el mismo documento en hoja A4. Lógica en `fe
   (solo admin) borra el cierre para volver a cerrar. Historial de los últimos 30 días abajo.
 - **Imprimir** en un turno cerrado (ticket de 80 mm u hoja A4, según el selector): el resumen (ventas por medio de pago, gastos, esperado, contado, cuadra /
   sobra / falta, nota y línea de firma) por la ticketera o en PDF de 80 mm.
+- **Compartir** en un turno cerrado: la misma imagen y texto de WhatsApp que en *Reportes*, con el color de la caja,
+  el resultado grande (*Cuadra ✓* en verde, *Falta* en rojo, *Sobra* en celeste), ventas por medio de pago, efectivo
+  (ventas en efectivo, gastos, esperado, contado), la nota y quién cerró. Para mandárselo al dueño al cerrar el turno.
 
 ## Tablero (`/tablero`, todos los roles)
 
@@ -578,7 +581,17 @@ Calendario de fechas importantes del negocio (migración `20261104210000_agenda`
 - Rango de fechas (desde/hasta, ambos inclusive, en hora local) con atajos: hoy, ayer, últimos 7 días, este mes, mes pasado.
 - Filtros por turno, medio de pago y cajero. Total, número de ventas, ticket promedio, anuladas y **margen estimado**
   (solo con las líneas que tienen costo registrado al vender, `sale_items.unit_cost`; se indica qué % de las ventas cubre).
+- **Comparación con el período anterior** bajo el total («↑ 8% vs 1–15 nov»), con los mismos filtros: un rango que
+  empieza el día 1 se compara con los mismos días del mes anterior (el mes completo, con el mes anterior completo); otro
+  rango, con los mismos días justo antes. Si el rango llega a hoy, el último día del anterior se corta a la hora
+  actual («hasta las 18:40»), para no comparar medio día con un día entero. Sin ventas antes, no se muestra.
 - Filtro por caja. Medio de pago, categoría, tabla caja × turno, ventas por día y caja y productos más vendidos (por categoría).
+- **Compartir** (para WhatsApp): una imagen de 1080 px de ancho con el total y la comparación, ventas, ticket
+  promedio, anuladas, por caja y por medio de pago (barras con %), un gráfico por día (de 2 a 62 días, por caja) y
+  los 5 más vendidos (de la categoría elegida, si hay). Debajo de la vista previa: *Compartir imagen* (menú del
+  celular; en la PC sin ese menú, se descarga), *Copiar imagen* (para pegar en WhatsApp Web), *Texto por WhatsApp* y
+  *Copiar texto* con lo mismo en formato de WhatsApp. El **margen no va** salvo que se marque *Incluir el margen* (la
+  imagen se reenvía). Nunca lleva datos de clientes. Cálculos en `sales/reporte.ts`; imagen y texto en `features/compartir/`.
 - **Exportar CSV**: una fila por línea de venta (incluye anuladas con su estado), UTF-8 con BOM para Excel.
 - Las consultas paginan de a 1000 ventas (límite de PostgREST), así que sirven para rangos largos.
 
