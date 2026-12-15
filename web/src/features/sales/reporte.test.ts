@@ -2,8 +2,11 @@
 process.env.TZ = 'America/Lima'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { money } from '../../lib/format.ts'
 import type { DaySale, SaleLine } from './api.ts'
-import { cortarALaHora, etiquetaRango, filtrarVentas, flechaVariacion, periodoAnterior, resumirVentas, variacion } from './reporte.ts'
+import {
+  cortarALaHora, etiquetaRango, filtrarVentas, flechaVariacion, frasePeriodoAnterior, periodoAnterior, resumirVentas, titularReporte, variacion,
+} from './reporte.ts'
 
 const linea = (o: Partial<SaleLine> = {}): SaleLine =>
   ({ description: 'Clavo 2"', qty: 1, unit_price: 10, subtotal: 10, category: 'Clavos', product_id: 'p1', unit_cost: null, ...o })
@@ -92,4 +95,38 @@ test('cortar el último día a la hora actual (hora de Lima)', () => {
   ]
   const ahora = new Date('2026-12-15T15:30:00Z')   // 10:30 en Lima
   assert.deepEqual(cortarALaHora(ventas, '2026-12-14', ahora).map(v => v.sold_at), ['2026-12-14T14:00:00Z', '2026-12-13T22:00:00Z'])
+})
+
+test('frase del período anterior', () => {
+  const hoy = '2026-12-15'
+  assert.equal(frasePeriodoAnterior('2026-12-15', '2026-12-15', hoy), 'ayer')
+  assert.equal(frasePeriodoAnterior('2026-12-15', '2026-12-15', hoy, { cortado: true }), 'ayer hasta la misma hora')
+  assert.equal(frasePeriodoAnterior('2026-12-14', '2026-12-14', hoy), 'anteayer')
+  assert.equal(frasePeriodoAnterior('2026-12-10', '2026-12-10', hoy), 'el mié 9 dic')
+  assert.equal(frasePeriodoAnterior('2026-12-01', '2026-12-15', hoy), 'en los mismos días de noviembre')
+  assert.equal(frasePeriodoAnterior('2026-11-01', '2026-11-30', hoy), 'en octubre')
+  assert.equal(frasePeriodoAnterior('2026-12-09', '2026-12-15', hoy), 'en los 7 días anteriores')
+})
+
+test('titular del reporte', () => {
+  const hoy = '2026-12-15'
+  const r = resumirVentas([
+    venta({ total: 400, sold_at: '2026-12-12T15:00:00Z' }),
+    venta({ total: 100, caja: 'copias', sold_at: '2026-12-12T16:00:00Z' }),
+    venta({ total: 250, sold_at: '2026-12-14T15:00:00Z' }),
+  ])
+  assert.equal(titularReporte(r, { from: '2026-12-01', to: hoy, today: hoy, atajo: 'mes', variacion: 0.08, cortado: true }),
+    `En lo que va del mes se vendió un total de ${money(750)} en 3 ventas, 8% más que en los mismos días de noviembre hasta la misma hora.`
+    + ` El mejor día fue el sáb 12 dic, con ${money(500)}.`)
+  assert.equal(titularReporte(r, { from: '2026-12-03', to: '2026-12-14', today: hoy, variacion: -0.25 }),
+    `Del 3 dic al 14 dic se vendió un total de ${money(750)} en 3 ventas, 25% menos que en los 12 días anteriores.`
+    + ` El mejor día fue el sáb 12 dic, con ${money(500)}.`)
+  const uno = resumirVentas([venta({ total: 10, sold_at: '2026-12-15T15:00:00Z' })])
+  assert.equal(titularReporte(uno, { from: hoy, to: hoy, today: hoy, atajo: 'hoy', variacion: 0.001 }),
+    `Hoy se vendió un total de ${money(10)} en 1 venta, lo mismo que ayer.`)
+  assert.equal(titularReporte(uno, { from: hoy, to: hoy, today: hoy, atajo: 'hoy', variacion: null }),
+    `Hoy se vendió un total de ${money(10)} en 1 venta.`)
+  assert.equal(titularReporte(resumirVentas([]), { from: hoy, to: hoy, today: hoy, atajo: 'hoy', variacion: null }), 'Hoy todavía no hay ventas.')
+  assert.equal(titularReporte(resumirVentas([]), { from: '2026-11-01', to: '2026-11-30', today: hoy, atajo: 'mes-1', variacion: null }),
+    'En noviembre no hubo ventas.')
 })
