@@ -79,13 +79,33 @@ export function CajaCard({ caja, sales }: { caja: Caja; sales: DaySale[] }) {
   )
 }
 
+/**
+ * Desglose con barras: cada fila con su % del total y una barra fina debajo, para ver de un vistazo qué pesa más.
+ * Una sola serie, un solo color (el % va en la etiqueta y el monto a la derecha).
+ */
 export function Breakdown({ title, rows }: { title: string; rows: [string, number][] }) {
+  const total = rows.reduce((s, [, v]) => s + v, 0)
   return (
     <div className="rounded-lg bg-white p-3 text-sm shadow">
       <div className="mb-1 text-xs text-stone-500">{title}</div>
-      {rows.length ? rows.map(([label, v]) => (
-        <div key={label} className="flex justify-between"><span>{label}</span><span className="tabular-nums">{money(v)}</span></div>
-      )) : <div className="text-stone-400">—</div>}
+      {rows.length ? (
+        <ul className="space-y-1.5">
+          {rows.map(([label, v]) => {
+            const f = total > 0 ? Math.max(0, Math.min(1, v / total)) : 0
+            return (
+              <li key={label}>
+                <div className="flex justify-between gap-2">
+                  <span className="min-w-0 truncate">{label}{total > 0 && <span className="ml-1 text-xs text-stone-500">{Math.round(f * 100)}%</span>}</span>
+                  <span className="tabular-nums">{money(v)}</span>
+                </div>
+                <div className="mt-0.5 h-1.5 rounded-full bg-stone-100" aria-hidden>
+                  <div className="h-full rounded-full bg-stone-600" style={{ width: `${f * 100}%` }} />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : <div className="text-stone-400">—</div>}
     </div>
   )
 }

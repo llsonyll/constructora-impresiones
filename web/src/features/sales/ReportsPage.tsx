@@ -3,12 +3,13 @@ import { Share2 } from 'lucide-react'
 import FilterBar from '@/components/FilterBar'
 import PageHeader from '@/components/PageHeader'
 import CajaIcon from '@/components/CajaIcon'
-import { CAJAS, CAJA_LABEL } from '@/lib/caja'
+import { CAJAS, CAJA_LABEL, CAJA_THEME } from '@/lib/caja'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import CompartirSheet from '@/features/compartir/CompartirSheet'
 import { COLOR, MAX_DIAS_GRAFICO, type DatosReporte, tarjetaReporte, textoReporte } from '@/features/compartir/tarjeta'
 import {
-  cortarALaHora, diaLocal, etiquetaDia, etiquetaRango, filtrarVentas, flechaVariacion, periodoAnterior, resumirVentas, sumarDias, variacion,
+  type AtajoRango, cortarALaHora, diaLocal, etiquetaDia, etiquetaRango, filtrarVentas, flechaVariacion, periodoAnterior, resumirVentas, sumarDias,
+  titularReporte, variacion,
 } from './reporte'
 import { money, round2 } from '@/lib/format'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
@@ -27,7 +28,7 @@ const dayLabel = (day: string) => {
 }
 
 /** Atajos de rango (fechas locales, ambos extremos inclusive). */
-function presets(today: string): { id: string; label: string; from: string; to: string }[] {
+function presets(today: string): { id: AtajoRango; label: string; from: string; to: string }[] {
   const [y, m] = today.split('-').map(Number)
   return [
     { id: 'hoy', label: 'Hoy', from: today, to: today },
@@ -73,7 +74,7 @@ export default function ReportsPage() {
     const v = variacion(total, resumirVentas(filtrarVentas(base, { caja, shift, method, cashier })).total)
     if (v == null) return null
     const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    return { variacion: v, contra: `${etiquetaRango(prev.from, prev.to, { anio: false })}${corta ? ` hasta las ${hora}` : ''}` }
+    return { variacion: v, cortado: corta, contra: `${etiquetaRango(prev.from, prev.to, { anio: false })}${corta ? ` hasta las ${hora}` : ''}` }
   }, [prevSales, from, to, today, total, caja, shift, method, cashier])
   const [showAll, setShowAll] = useState(false)
   const [sharing, setSharing] = useState(false)
@@ -117,7 +118,7 @@ export default function ReportsPage() {
       filtros: [caja && CAJA_LABEL[caja], shift && `Turno ${SHIFT_LABEL[shift].toLowerCase()}`, method && PAYMENT_LABEL[method],
                 cashier && (names[cashier] ?? 'Cajero')].filter(Boolean).join(' · ') || null,
       total, ventas: r.ventas, ticketPromedio: r.ticketPromedio, anuladas: r.anuladas, totalAnuladas: r.totalAnuladas,
-      comparacion,
+      comparacion: comparacion && { variacion: comparacion.variacion, contra: comparacion.contra },
       porCaja: caja ? null : CAJAS.map(c => ({ caja: CAJA_LABEL[c], emoji: CAJA_EMOJI[c], color: COLOR[c], total: r.porCaja[c] })),
       porMedio: byMethod.map(([m, v]) => [PAYMENT_LABEL[m], v]),
       porDia: dias.map(d => ({ dia: etiquetaDia(d), partes: cajasDia.map(c => ({ valor: porDia.get(d)?.[c] ?? 0, color: COLOR[c] })) })),
@@ -130,6 +131,10 @@ export default function ReportsPage() {
   }
 
   const compartir = sharing ? datosCompartir() : null
+  const titular = titularReporte(r, { from, to, today, atajo: activePreset, variacion: comparacion?.variacion ?? null, cortado: comparacion?.cortado })
+  const maxDia = Math.max(0, ...byDay.map(([, d]) => d.ferreteria + d.copias))
+  const tonoComparacion = !comparacion || Math.round(comparacion.variacion * 100) === 0 ? 'text-stone-500'
+    : comparacion.variacion > 0 ? 'text-green-700' : 'text-red-600'
 
   const isDefault = from === ranges[3].from && to === today && !caja && !shift && !method && !cashier && !category
   const resetFilters = () => { setFrom(ranges[3].from); setTo(today); setCaja(''); setShift(''); setMethod(''); setCashier(''); setCategory('') }
@@ -189,8 +194,12 @@ export default function ReportsPage() {
       {isLoading && !badRange && <p className="text-stone-500">Cargando…</p>}
       {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
 
+      {!isLoading && !badRange && !error && (
+        <p className={`rounded-lg bg-white p-3 text-base leading-snug shadow ${isFetching ? 'opacity-60' : ''}`}>{titular}</p>
+      )}
+
       <section className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${isFetching && !isLoading ? 'opacity-60' : ''}`}>
-        <Kpi label="Total del período" value={money(total)} big
+        <Kpi label="Total del período" value={money(total)} big subClassName={`font-medium ${tonoComparacion}`}
              sub={comparacion ? `${flechaVariacion(comparacion.variacion)} vs ${comparacion.contra}` : undefined} />
         <Kpi label="Ventas" value={String(r.ventas)} sub={r.anuladas ? `${r.anuladas} anulada${r.anuladas === 1 ? '' : 's'} (${money(r.totalAnuladas)})` : undefined} />
         <Kpi label="Ticket promedio" value={money(r.ticketPromedio)} />
@@ -205,7 +214,12 @@ export default function ReportsPage() {
       </section>
 
       <section className="overflow-x-auto rounded-lg bg-white p-3 shadow">
-        <div className="mb-1 text-xs text-stone-500">Por día</div>
+        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
+          <span className="mr-auto">Por día</span>
+          {!caja && CAJAS.map(c => (
+            <span key={c} className="flex items-center gap-1"><span className={`size-2.5 rounded-sm ${CAJA_THEME[c].solid}`} aria-hidden />{CAJA_LABEL[c]}</span>
+          ))}
+        </div>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-stone-500">
@@ -213,6 +227,7 @@ export default function ReportsPage() {
               <th className="px-2 py-1 text-right font-normal">Ventas</th>
               {CAJAS.map(c => <th key={c} className="px-2 py-1 text-right font-normal max-sm:hidden">{CAJA_LABEL[c]}</th>)}
               <th className="px-2 py-1 text-right font-normal">Total</th>
+              <th className="w-1/4 py-1 font-normal"><span className="sr-only">Barra</span></th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -222,9 +237,17 @@ export default function ReportsPage() {
                 <td className="px-2 text-right tabular-nums">{r.count}</td>
                 {CAJAS.map(c => <td key={c} className={`px-2 text-right tabular-nums max-sm:hidden ${r[c] ? '' : 'text-stone-400'}`}>{money(r[c])}</td>)}
                 <td className="px-2 text-right font-semibold tabular-nums">{money(round2(r.ferreteria + r.copias))}</td>
+                <td className="py-1.5" aria-hidden>
+                  {/* Barra apilada por caja, a escala del mejor día; 2 px de aire entre las dos partes. */}
+                  <div className="flex h-2.5 gap-0.5">
+                    {CAJAS.map(c => r[c] > 0 && maxDia > 0 && (
+                      <div key={c} className={`h-full first:rounded-l-sm last:rounded-r-sm ${CAJA_THEME[c].solid}`} style={{ width: `${(r[c] / maxDia) * 100}%` }} />
+                    ))}
+                  </div>
+                </td>
               </tr>
             ))}
-            {!byDay.length && <tr><td colSpan={5} className="py-4 text-center text-stone-500">Sin ventas en el período.</td></tr>}
+            {!byDay.length && <tr><td colSpan={6} className="py-4 text-center text-stone-500">Sin ventas en el período.</td></tr>}
           </tbody>
         </table>
       </section>
@@ -283,12 +306,12 @@ export default function ReportsPage() {
   )
 }
 
-function Kpi({ label, value, sub, big = false }: { label: string; value: string; sub?: string; big?: boolean }) {
+function Kpi({ label, value, sub, subClassName = 'text-stone-500', big = false }: { label: string; value: string; sub?: string; subClassName?: string; big?: boolean }) {
   return (
     <div className={`rounded-lg bg-white p-3 shadow ${big ? 'max-sm:col-span-2' : ''}`}>
       <div className="text-xs text-stone-500">{label}</div>
       <div className={`${big ? 'text-2xl' : 'text-xl'} font-semibold tabular-nums`}>{value}</div>
-      {sub && <div className="text-xs text-stone-500">{sub}</div>}
+      {sub && <div className={`text-xs ${subClassName}`}>{sub}</div>}
     </div>
   )
 }
