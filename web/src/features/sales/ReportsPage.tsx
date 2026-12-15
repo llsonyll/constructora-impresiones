@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react'
+import { Share2 } from 'lucide-react'
 import FilterBar from '@/components/FilterBar'
 import PageHeader from '@/components/PageHeader'
 import CajaIcon from '@/components/CajaIcon'
 import { CAJAS, CAJA_LABEL } from '@/lib/caja'
+import { useTicketera } from '@/features/ticketera/TicketeraProvider'
+import CompartirSheet from '@/features/compartir/CompartirSheet'
+import { COLOR, MAX_DIAS_GRAFICO, type DatosReporte, tarjetaReporte, textoReporte } from '@/features/compartir/tarjeta'
+import {
+  cortarALaHora, diaLocal, etiquetaDia, etiquetaRango, filtrarVentas, flechaVariacion, periodoAnterior, resumirVentas, sumarDias, variacion,
+} from './reporte'
 import { money, round2 } from '@/lib/format'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 import { PAYMENT_LABEL, SHIFT_LABEL, todayLocal, useCashierNames, useRangeSales } from './api'
@@ -10,11 +17,10 @@ import { Breakdown, CajaByShift, byCategory, cajaShiftMatrix } from './summary'
 import { chip, chipSelect } from '@/lib/chip'
 import { plain } from '@/features/documents/api'
 
-const dayOf = (iso: string) => todayLocal(new Date(iso))
-const shiftDays = (day: string, n: number) => {
-  const [y, m, d] = day.split('-').map(Number)
-  return todayLocal(new Date(y, m - 1, d + n))
-}
+const dayOf = diaLocal
+const shiftDays = sumarDias
+const CAJA_EMOJI = { ferreteria: '🔧', copias: '🖨️' } as const
+const ahoraTexto = (d: Date) => `${d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
 const dayLabel = (day: string) => {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: 'short' })
@@ -32,8 +38,6 @@ function presets(today: string): { id: string; label: string; from: string; to: 
   ]
 }
 
-interface ProductRow { key: string; name: string; category: string; qty: number; total: number; cost: number | null }
-
 /** Reportes por rango de fechas (admin): totales, caja × turno, categorías, por día, productos y exportación CSV. */
 export default function ReportsPage() {
   const today = todayLocal()
@@ -49,50 +53,32 @@ export default function ReportsPage() {
   const { data: sales = [], isLoading, isFetching, error } = useRangeSales(from, to)
   const { data: names = {} } = useCashierNames()
 
-  const filtered = useMemo(() => sales.filter(s => (!caja || s.caja === caja) && (!shift || s.shift === shift) && (!method || s.payment_method === method)
-    && (!cashier || s.cashier_id === cashier)), [sales, caja, shift, method, cashier])
+  const filtered = useMemo(() => filtrarVentas(sales, { caja, shift, method, cashier }), [sales, caja, shift, method, cashier])
   const valid = useMemo(() => filtered.filter(s => s.status === 'completada'), [filtered])
-  const voided = filtered.filter(s => s.status === 'anulada')
-
-  const total = valid.reduce((s, v) => s + v.total, 0)
-  const byMethod = valid.reduce((acc, v) => ({ ...acc, [v.payment_method]: (acc[v.payment_method] ?? 0) + v.total }),
-    {} as Partial<Record<PaymentMethod, number>>)
+  const r = useMemo(() => resumirVentas(filtered, category), [filtered, category])
+  const { total, porMedio: byMethod, porDia: byDay, productos: products } = r
   const matrix = cajaShiftMatrix(valid)
   const categories = byCategory(valid)
   const cashiers = [...new Set(sales.map(s => s.cashier_id).filter((x): x is string => !!x))]
 
-  // Margen: solo líneas con costo registrado (snapshot al vender); se informa qué parte de las ventas lo tiene.
-  const lines = valid.flatMap(v => v.items)
-  const withCost = lines.filter(i => i.unit_cost != null)
-  const margin = withCost.reduce((s, i) => s + i.subtotal - i.qty * i.unit_cost!, 0)
-  const costCoverage = total ? withCost.reduce((s, i) => s + i.subtotal, 0) / total : 0
-
-  const byDay = useMemo(() => {
-    const map = new Map<string, { count: number } & Record<Caja, number>>()
-    for (const v of valid) {
-      const d = dayOf(v.sold_at)
-      const row = map.get(d) ?? { count: 0, ferreteria: 0, copias: 0 }
-      row.count++
-      row[v.caja] += v.total
-      map.set(d, row)
-    }
-    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]))
-  }, [valid])
-
-  const products = useMemo(() => {
-    const map = new Map<string, ProductRow>()
-    for (const v of valid) for (const i of v.items) {
-      if (category && i.category !== category) continue
-      const key = i.product_id ?? `libre:${i.description.trim().toLowerCase()}`
-      const row = map.get(key) ?? { key, name: i.description, category: i.category, qty: 0, total: 0, cost: 0 }
-      row.qty += i.qty
-      row.total += i.subtotal
-      row.cost = row.cost == null || i.unit_cost == null ? null : row.cost + i.qty * i.unit_cost
-      map.set(key, row)
-    }
-    return [...map.values()].sort((a, b) => b.total - a.total)
-  }, [valid, category])
+  // Comparación con el período anterior (mismos filtros). Si el rango llega a hoy, el último día del anterior se
+  // corta a la hora actual, para no comparar medio día de hoy contra un día completo.
+  const prev = periodoAnterior(from, to)
+  const { data: prevSales } = useRangeSales(prev.from, prev.to)
+  const comparacion = useMemo(() => {
+    if (!prevSales || from > to) return null
+    const ahora = new Date()
+    const corta = to === today
+    const base = corta ? cortarALaHora(prevSales, prev.to, ahora) : prevSales
+    const v = variacion(total, resumirVentas(filtrarVentas(base, { caja, shift, method, cashier })).total)
+    if (v == null) return null
+    const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    return { variacion: v, contra: `${etiquetaRango(prev.from, prev.to, { anio: false })}${corta ? ` hasta las ${hora}` : ''}` }
+  }, [prevSales, from, to, today, total, caja, shift, method, cashier])
   const [showAll, setShowAll] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const [conMargen, setConMargen] = useState(false)
+  const { negocio } = useTicketera()
 
   function exportCsv() {
     const header = ['Venta', 'Fecha', 'Hora', 'Turno', 'Cajero', 'Pago', 'Estado', 'Caja', 'Categoria', 'Producto', 'Cantidad',
@@ -119,12 +105,42 @@ export default function ReportsPage() {
     caja && CAJA_LABEL[caja], shift && SHIFT_LABEL[shift], method && PAYMENT_LABEL[method],
     cashier && (names[cashier] ?? 'Cajero'), category,
   ].filter(Boolean).join(' · ')
+
+  function datosCompartir(): DatosReporte {
+    const dias: string[] = []
+    for (let d = from; d <= to && dias.length <= MAX_DIAS_GRAFICO; d = shiftDays(d, 1)) dias.push(d)
+    const porDia = new Map(byDay)
+    const cajasDia = caja ? [caja] : CAJAS
+    return {
+      negocio: negocio.name || 'La Constructora',
+      periodo: activePreset ? `${ranges.find(x => x.id === activePreset)!.label} · ${etiquetaRango(from, to)}` : etiquetaRango(from, to),
+      filtros: [caja && CAJA_LABEL[caja], shift && `Turno ${SHIFT_LABEL[shift].toLowerCase()}`, method && PAYMENT_LABEL[method],
+                cashier && (names[cashier] ?? 'Cajero')].filter(Boolean).join(' · ') || null,
+      total, ventas: r.ventas, ticketPromedio: r.ticketPromedio, anuladas: r.anuladas, totalAnuladas: r.totalAnuladas,
+      comparacion,
+      porCaja: caja ? null : CAJAS.map(c => ({ caja: CAJA_LABEL[c], emoji: CAJA_EMOJI[c], color: COLOR[c], total: r.porCaja[c] })),
+      porMedio: byMethod.map(([m, v]) => [PAYMENT_LABEL[m], v]),
+      porDia: dias.map(d => ({ dia: etiquetaDia(d), partes: cajasDia.map(c => ({ valor: porDia.get(d)?.[c] ?? 0, color: COLOR[c] })) })),
+      leyendaDia: cajasDia.map(c => ({ texto: CAJA_LABEL[c], color: COLOR[c] })),
+      productos: products.map(p => ({ nombre: p.name, cantidad: p.qty, total: p.total })),
+      tituloProductos: category ? `Más vendidos · ${category}` : 'Más vendidos',
+      margen: conMargen && r.margen != null ? { monto: r.margen, cobertura: r.coberturaCosto } : null,
+      generado: ahoraTexto(new Date()),
+    }
+  }
+
+  const compartir = sharing ? datosCompartir() : null
+
   const isDefault = from === ranges[3].from && to === today && !caja && !shift && !method && !cashier && !category
   const resetFilters = () => { setFrom(ranges[3].from); setTo(today); setCaja(''); setShift(''); setMethod(''); setCashier(''); setCategory('') }
 
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-3 md:p-4">
       <PageHeader title="Reportes">
+        <button onClick={() => setSharing(true)} disabled={!valid.length || badRange}
+                className="flex min-h-11 items-center gap-1.5 rounded border border-green-700 bg-green-50 px-3 text-sm font-medium text-green-900 disabled:opacity-40">
+          <Share2 className="size-4" />Compartir
+        </button>
         <button onClick={exportCsv} disabled={!filtered.length} className="min-h-11 rounded border bg-white px-3 text-sm disabled:opacity-40">
           Exportar CSV
         </button>
@@ -174,15 +190,16 @@ export default function ReportsPage() {
       {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
 
       <section className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${isFetching && !isLoading ? 'opacity-60' : ''}`}>
-        <Kpi label="Total del período" value={money(total)} big />
-        <Kpi label="Ventas" value={String(valid.length)} sub={voided.length ? `${voided.length} anulada${voided.length === 1 ? '' : 's'} (${money(voided.reduce((s, v) => s + v.total, 0))})` : undefined} />
-        <Kpi label="Ticket promedio" value={money(valid.length ? total / valid.length : 0)} />
-        <Kpi label="Margen estimado" value={withCost.length ? money(margin) : '—'}
-             sub={withCost.length ? `sobre ${Math.round(costCoverage * 100)}% de las ventas (con costo)` : 'sin costos registrados'} />
+        <Kpi label="Total del período" value={money(total)} big
+             sub={comparacion ? `${flechaVariacion(comparacion.variacion)} vs ${comparacion.contra}` : undefined} />
+        <Kpi label="Ventas" value={String(r.ventas)} sub={r.anuladas ? `${r.anuladas} anulada${r.anuladas === 1 ? '' : 's'} (${money(r.totalAnuladas)})` : undefined} />
+        <Kpi label="Ticket promedio" value={money(r.ticketPromedio)} />
+        <Kpi label="Margen estimado" value={r.margen != null ? money(r.margen) : '—'}
+             sub={r.margen != null ? `sobre ${Math.round(r.coberturaCosto * 100)}% de las ventas (con costo)` : 'sin costos registrados'} />
       </section>
 
       <section className="grid gap-2 md:grid-cols-3">
-        <Breakdown title="Por medio de pago" rows={Object.entries(byMethod).map(([k, v]) => [PAYMENT_LABEL[k as PaymentMethod], v!])} />
+        <Breakdown title="Por medio de pago" rows={byMethod.map(([k, v]) => [PAYMENT_LABEL[k], v])} />
         <Breakdown title="Por categoría" rows={categories} />
         <CajaByShift matrix={matrix} />
       </section>
@@ -250,6 +267,18 @@ export default function ReportsPage() {
           </button>
         )}
       </section>
+
+      {compartir && (
+        <CompartirSheet titulo="Compartir reporte" archivo={`ventas_${from}_a_${to}`} onClose={() => setSharing(false)}
+                        tarjeta={tarjetaReporte(compartir)} texto={textoReporte(compartir)}>
+          {r.margen != null && (
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" checked={conMargen} onChange={e => setConMargen(e.target.checked)} className="size-5" />
+              Incluir el margen estimado (es información interna)
+            </label>
+          )}
+        </CompartirSheet>
+      )}
     </div>
   )
 }

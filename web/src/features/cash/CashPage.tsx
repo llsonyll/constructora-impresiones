@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { Share2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import PageHeader from '@/components/PageHeader'
 import { localDb } from '@/db/local'
@@ -12,6 +13,9 @@ import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import Imprimir from '@/features/ticketera/Imprimir'
 import { impresionCierre } from '@/features/ticketera/desde'
+import CompartirSheet from '@/features/compartir/CompartirSheet'
+import { COLOR, type DatosCierre, tarjetaCierre, textoCierre } from '@/features/compartir/tarjeta'
+import { etiquetaRango } from '@/features/sales/reporte'
 import {
   type CashClosure, type CashExpense, friendlyCashError, useAddExpense, useCloseCash, useClosures, useDeleteExpense, useExpenses, useReopenCash,
 } from './api'
@@ -236,6 +240,7 @@ function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: C
   const reopen = useReopenCash()
   const ticketera = useTicketera()
   const [error, setError] = useState('')
+  const [sharing, setSharing] = useState(false)
   const changed = Math.abs(liveTotal - c.total_sales) >= 0.005
   async function onReopen() {
     if (!confirm('¿Reabrir este turno? Se borra el cierre y se puede volver a contar y cerrar.')) return
@@ -266,11 +271,36 @@ function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: C
       )}
       {error && <p className="text-red-600">{error}</p>}
       <div className="flex flex-wrap gap-2">
+        <button onClick={() => setSharing(true)}
+                className="flex min-h-11 items-center gap-1.5 rounded-lg border border-green-700 bg-green-50 px-3 text-sm font-medium text-green-900">
+          <Share2 className="size-4" />Compartir
+        </button>
         <Imprimir impresion={() => impresionCierre(c, ticketera.negocio, closedBy)} />
         {canReopen && (
           <button onClick={onReopen} disabled={reopen.isPending} className="min-h-11 rounded-lg border px-3 text-sm">Reabrir turno</button>
         )}
       </div>
+      {sharing && (() => {
+        const d = datosCierre(c, ticketera.negocio.name || 'La Constructora', closedBy)
+        return (
+          <CompartirSheet titulo="Compartir cierre" archivo={`cierre_${c.day}_${c.caja}_${c.shift}`} onClose={() => setSharing(false)}
+                          tarjeta={tarjetaCierre(d)} texto={textoCierre(d)} />
+        )
+      })()}
     </section>
   )
+}
+
+const CAJA_EMOJI = { ferreteria: '🔧', copias: '🖨️' } as const
+
+function datosCierre(c: CashClosure, negocio: string, cerro: string): DatosCierre {
+  const ahora = new Date()
+  return {
+    negocio, caja: CAJA_LABEL[c.caja], emoji: CAJA_EMOJI[c.caja], color: COLOR[c.caja], turno: SHIFT_LABEL[c.shift],
+    dia: etiquetaRango(c.day, c.day), cerro, hora: time(c.closed_at),
+    ventas: c.sales_count, totalVentas: c.total_sales,
+    porMedio: (Object.entries(c.by_method) as [PaymentMethod, number][]).sort((a, b) => b[1] - a[1]).map(([m, v]) => [PAYMENT_LABEL[m], v]),
+    efectivo: c.cash_sales, gastos: c.expenses, esperado: c.expected_cash, contado: c.counted_cash, diferencia: c.difference, nota: c.note,
+    generado: `${ahora.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${time(ahora.toISOString())}`,
+  }
 }
