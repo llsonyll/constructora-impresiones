@@ -12,6 +12,7 @@ import type { Location } from '@/types/domain'
 import { FURNITURE_LABEL, depotIds, findByCode, friendlyLocationError, isSingleLevel, matchesText, normalizeCode, useLocations, useProductLocation } from './api'
 import LocationForm from './LocationForm'
 import FurnitureForm from './FurnitureForm'
+import LevelSheet from './LevelSheet'
 import ProductPreviewSheet from './ProductPreviewSheet'
 import { restockCandidates } from './restock'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -34,6 +35,7 @@ export default function LocationsPage() {
   const [selected, setSelected] = useState<number | null>(null)
   const [form, setForm] = useState<Location | 'new' | null>(null)
   const [editFurniture, setEditFurniture] = useState<{ furniture: string; body: string | null } | null>(null)
+  const [editLevel, setEditLevel] = useState<{ furniture: string; body: string | null; level: number } | null>(null)
   const [jump, setJump] = useState('')
   const [jumpError, setJumpError] = useState('')
   // ?ir=E2-N5 (al volver de Contar casillero o desde un aviso): abre esa ubicación.
@@ -126,14 +128,15 @@ export default function LocationsPage() {
       {bodies.map(body => (
         <FurnitureGrid key={body ?? '-'} title={body ? `${current}-${body}` : current!} locations={inFurniture.filter(l => l.body === body)}
                        counts={byLocation} selected={selected} onSelect={setSelected} alert={canEdit ? hasNegative : undefined}
-                       onEdit={canEdit ? () => setEditFurniture({ furniture: current!, body }) : undefined} />
+                       onEdit={canEdit ? () => setEditFurniture({ furniture: current!, body }) : undefined}
+                       onLevel={canEdit ? level => setEditLevel({ furniture: current!, body, level }) : undefined} />
       ))}
       <p className="text-xs text-stone-500">
         {inFurniture[0]?.furniture_type === 'colgador'
           ? 'Colgador: una sola barra; los tramos van de izquierda a derecha. Se puede buscar como C1-A. El número es la cantidad de productos.'
           : inFurniture[0]?.furniture_type === 'deposito'
           ? `Depósito: lo que no está en la ferretería. Se puede buscar como ${current} o "depósito". El número es la cantidad de productos.`
-          : 'N1 es la repisa más alta; las secciones van de izquierda a derecha. El número es la cantidad de productos.'}
+          : `N1 es la repisa más alta; las secciones van de izquierda a derecha. El número es la cantidad de productos.${canEdit ? ' Toca N1, N2… para agregar un nivel encima o debajo, o moverlo.' : ''}`}
       </p>
 
       {sel && !form && (
@@ -148,6 +151,13 @@ export default function LocationsPage() {
                        onClose={() => setEditFurniture(null)}
                        onDone={f => { setEditFurniture(null); setSelected(null); setFurniture(f) }} />
       )}
+      {editLevel && (
+        <LevelSheet furniture={editLevel.furniture} body={editLevel.body} level={editLevel.level}
+                    locations={locations.filter(l => l.furniture === editLevel.furniture && l.body === editLevel.body)}
+                    productCount={id => byLocation.get(id)?.length ?? 0}
+                    onClose={() => setEditLevel(null)}
+                    onDone={() => { setEditLevel(null); setSelected(null) }} />
+      )}
       {form && (
         <LocationForm location={form === 'new' ? null : form} defaultFurniture={current ?? 'E0'}
                       productCount={form === 'new' ? 0 : byLocation.get(form.id)?.length ?? 0}
@@ -160,9 +170,10 @@ export default function LocationsPage() {
 }
 
 /** Un mueble (o cuerpo): una fila por nivel, de arriba (N1) hacia abajo; los niveles divididos muestran sus secciones. */
-function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, alert }: {
+function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, onLevel, alert }: {
   title: string; locations: Location[]; counts: Map<number, InventoryProduct[]>; selected: number | null; onSelect: (id: number) => void
   onEdit?: () => void
+  onLevel?: (level: number) => void   // agregar nivel encima/debajo, subir o bajar (admin y almacén)
   alert?: (id: number) => boolean   // casillero con productos en stock negativo (para contar)
 }) {
   const levels = [...new Set(locations.map(l => l.level))].sort((a, b) => a - b)
@@ -179,7 +190,10 @@ function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, a
           const row = locations.filter(l => l.level === level)
           return (
             <div key={level} className="flex items-stretch gap-1">
-              {!singleLevel && <span className="grid w-8 shrink-0 place-items-center text-xs text-stone-500">N{level}</span>}
+              {!singleLevel && (onLevel
+                ? <button onClick={() => onLevel(level)} aria-label={`Nivel ${title}-N${level}: agregar o mover`}
+                          className="grid min-h-11 w-8 shrink-0 place-items-center rounded text-xs text-amber-800 underline decoration-dotted underline-offset-2 active:bg-amber-50">N{level}</button>
+                : <span className="grid w-8 shrink-0 place-items-center text-xs text-stone-500">N{level}</span>)}
               <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
                 {row.map(l => {
                   const n = counts.get(l.id)?.length ?? 0

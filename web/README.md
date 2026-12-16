@@ -182,6 +182,13 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   `e2n5`. *+ Ubicación* crea una o un mueble entero (niveles desde/hasta × secciones). Con productos no se elimina:
   se desactiva. *Editar mueble* corrige un mueble entero (niveles, secciones por nivel, código, tipo) o lo elimina,
   con la RPC `reshape_furniture` (una transacción; nunca quita una casilla con productos).
+- **Agregar o mover niveles** (admin y almacén): tocar `N1`, `N2`… en la cuadrícula abre *Agregar nivel encima / debajo*
+  (nivel entero o con secciones, descripción opcional) y *Subir / Bajar* (cambia de lugar con el vecino). Los productos
+  van ligados a la casilla por su id, así que se mueven solos con su nivel; solo cambian los números y los códigos. Como
+  N1 es la más alta, agregar encima corre +1 a ese nivel y a todos los de abajo (E8-N1 → E8-N2…): antes de confirmar se
+  listan los códigos que cambian para reemplazar sus etiquetas (`features/locations/levels.ts`). RPC `insert_level` y
+  `swap_levels` (una transacción, migración `20261216170000_insertar_mover_niveles`; el `UNIQUE (code)` es
+  `deferrable` para poder renumerar en el lugar). No aplica a colgadores ni depósitos (un solo nivel).
 - Cada producto de un casillero muestra miniatura, stock y precio; al tocarlo se abre una **vista rápida** (foto, stock,
   precio de venta, cantidad referencial y otras ubicaciones) con **Agregar al ticket** (admin y cajero; va a la caja del producto,
   con *Deshacer* y *Ver ticket*). Los tickets del POS viven en `CartsProvider` (`features/pos/useCart.tsx`), compartidos
