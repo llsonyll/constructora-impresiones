@@ -150,6 +150,31 @@ export function useReshapeFurniture() {
   })
 }
 
+/** Agrega un nivel en la posición `at` (RPC insert_level): los de esa posición hacia abajo corren +1 con sus productos. */
+export function useInsertLevel() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { furniture: string; body: string | null; at: number; slots: number; description?: string }) => {
+      const { data, error } = await supabase.rpc('insert_level', { p })
+      if (error) throw error
+      return data as { nivel: string; renumeradas: number }
+    },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: locationKeys.all }); void qc.invalidateQueries({ queryKey: ['inventory'] }) },
+  })
+}
+
+/** Intercambia dos niveles (RPC swap_levels): cada uno se lleva sus secciones y productos. */
+export function useSwapLevels() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { furniture: string; body: string | null; a: number; b: number }) => {
+      const { error } = await supabase.rpc('swap_levels', { p })
+      if (error) throw error
+    },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: locationKeys.all }); void qc.invalidateQueries({ queryKey: ['inventory'] }) },
+  })
+}
+
 /** Resultado de count_location: cuántos quedaron ubicados, quitados y ajustados, y a cuáles no se les tocó el stock. */
 export interface CountLocationResult {
   ubicados: number
