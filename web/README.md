@@ -329,7 +329,7 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
 ## Ventas de hoy (`/hoy`)
 
 - Ventas de un día (hoy por defecto, se puede elegir otra fecha): por caja (total y medios de pago, para cuadrar cada
-  caja), por categoría y tabla caja × turno. Filtro por caja.
+  caja), por categoría (con su % y una barra, igual que en *Reportes*) y tabla caja × turno. Filtro por caja.
 - Filtros por turno, medio de pago y cajero (solo admin). RLS: el cajero ve solo sus ventas; el admin, todas.
 - Incluye las ventas que siguen en la cola del equipo (⏳ por sincronizar) y se actualiza en vivo (Realtime en `sales`).
 - Detalle de cada venta al tocarla, con **Imprimir** (ticket de 80 mm u hoja A4, según el selector; una venta en la
@@ -579,13 +579,18 @@ Calendario de fechas importantes del negocio (migración `20261104210000_agenda`
 ## Reportes (`/reportes`, solo admin)
 
 - Rango de fechas (desde/hasta, ambos inclusive, en hora local) con atajos: hoy, ayer, últimos 7 días, este mes, mes pasado.
+- Arriba, un **titular** que resume el período en una o dos frases («En lo que va del mes se vendió un total de
+  S/ 12,340.50 en 214 ventas, 8% más que en los mismos días de noviembre. El mejor día fue el sáb 12 dic, con
+  S/ 1,032.00.»), con los mismos filtros. Lo arma `titularReporte` en `sales/reporte.ts`.
 - Filtros por turno, medio de pago y cajero. Total, número de ventas, ticket promedio, anuladas y **margen estimado**
   (solo con las líneas que tienen costo registrado al vender, `sale_items.unit_cost`; se indica qué % de las ventas cubre).
 - **Comparación con el período anterior** bajo el total («↑ 8% vs 1–15 nov»), con los mismos filtros: un rango que
   empieza el día 1 se compara con los mismos días del mes anterior (el mes completo, con el mes anterior completo); otro
   rango, con los mismos días justo antes. Si el rango llega a hoy, el último día del anterior se corta a la hora
-  actual («hasta las 18:40»), para no comparar medio día con un día entero. Sin ventas antes, no se muestra.
-- Filtro por caja. Medio de pago, categoría, tabla caja × turno, ventas por día y caja y productos más vendidos (por categoría).
+  actual («hasta las 18:40»), para no comparar medio día con un día entero. Sin ventas antes, no se muestra. Verde si
+  subió, rojo si bajó, siempre con la flecha.
+- Filtro por caja. Medio de pago y categoría (con su % y una barra), tabla caja × turno, ventas por día y caja (con
+  una barra por día, una parte por caja, a escala del mejor día) y productos más vendidos (por categoría).
 - **Compartir** (para WhatsApp): una imagen de 1080 px de ancho con el total y la comparación, ventas, ticket
   promedio, anuladas, por caja y por medio de pago (barras con %), un gráfico por día (de 2 a 62 días, por caja) y
   los 5 más vendidos (de la categoría elegida, si hay). Debajo de la vista previa: *Compartir imagen* (menú del

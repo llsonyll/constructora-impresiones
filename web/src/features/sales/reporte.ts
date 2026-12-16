@@ -1,5 +1,6 @@
 // Cálculos del reporte de ventas por rango: los usa la pantalla Reportes y su resumen para WhatsApp (texto e imagen),
 // así los dos dicen lo mismo. Puro (sin Supabase ni React): se prueba en reporte.test.ts.
+import { money } from '../../lib/format.ts'
 import type { Caja, PaymentMethod } from '../../types/domain.ts'
 import type { DaySale } from './api.ts'
 
@@ -38,6 +39,7 @@ export function periodoAnterior(from: string, to: string): { from: string; to: s
   return { from: sumarDias(from, -dias), to: sumarDias(from, -1) }
 }
 
+const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre']
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic']
 const SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 
@@ -167,4 +169,71 @@ export function resumirVentas(sales: DaySale[], categoria = ''): ResumenVentas {
     margen: withCost.length ? r2(margen) : null,
     coberturaCosto: total ? withCost.reduce((s, i) => s + i.subtotal, 0) / total : 0,
   }
+}
+
+// ── Titular: el reporte en una o dos frases ─────────────────────────────────────────────────────────────────────────
+
+/** Atajos de rango de la pantalla (ver ReportsPage). */
+export type AtajoRango = 'hoy' | 'ayer' | '7d' | 'mes' | 'mes-1'
+
+/** Con qué se compara, dicho como en la tienda: «ayer», «en noviembre», «en los mismos días de noviembre»… */
+export function frasePeriodoAnterior(from: string, to: string, today: string, { cortado = false } = {}) {
+  const prev = periodoAnterior(from, to)
+  const [, m, d] = partes(from)
+  const [ty, tm, td] = partes(to)
+  const [, pm] = partes(prev.from)
+  let frase: string
+  if (d === 1 && partes(from)[0] === ty && m === tm) {
+    frase = td === diasDelMes(ty, tm) ? `en ${MESES_LARGO[pm - 1]}` : `en los mismos días de ${MESES_LARGO[pm - 1]}`
+  } else if (prev.from === prev.to) {
+    frase = prev.from === sumarDias(today, -1) ? 'ayer'
+      : prev.from === sumarDias(today, -2) ? 'anteayer'
+      : `el ${etiquetaRango(prev.from, prev.to, { anio: false })}`
+  } else {
+    const [y0, m0, d0] = partes(prev.from)
+    const [y1, m1, d1] = partes(prev.to)
+    const dias = Math.round((new Date(y1, m1 - 1, d1).getTime() - new Date(y0, m0 - 1, d0).getTime()) / 86_400_000) + 1
+    frase = `en los ${dias} días anteriores`
+  }
+  return cortado ? `${frase} hasta la misma hora` : frase
+}
+
+function sujeto(from: string, to: string, atajo?: AtajoRango) {
+  switch (atajo) {
+    case 'hoy': return 'Hoy'
+    case 'ayer': return 'Ayer'
+    case '7d': return 'En los últimos 7 días'
+    case 'mes': return 'En lo que va del mes'
+    case 'mes-1': return `En ${MESES_LARGO[partes(from)[1] - 1]}`
+  }
+  return from === to ? `El ${etiquetaRango(from, to, { anio: false })}` : `Del ${etiquetaDia(from)} al ${etiquetaDia(to)}`
+}
+
+/**
+ * El reporte dicho en una o dos frases, para entenderlo sin leer las tablas:
+ * «En lo que va del mes se vendió un total de S/ 12,340.50 en 214 ventas, 8% más que en los mismos días de noviembre.
+ *  El mejor día fue el sáb 12 dic, con S/ 1,032.00.»
+ */
+export function titularReporte(r: Pick<ResumenVentas, 'total' | 'ventas' | 'porDia'>, o: {
+  from: string; to: string; today: string; atajo?: AtajoRango
+  /** Frente al período anterior (null: no hay con qué comparar). */
+  variacion: number | null
+  /** El período anterior se cortó a la hora actual. */
+  cortado?: boolean
+}): string {
+  const quien = sujeto(o.from, o.to, o.atajo)
+  if (!r.ventas) return o.atajo === 'hoy' ? 'Hoy todavía no hay ventas.' : `${quien} no hubo ventas.`
+  let frase = `${quien} se vendió un total de ${money(r.total)} en ${r.ventas} venta${r.ventas === 1 ? '' : 's'}`
+  if (o.variacion != null) {
+    const pct = Math.round(Math.abs(o.variacion) * 100)
+    const contra = frasePeriodoAnterior(o.from, o.to, o.today, { cortado: o.cortado })
+    frase += pct === 0 ? `, lo mismo que ${contra}` : `, ${pct}% ${o.variacion > 0 ? 'más' : 'menos'} que ${contra}`
+  }
+  frase += '.'
+  const conVentas = r.porDia.filter(([, f]) => f.count > 0)
+  if (conVentas.length >= 2) {
+    const [dia, f] = conVentas.reduce((a, b) => (b[1].ferreteria + b[1].copias > a[1].ferreteria + a[1].copias ? b : a))
+    frase += ` El mejor día fue el ${etiquetaRango(dia, dia, { anio: false })}, con ${money(r2(f.ferreteria + f.copias))}.`
+  }
+  return frase
 }
