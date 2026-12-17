@@ -335,9 +335,15 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
 
 ## Ventas de hoy (`/hoy`)
 
-- Ventas de un día (hoy por defecto, se puede elegir otra fecha): por caja (total y medios de pago, para cuadrar cada
-  caja), por categoría (con su % y una barra, igual que en *Reportes*) y tabla caja × turno. Filtro por caja.
-- Filtros por turno, medio de pago y cajero (solo admin). RLS: el cajero ve solo sus ventas; el admin, todas.
+- Ventas de un día (hoy por defecto, se puede elegir otra fecha), con filtro por caja arriba y **dos pestañas**
+  (la elegida queda en la URL, `#/hoy?vista=cuentas`, y se mantiene al recargar):
+  - **Ventas** (la de siempre durante el turno): la lista con su detalle, comprobante, cambio y anulación. Filtros
+    por turno, medio de pago, comprobante y cajero (solo admin), con el total y la cantidad de lo filtrado.
+  - **Cuentas** (para cuadrar): total del día, cada caja (total y medios de pago), medio de pago de las dos cajas
+    juntas, tabla caja × turno, por categoría (con su % y una barra, igual que en *Reportes*) y, para el admin con
+    más de un cajero, por cajero. Solo depende de la caja elegida: los filtros de la lista no la cambian. La pestaña
+    muestra el total del día; *Ventas*, cuántas hay.
+- RLS: el cajero ve solo sus ventas; el admin, todas.
 - Incluye las ventas que siguen en la cola del equipo (⏳ por sincronizar) y se actualiza en vivo (Realtime en `sales`).
 - Detalle de cada venta al tocarla, con **Imprimir** (ticket de 80 mm u hoja A4, según el selector; una venta en la
   cola sale «por sincronizar», una anulada con *ANULADO*); **Anular venta** solo admin (`void_sale`, repone el stock). Las anuladas no suman y
