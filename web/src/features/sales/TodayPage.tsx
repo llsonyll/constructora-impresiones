@@ -21,7 +21,7 @@ import { remaining, withinReturnWindow } from '@/features/pos/returns'
 import { Breakdown, CajaByShift, CajaCard, byCategory, cajaShiftMatrix } from './summary'
 import SaleNoteSheet from '@/features/documents/SaleNoteSheet'
 import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
-import { RECEIPT_LABEL, receiptNumber } from '@/features/documents/api'
+import { RECEIPT_LABEL, receiptNumber, type ReceiptType } from '@/features/documents/api'
 import { chip, chipSelect, segmentIdle } from '@/lib/chip'
 import { cn } from '@/lib/utils'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
@@ -57,7 +57,7 @@ export default function TodayPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [receiptFilter, setReceiptFilter] = useState<'' | 'con' | 'sin'>('')
   const [noteFor, setNoteFor] = useState<DaySale | null>(null)
-  const [receiptFor, setReceiptFor] = useState<DaySale | null>(null)
+  const [receiptFor, setReceiptFor] = useState<{ sale: DaySale; tipo?: ReceiptType } | null>(null)
   const [returnFor, setReturnFor] = useState<DaySale | null>(null)
   // La pestaña va en la URL (#/hoy?vista=cuentas): al recargar o volver atrás se queda en la misma.
   const [params, setParams] = useSearchParams()
@@ -287,11 +287,20 @@ export default function TodayPage() {
                           <div className="mr-auto flex flex-wrap gap-2">
                             <button onClick={() => setNoteFor(s)} className="min-h-11 rounded border bg-white px-3">Nota de venta</button>
                             {/* Un cambio no va a SOL tal cual: allí es nota de crédito por lo devuelto y boleta por lo nuevo. */}
-                            {!isChange(s) && (
-                              <button onClick={() => setReceiptFor(s)} className="min-h-11 rounded border bg-white px-3">
-                                {s.receipt ? `${RECEIPT_LABEL[s.receipt.type]} ${receiptNumber(s.receipt)}` : 'Boleta / factura SOL'}
+                            {/* Boleta y factura van por separado: la factura exige cliente y empieza por él. */}
+                            {!isChange(s) && (s.receipt ? (
+                              <button onClick={() => setReceiptFor({ sale: s })} className="min-h-11 rounded border bg-white px-3">
+                                {RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}
                               </button>
-                            )}
+                            ) : (['boleta', 'factura'] as const).map(t => {
+                              const pedida = (receiptCards.get(s.id)?.receipt_type ?? null) === t
+                              return (
+                                <button key={t} onClick={() => setReceiptFor({ sale: s, tipo: t })}
+                                        className={`min-h-11 rounded border px-3 ${pedida ? 'border-cyan-400 bg-cyan-50 text-cyan-900' : 'bg-white'}`}>
+                                  {pedida && '🧾 '}{RECEIPT_LABEL[t]} SOL
+                                </button>
+                              )
+                            }))}
                             {withinReturnWindow(s.sold_at) && s.items.some(i => i.qty > 0 && remaining({ qty: i.qty, returned_qty: i.returned_qty ?? 0 }) > 0) && (
                               <button onClick={() => setReturnFor(s)} className="flex min-h-11 items-center gap-1.5 rounded border bg-white px-3">
                                 <Undo2 className="size-4" />Cambio / devolución
@@ -322,7 +331,9 @@ export default function TodayPage() {
         </>
       )}
       {noteFor && <SaleNoteSheet sale={noteFor} onClose={() => setNoteFor(null)} />}
-      {receiptFor && <SolReceiptSheet sale={receiptFor} request={receiptCards.get(receiptFor.id)} onClose={() => setReceiptFor(null)} />}
+      {receiptFor && (
+        <SolReceiptSheet sale={receiptFor.sale} tipo={receiptFor.tipo} request={receiptCards.get(receiptFor.sale.id)} onClose={() => setReceiptFor(null)} />
+      )}
       {returnFor && (
         <ReturnSheet saleNumber={returnFor.number ?? undefined} current={carts[returnFor.caja].lines}
                      onClose={() => setReturnFor(null)}

@@ -15,7 +15,6 @@ import {
   RECEIPT_LABEL, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
   useVoidDocument, type ReceiptType,
 } from './api'
-import { chipColors } from '@/lib/chip'
 import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
 import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './coincidencias'
@@ -102,9 +101,11 @@ function savedSeries(t: ReceiptType) {
 /** Pedido de comprobante anotado en caja (tarjeta «Emitir comprobante» de la venta). */
 export type ReceiptCard = Pick<Card, 'id' | 'receipt_type' | 'customer_doc' | 'person' | 'phone' | 'status'>
 
-export default function SolReceiptSheet({ sale, request, onClose, onRegistered }: {
+export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegistered }: {
   sale: DaySale
   request?: ReceiptCard | null
+  /** Boleta o factura, según el botón que abrió la hoja (si no, lo pedido en caja o el documento del cliente). */
+  tipo?: ReceiptType
   onClose: () => void
   /** Además de cerrar la hoja, al quedar registrada (p. ej. para cerrar la tarjeta que la abrió). */
   onRegistered?: () => void
@@ -115,7 +116,7 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
   const register = useRegisterSolReceipt()
   const voidDoc = useVoidDocument()
   const receipt = sale.receipt
-  const [type, setType] = useState<ReceiptType>(() => request?.receipt_type ?? ((sale.customer_doc ?? request?.customer_doc)?.length === 11 ? 'factura' : 'boleta'))
+  const [type, setType] = useState<ReceiptType>(() => tipo ?? request?.receipt_type ?? ((sale.customer_doc ?? request?.customer_doc)?.length === 11 ? 'factura' : 'boleta'))
   const [series, setSeries] = useState(() => savedSeries(type))
   const [number, setNumber] = useState('')
   const [name, setName] = useState(sale.customer_name ?? request?.person ?? '')
@@ -141,9 +142,14 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
   const olvidarProgreso = () => { try { sessionStorage.removeItem(progKey) } catch { /* sin almacenamiento */ } }
   const cur = actual(prog)
   const itemsListos = completo(prog)
-  // Se empieza por el cliente solo en factura (el RUC es lo primero en SOL); si no, directo a los ítems.
-  const [etapa, setEtapa] = useState<Etapa | null>(() =>
-    itemsListos ? 'registro' : type === 'factura' && prog.copiados.length === 0 ? 'cliente' : 'items')
+  // Factura: empieza por el cliente (obligatorio; en SOL lo primero es el RUC). Boleta: directo a los ítems (el cliente es
+  // opcional), salvo que pase del monto que exige DNI y aún no lo tenga.
+  const [etapa, setEtapa] = useState<Etapa | null>(() => {
+    if (itemsListos) return 'registro'
+    const d = docNum.replace(/\s/g, '')
+    if (type === 'factura') return prog.copiados.length === 0 || !rucValido(d) || !name.trim() ? 'cliente' : 'items'
+    return sale.total >= BOLETA_DOC_DESDE && !d ? 'cliente' : 'items'
+  })
   const [expandidos, setExpandidos] = useState<number[]>([])
   const itemRefs = useRef<(HTMLLIElement | null)[]>([])
   // El ítem que sigue se pone a la vista al avanzar.
@@ -151,7 +157,6 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
     if (etapa === 'items' && cur) itemRefs.current[cur.item]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [etapa, cur?.item])
   const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base text-stone-900'
-  const chip = (on: boolean) => `min-h-11 flex-1 rounded-lg border px-4 text-sm ${chipColors(on)}`
 
   const doc = docNum.replace(/\s/g, '')
   const { base: opGravada, igv: igvMonto } = igvBreakdown(sale.total)
@@ -256,7 +261,20 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
     if (await alPortapapeles(value)) toast.success(`Copiado: ${label.toLowerCase()}`, { id: 'sol-copy' })
   }
 
-  function pickType(t: ReceiptType) { setType(t); setSeries(savedSeries(t)); setError('') }
+  function pickType(t: ReceiptType) {
+    setType(t); setSeries(savedSeries(t)); setError('')
+    if (t === 'factura') setEtapa('cliente')   // la factura no avanza sin cliente
+  }
+
+  /** Paso siguiente desde el pie: la factura no pasa a los ítems sin RUC válido y razón social. */
+  function continuar(sig: Etapa) {
+    if (etapa === 'cliente' && type === 'factura') {
+      if (!rucValido(doc)) return setError('La factura necesita un RUC válido (11 dígitos).')
+      if (!name.trim()) return setError('La factura necesita la razón social del cliente.')
+    }
+    setError('')
+    setEtapa(sig)
+  }
 
   async function copy() {
     try {
@@ -309,21 +327,28 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
   const n = sale.items.length
   const hechosN = prog.hechos.length
   const docLabel = type === 'factura' ? 'RUC' : 'DNI'
+  const otro: ReceiptType = type === 'factura' ? 'boleta' : 'factura'
   const clienteListo = type === 'factura' ? rucValido(doc) && !!name.trim() : !warning
-  const resumenCliente = [RECEIPT_LABEL[type], doc ? `${docLabel} ${doc}` : type === 'factura' ? 'falta el RUC' : 'sin DNI', name.trim()]
-    .filter(Boolean).join(' · ')
+  const resumenCliente = type === 'factura'
+    ? (clienteListo ? `RUC ${doc} · ${name.trim()}` : !rucValido(doc) ? 'Falta el RUC' : 'Falta la razón social')
+    : [doc ? `DNI ${doc}` : 'Sin cliente', name.trim()].filter(Boolean).join(' · ')
   const toggle = (e: Etapa) => setEtapa(a => (a === e ? null : e))
   const sigEtapa: Etapa = itemsListos || n === 0 || etapa === 'items' ? 'registro' : 'items'
   const primario = 'flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-amber-700 px-4 text-sm font-medium text-white hover:bg-amber-800 active:bg-amber-900 disabled:opacity-50'
   const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-white text-stone-500 hover:border-amber-600 hover:bg-amber-50 hover:text-amber-700 active:bg-amber-100 disabled:opacity-40'
 
   return (
-    <Sheet onClose={onClose} label="Boleta o factura de SOL" className="space-y-3 sm:max-w-md" dismissible={false}>
+    <Sheet onClose={onClose} label={`${RECEIPT_LABEL[type]} de SOL`} className="space-y-3 sm:max-w-md" dismissible={false}>
       <div onDragOver={e => { if (descargas.disponible) { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
            className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-amber-600' : ''}`}>
       {/* Cabecera fija: qué venta es y cuánto falta. */}
       <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-stone-200 bg-background px-4 pb-3 sm:-top-4 sm:-mt-4 sm:pt-4">
-        <h2 className="text-lg font-semibold">Boleta o factura de SOL</h2>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">{RECEIPT_LABEL[type]} de SOL</h2>
+          <button type="button" onClick={() => pickType(otro)} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900">
+            Cambiar a {RECEIPT_LABEL[otro].toLowerCase()}
+          </button>
+        </div>
         <p className="text-sm text-stone-500">Venta #{sale.number} · {money(sale.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
         {n > 0 && (
           <div>
@@ -346,14 +371,14 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
         </p>
       )}
       <form onSubmit={onSubmit} className="space-y-3">
-        <Seccion n={1} titulo="Cliente" resumen={resumenCliente} listo={clienteListo} abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
-          <div className="flex gap-2" role="radiogroup" aria-label="Tipo de comprobante">
-            {(['boleta', 'factura'] as const).map(t => (
-              <button key={t} type="button" role="radio" aria-checked={type === t} onClick={() => pickType(t)} className={chip(type === t)}>
-                {RECEIPT_LABEL[t]}
-              </button>
-            ))}
-          </div>
+        <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
+                 resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
+                 abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
+          <p className="text-xs text-stone-600">
+            {type === 'factura'
+              ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
+              : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
+          </p>
           <div className="flex items-end gap-2">
             <label className="block min-w-0 flex-1 text-xs text-stone-500">{docLabel}{type === 'boleta' && ' (opcional)'}
               <input className={`${input} bg-white font-mono`} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} />
@@ -518,7 +543,7 @@ export default function SolReceiptSheet({ sale, request, onClose, onRegistered }
               <span className="truncate">Copiar {CAMPO_CORTO[cur.campo]} del ítem {cur.item + 1}</span>
             </button>
           ) : (
-            <button type="button" onClick={() => setEtapa(sigEtapa)} className={primario}>
+            <button type="button" onClick={() => continuar(sigEtapa)} className={primario}>
               {sigEtapa === 'items' ? 'Continuar con los ítems' : descargas.disponible ? 'Continuar: descargar y registrar' : 'Continuar: serie y número'}
             </button>
           )}

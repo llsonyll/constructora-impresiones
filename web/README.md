@@ -395,11 +395,16 @@ por RPC.
   El cajero emite notas de sus ventas. Es un documento **interno, no un comprobante de pago**: la hoja no desglosa IGV
   (solo el total) y lleva al pie, también en el WhatsApp, *No válido como comprobante de pago. Solicite su boleta o factura.*
 - **Boleta o factura de SOL** (`register_sol_receipt`): mientras no haya emisión electrónica, la boleta o factura se emite
-  a mano en el portal SOL de SUNAT y se **anota en su venta** desde *Hoy* (detalle → *Boleta / factura SOL*). La hoja
-  sigue el orden de SOL en tres pasos (acordeón), con la venta y la barra *Ítems registrados en SOL: 2 de 5* fijas
-  arriba y la acción que sigue fija abajo:
-  1. **Cliente**: Boleta o Factura, RUC o DNI y razón social, cada uno con botón de copiar. Abre primero solo en
-     factura (en SOL lo primero es el RUC); cerrado muestra el resumen (*Factura · RUC … · razón social*).
+  a mano en el portal SOL de SUNAT y se **anota en su venta** desde *Hoy*. En el detalle de la venta, **Boleta SOL** y
+  **Factura SOL** son botones separados (si se pidió en caja, el pedido va marcado con 🧾), porque piden cosas
+  distintas: la boleta puede ir sin cliente y la factura no. La hoja se titula *Boleta de SOL* o *Factura de SOL*
+  (con *Cambiar a factura / boleta* por si se eligió mal) y sigue el orden de SOL en tres pasos (acordeón), con la
+  venta y la barra *Ítems registrados en SOL: 2 de 5* fijas arriba y la acción que sigue fija abajo:
+  1. **Cliente**, con botón de copiar el RUC o DNI y la razón social. En **factura** es *Cliente (obligatorio)*: la
+     hoja abre en este paso (en SOL lo primero es el RUC; la razón social sale sola y se verifica) y *Continuar con
+     los ítems* no avanza sin RUC válido y razón social; cerrado dice qué falta. En **boleta** es *Cliente
+     (opcional)*: va plegado (*Sin cliente* o *DNI …*) y la hoja abre en los ítems, salvo que la venta pase de
+     S/ 700 sin DNI.
   2. **Ítems en SOL**: una tarjeta por ítem con botones grandes que copian *Cant.*, *Descripción* y *Valor unit. sin
      IGV* (más precio e importe con IGV, para cotejar). Copiar el valor unitario, lo último que se llena en SOL, da el
      ítem por **registrado**: borde verde, ✓ y se pliega en una línea (tocarla lo abre; *Volver a pendiente* lo
@@ -565,7 +570,8 @@ tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y lo
   el DNI o RUC y el nombre. Al sincronizar, `request_sale_receipt` crea la tarjeta enlazada a la venta («Boleta de la
   venta #123», para el día de la venta, para cualquiera); es idempotente por venta, así que reintentar sin internet no
   la duplica. No se ofrece en cambios ni devoluciones. También se anota a mano en el tablero, sin venta.
-  - En la tarjeta: *Registrar boleta / factura* abre la hoja *Boleta / factura SOL* de su venta (solo quien la cobró o
+  - En la tarjeta: *Registrar boleta* o *Registrar factura* (según lo pedido; las dos si no se dijo) abre la hoja de
+    SOL de su venta (solo quien la cobró o
     el admin, como en *Hoy*). Al registrarla (a mano o bajada de SOL), el trigger `documents_receipt_to_board` la
     enlaza al comprobante: sin WhatsApp queda **hecha**; con WhatsApp pasa a **en curso** («falta enviar») y
     *Enviar EB01-125 por WhatsApp* abre el chat con el mensaje (*le enviamos su boleta electrónica EB01-125 de … por
