@@ -15,6 +15,7 @@ import { useLocations } from '@/features/locations/api'
 import { isOpenPo, poLabel, usePurchaseOrders, useProviderList, whatsappUrl } from '@/features/providers/api'
 import { fetchSale, type DaySale } from '@/features/sales/api'
 import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
+import { RECEIPT_LABEL, type ReceiptType } from '@/features/documents/api'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import { money } from '@/lib/format'
 import type { Product, Role } from '@/types/domain'
@@ -58,6 +59,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   const ticketera = useTicketera()
   // Boleta o factura de la venta de la tarjeta: se registra desde aquí con la misma hoja que en «Hoy».
   const [solSale, setSolSale] = useState<DaySale | null>(null)
+  const [solTipo, setSolTipo] = useState<ReceiptType>('boleta')
   const [loadingSale, setLoadingSale] = useState(false)
 
   const [initial] = useState(() => ({
@@ -131,8 +133,9 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
     if (!card) return
     try { await patch.mutateAsync({ id: card.id, assignee_id: me }); toast.success('Te la asignaste'); onClose() } catch (err) { setError(friendlyBoardError(err)) }
   }
-  async function openSol() {
+  async function openSol(tipo: ReceiptType) {
     if (!card?.sale_id) return
+    setSolTipo(tipo)
     setLoadingSale(true)
     setError('')
     try {
@@ -184,9 +187,12 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   if (card?.kind === 'comprobante') {
     const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-cyan-800'
     if (card.sale_id && !card.document_id && card.status !== 'hecho' && canQuote(role)) actions.push(
-      <button key="sol" type="button" onClick={openSol} disabled={loadingSale} className={btn}>
-        <ReceiptText className="size-4" />{loadingSale ? 'Abriendo la venta…' : 'Registrar boleta / factura'}
-      </button>,
+      // Boleta y factura van por separado (la factura exige cliente); si el cliente no dijo cuál, las dos.
+      ...(card.receipt_type ? [card.receipt_type] : (['boleta', 'factura'] as const)).map(t => (
+        <button key={`sol-${t}`} type="button" onClick={() => void openSol(t)} disabled={loadingSale} className={btn}>
+          <ReceiptText className="size-4" />{loadingSale && solTipo === t ? 'Abriendo la venta…' : `Registrar ${RECEIPT_LABEL[t].toLowerCase()}`}
+        </button>
+      )),
     )
     const wa = whatsappUrl(card.phone, receiptMessage({
       name: card.person, business: ticketera.negocio?.name || null, total: card.sale_total,
@@ -402,7 +408,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
       </form>
     </Sheet>
     {solSale && (
-      <SolReceiptSheet sale={solSale} request={card} onClose={() => setSolSale(null)} onRegistered={onClose} />
+      <SolReceiptSheet sale={solSale} tipo={solTipo} request={card} onClose={() => setSolSale(null)} onRegistered={onClose} />
     )}
   </>)
 }
