@@ -390,8 +390,23 @@ por RPC.
   (solo el total) y lleva al pie, también en el WhatsApp, *No válido como comprobante de pago. Solicite su boleta o factura.*
 - **Boleta o factura de SOL** (`register_sol_receipt`): mientras no haya emisión electrónica, la boleta o factura se emite
   a mano en el portal SOL de SUNAT y se **anota en su venta** desde *Hoy* (detalle → *Boleta / factura SOL*). La hoja
-  muestra los datos de la venta para SOL (precio con IGV, valor unitario sin IGV, op. gravada, IGV, total) con
-  *Copiar datos para SOL*, y pide serie y número (por defecto `EB01` boleta, `E001` factura; la última serie usada queda
+  sigue el orden de SOL en tres pasos (acordeón), con la venta y la barra *Ítems registrados en SOL: 2 de 5* fijas
+  arriba y la acción que sigue fija abajo:
+  1. **Cliente**: Boleta o Factura, RUC o DNI y razón social, cada uno con botón de copiar. Abre primero solo en
+     factura (en SOL lo primero es el RUC); cerrado muestra el resumen (*Factura · RUC … · razón social*).
+  2. **Ítems en SOL**: una tarjeta por ítem con botones grandes que copian *Cant.*, *Descripción* y *Valor unit. sin
+     IGV* (más precio e importe con IGV, para cotejar). Copiar el valor unitario, lo último que se llena en SOL, da el
+     ítem por **registrado**: borde verde, ✓ y se pliega en una línea (tocarla lo abre; *Volver a pendiente* lo
+     rehace; *Marcar registrado* sin copiar). El que sigue va con borde ámbar y se pone a la vista solo. El pie
+     *Copiar cantidad / descripción / valor unitario del ítem N* copia los datos en orden, para solo pegar en SOL. Al
+     final, op. gravada, IGV y total para compararlos con SOL. El avance queda en la pestaña (`sessionStorage`) si
+     la hoja se cierra o se recarga, y se olvida al registrar; la lógica está en `solProgreso.ts` (probada en
+     `solProgreso.test.ts`).
+  3. **Descargar y registrar**: se abre solo al registrar el último ítem (o a mano, en cualquier momento). Tiene la
+     espera de la descarga, los *Bajados de SOL y aún sin venta*, *Elegir…*, serie y número, *Copiar todos los
+     datos como texto* y *Registrar*.
+
+  La hoja pide serie y número (por defecto `EB01` boleta, `E001` factura; la última serie usada queda
   en el equipo y se sugiere el siguiente número). Factura: razón social y RUC válido (dígito verificador, `ruc_valido`);
   boleta desde S/ 700: aviso de que debe llevar DNI. Una boleta o factura vigente por venta y cada serie-número en una
   sola venta. Se guarda en `documents` (`payload.source = 'sol'`, `sunat_status = 'aceptado'`). Anotada a mano, la app
@@ -403,8 +418,9 @@ por RPC.
   dejó WhatsApp, el aviso ofrece *💬 Enviar* (abre el chat y cierra la tarjeta).
 - **Descargas SOL** (`/descargas-sol`, panel solo admin): en la PC de la tienda, el agente vigila las Descargas y la
   boleta o factura que se baja de SOL (`BOLETAEB01-125.zip` / `FACTURAE001-37.xml`) **se registra sola en su venta**, sin
-  escribir serie ni número. Con la hoja *Boleta / factura SOL* abierta: *1) Emita el comprobante en SOL con estos
-  datos. 2) Descárguelo: aparece aquí solo. 3) Se registra en la venta y se imprime al momento.* Mientras espera dice
+  escribir serie ni número. Con la hoja *Boleta / factura SOL* abierta, en su paso *Descargar y registrar*: *1) Emita
+  el comprobante en SOL. 2) Descárguelo: aparece aquí solo. 3) Se registra en la venta y se imprime al momento.* La
+  descarga se espera en cualquier paso: si llega antes de marcar todos los ítems, la hoja salta a ese paso. Mientras espera dice
   *⏳ Esperando la descarga…*; al llegar, *🏛️ Boleta EB01-125 recibida de Descargas* y llena tipo, serie, número y
   cliente (del XML). Si el total es el de la venta y algún ítem se parece, la registra sola; si no, avisa y espera a
   *Registrar*. Sin hoja abierta, a los 1.5 s la pantalla de esta PC busca la venta (`coincidencias.ts`, probado en
