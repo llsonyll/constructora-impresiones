@@ -694,6 +694,13 @@ Después de cada venta enviada se enlaza su cotización (`link_quote_sale`) y se
 pedida (`request_sale_receipt`, idempotente por venta); si eso falla por falta de internet, la venta queda en la cola
 y se reintenta entera.
 
+**Sin internet o con el servidor caído, la venta sigue «por sincronizar»; solo un rechazo la marca «con error»**
+(`isTransient` en `syncError.ts`). Pasajero = sin red (`status` 0), 408, 429, cualquier 5xx (también los 52x del
+reinicio) o PostgREST sin base (PGRST000–003): se corta el envío y se reintenta cada 30 s. Si hay internet pero el
+servidor no responde, el POS avisa «El servidor no responde…» mientras haya ventas en cola. Rechazo = la RPC respondió
+que no (un 4xx con su mensaje): la venta queda «con error», sale el aviso y se sigue con las demás. Origen: la caída del
+19/12/2026, cuando PostgREST respondía 504 con la base sana y el POS marcaba esas ventas como erróneas.
+
 **Fotos sin internet**: el service worker guarda cada foto de producto la primera vez que se ve en ese equipo
 (caché `product-images`, *CacheFirst*, hasta 1500 fotos / 180 días; se descartan las menos usadas). Es seguro no
 revalidar porque cada subida usa una ruta nueva. Las `<img>` de fotos de producto llevan `crossOrigin="anonymous"`

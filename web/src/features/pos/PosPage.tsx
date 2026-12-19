@@ -23,6 +23,7 @@ import type { Caja, CartLine, Category, PaymentMethod, PendingSale, Product } fr
 import { useCarts } from './useCart'
 import SwipeRow from './SwipeRow'
 import { checkout } from './checkout'
+import { useServerDown } from './sync'
 import QtyPad from './QtyPad'
 import LinePriceInput, { LineTotalInput } from './LinePriceInput'
 import { lineSubtotal, listPrice } from './linePrice'
@@ -95,6 +96,7 @@ export default function PosPage() {
   const [usage, setUsage] = useState(readUsage)
   const pendingCount = useLiveQuery(() => localDb.outbox.count(), [], 0)
   const errorCount = useLiveQuery(() => localDb.outbox.where('status').equals('error').count(), [], 0)
+  const serverDown = useServerDown()
 
   useEffect(() => {
     const up = () => setOnline(true), down = () => setOnline(false)
@@ -297,6 +299,7 @@ export default function PosPage() {
           </div>
         )}
         {!online && <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-800">Sin internet: las ventas se guardan en el equipo y se envían al reconectar.</p>}
+        {online && serverDown && pendingCount - errorCount > 0 && <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-800">El servidor no responde: las ventas se guardan en el equipo y se envían solas cuando vuelva. Puedes seguir cobrando.</p>}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {results.map(p => {
