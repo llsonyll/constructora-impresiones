@@ -363,9 +363,9 @@ export default function PosPage() {
       </section>
 
       {/* Ticket: columna fija en escritorio; en el celular, hoja a pantalla completa que se abre desde la barra inferior. */}
-      <aside className={`${ticketOpen ? 'fixed inset-0 z-30 overflow-y-auto overscroll-contain' : 'hidden'} space-y-3 bg-white
+      <aside className={`${ticketOpen ? 'fixed inset-0 z-30 flex flex-col' : 'hidden'} gap-3 bg-white
                          px-safe-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-safe-4
-                         md:static md:block md:h-fit md:rounded-xl md:p-4 md:shadow md:sticky md:top-4`}>
+                         md:static md:flex md:flex-col md:max-h-[calc(100vh-2rem)] md:rounded-xl md:p-4 md:shadow md:sticky md:top-4`}>
         <div className="flex items-center">
           <h2 className="flex-1 font-semibold">
             Ticket <span className={`ml-1 rounded px-2 py-0.5 text-xs ${theme.soft} ${theme.text}`}><CajaIcon caja={caja} /> {CAJA_LABEL[caja]}</span>
@@ -392,6 +392,7 @@ export default function PosPage() {
             <button onClick={() => setReturnOpen(true)} className="min-h-11 shrink-0 px-2 text-xs underline">Editar</button>
           </div>
         )}
+        <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 space-y-3">
         <ul className="divide-y">
           {lines.map(l => l.returns_item_id != null ? (
             <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm text-rose-800">
@@ -474,7 +475,9 @@ export default function PosPage() {
             <ReceiptText className="size-4" />Boleta o factura (emitir después)
           </button>
         ))}
+        </div>
 
+        <div className="space-y-3 border-t border-stone-100 pt-3">
         {total < 0 && <p className="text-xs text-stone-500">¿Cómo se le devuelve el dinero?</p>}
         <div className="flex flex-wrap gap-1">
           {METHODS.map(m => (
@@ -508,6 +511,7 @@ export default function PosPage() {
             <FileText className="size-4" />Cotizar este ticket
           </button>
         )}
+        </div>
       </aside>
 
       {/* Barra inferior (solo celular) */}
