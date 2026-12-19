@@ -1,6 +1,8 @@
+import { useSyncExternalStore } from 'react'
 import { localDb } from '@/db/local'
 import { fetchAll, supabase } from '@/lib/supabase'
 import type { Category, PendingSale, Product, SynonymRow } from '@/types/domain'
+import { isTransient } from './syncError'
 
 /** Descarga el catálogo activo, las categorías (con su caja) y los sinónimos de búsqueda, y los guarda para uso offline. */
 export async function refreshCatalog(): Promise<number> {
@@ -34,6 +36,18 @@ export async function refreshCatalog(): Promise<number> {
 
 let syncing = false
 
+// ¿El último envío encontró el servidor sin responder (con internet)? Lo muestra el POS mientras haya ventas en cola.
+let serverDown = false
+const serverListeners = new Set<() => void>()
+function setServerDown(down: boolean) {
+  if (down === serverDown) return
+  serverDown = down
+  serverListeners.forEach(l => l())
+}
+export function useServerDown(): boolean {
+  return useSyncExternalStore(l => { serverListeners.add(l); return () => { serverListeners.delete(l) } }, () => serverDown)
+}
+
 export interface FlushResult { sent: number; failed: number; newFailed: number }
 
 /** Envía las ventas pendientes en orden. Idempotente: reintentar es seguro. */
@@ -45,28 +59,32 @@ export async function flushOutbox(): Promise<FlushResult> {
     const pending = await localDb.outbox.orderBy('sold_at').toArray()
     for (const sale of pending) {
       const { total: _t, status: _s, error: _e, attempts: _a, quote_id, receipt_request, ...payload } = sale
-      const { error } = await supabase.rpc('create_sale', { p_sale: payload })
-      if (!error) {
+      const res = await supabase.rpc('create_sale', { p_sale: payload })
+      // Sin internet o servidor caído: la venta sigue «por sincronizar» (no es culpa de la venta) y se corta hasta el
+      // próximo intento; las demás fallarían igual.
+      if (isTransient(res)) { setServerDown(navigator.onLine); break }
+      setServerDown(false)
+      if (!res.error) {
         // Venta de una cotización: queda marcada como vendida. Si falla, la venta ya está; solo no se enlaza.
         if (quote_id) await supabase.rpc('link_quote_sale', { p_quote: quote_id, p_sale: sale.id })
-        // Boleta o factura pedida al cobrar: su tarjeta en el tablero (idempotente por venta). Sin internet, la venta
-        // queda en la cola y se reintenta todo (create_sale tampoco duplica); otro error no debe trabar la venta.
+        // Boleta o factura pedida al cobrar: su tarjeta en el tablero (idempotente por venta). Sin internet o con el
+        // servidor caído, la venta queda en la cola y se reintenta todo (create_sale tampoco duplica); otro error no
+        // debe trabar la venta.
         if (receipt_request) {
           const r = await supabase.rpc('request_sale_receipt', { p: { ...receipt_request, sale_id: sale.id } })
-          if (r.error?.message.includes('Failed to fetch')) break
+          if (isTransient(r)) { setServerDown(navigator.onLine); break }
           if (r.error) console.warn('request_sale_receipt', r.error.message)
         }
         await localDb.outbox.delete(sale.id)
         sent++
       } else {
+        // La RPC rechazó la venta: queda «con error» y se sigue con las demás.
         // newFailed solo cuenta la primera vez que una venta falla (transición pending → error).
         if (sale.status !== 'error') newFailed++
         failed++
         await localDb.outbox.update(sale.id, {
-          status: 'error', error: error.message, attempts: sale.attempts + 1,
+          status: 'error', error: res.error.message, attempts: sale.attempts + 1,
         } satisfies Partial<PendingSale>)
-        // Error de red: cortar; error de negocio: seguir con las demás.
-        if (error.message.includes('Failed to fetch')) break
       }
     }
   } finally {
