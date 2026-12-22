@@ -238,7 +238,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   internos (SKU, stock, precio de venta); la nota de la orden solo si se marca. Guarda la orden antes si hay cambios.
 - **Recibir** (`receive_purchase_order`, una transacción): entra el stock (movimiento `compra` con la
   OC y la factura), cada costo queda en el historial y el producto sin proveedor queda asignado.
-  Luego muestra costo anterior → nuevo y margen, para corregir precios ahí mismo, y ofrece **ubicar toda la orden de
+  Luego muestra costo anterior → nuevo y margen, para corregir precios ahí mismo (el campo sale abierto en
+  los que no tienen precio o quedan con margen bajo; en los demás se toca el precio), y ofrece **ubicar toda la orden de
   una vez**: *Cada uno a su ubicación* (la principal; sin ubicación, al depósito) o *Todo al depósito* (suma lo recibido a
   la cantidad de la ubicación con `move_to_location`, sin origen; los ya ubicados no se repiten). Cada renglón muestra
   foto, ubicaciones y si tiene nota; tocarlo abre su detalle: **ubicación** (la primera que se agrega, o

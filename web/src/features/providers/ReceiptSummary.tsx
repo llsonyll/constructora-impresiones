@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Camera, MapPin, StickyNote } from 'lucide-react'
+import { Camera, MapPin, Pencil, StickyNote } from 'lucide-react'
 import { money } from '@/lib/format'
 import ProductImage from '@/components/ProductImage'
 import { friendlyError, type InventoryProduct, useInventory, usePatchProduct } from '@/features/inventory/api'
@@ -15,7 +15,8 @@ const pct = (n: number) => `${Math.round(n * 100)}%`
 
 /**
  * Tras recibir: costo anterior → nuevo y margen con el precio actual. Los que quedan con margen bajo
- * (o sin precio) salen primero, con el precio editable y una sugerencia de costo +35%.
+ * (o sin precio) salen primero, con el campo de precio ya abierto y una sugerencia de costo +35%; en los demás
+ * el precio se cambia tocándolo.
  * Cada renglón abre su detalle para anotar dónde se guardó lo recibido, una descripción y la foto.
  */
 export default function ReceiptSummary({ lines, onDone, reopened = false }: {
@@ -73,10 +74,12 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
         // Con precio el producto se puede vender: se activa (los recién creados desde la orden estaban inactivos).
         await patch.mutateAsync({ id, price, active: true })
         setSaved(s => ({ ...s, [id]: price }))
-        setPrices(p => { const n = { ...p }; delete n[id]; return n })
+        closePrice(id)
       } catch (e) { setError(friendlyError(e)); return }
     }
   }
+
+  const closePrice = (id: string) => setPrices(p => { const n = { ...p }; delete n[id]; return n })
 
   const attention = lines.filter(needsAttention).length
   const unplaced = lines.filter(l => byId.get(l.product_id)?.locations.length === 0).length
@@ -116,6 +119,10 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
           const warn = needsAttention(l)
           const sug = suggestPrice(l.new_cost, 0.35)
           const p = byId.get(l.product_id)
+          const draft = prices[l.product_id]
+          const editingPrice = warn || draft !== undefined
+          const draftPrice = Number((draft ?? '').replace(',', '.'))
+          const draftMargin = draftPrice > 0 ? margin(draftPrice, l.new_cost) : null
           return (
             <li key={l.product_id} className={`space-y-2 p-3 ${warn ? 'bg-amber-50' : ''}`}>
               <div className="flex gap-2">
@@ -134,20 +141,32 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
                   {p && <PlacementLine product={p} placed={placed.has(l.product_id)} onOpen={() => setDetail(l.product_id)} />}
                 </div>
                 <div className="text-right text-sm">
-                  <div className="tabular-nums">{price != null ? money(price) : <span className="text-stone-400">sin precio</span>}</div>
+                  {editingPrice
+                    ? <div className="tabular-nums">{price != null ? money(price) : <span className="text-stone-400">sin precio</span>}</div>
+                    : (
+                      <button onClick={() => setPrices(s => ({ ...s, [l.product_id]: String(price ?? '') }))}
+                              aria-label={`Cambiar precio de ${l.name}`}
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded border bg-white px-2 tabular-nums">
+                        {money(price!)}<Pencil className="size-3.5 shrink-0 text-stone-500" aria-hidden />
+                      </button>
+                    )}
                   <div className={`text-xs ${m != null && m >= LOW_MARGIN ? 'text-stone-500' : 'font-medium text-red-600'}`}>
                     {m != null ? `margen ${pct(m)}` : '—'}
                     {saved[l.product_id] != null && <span className="ml-1 text-green-700">✓</span>}
                   </div>
                 </div>
               </div>
-              {warn && (
-                <div className="flex items-center gap-2">
-                  <input inputMode="decimal" placeholder="Nuevo precio" value={prices[l.product_id] ?? ''}
+              {editingPrice && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input inputMode="decimal" placeholder="Nuevo precio" value={draft ?? ''} autoFocus={!warn}
                          onChange={e => setPrices(p => ({ ...p, [l.product_id]: e.target.value }))}
                          className="min-h-11 w-32 rounded border px-2 text-base tabular-nums" aria-label={`Precio ${l.name}`} />
                   <button onClick={() => setPrices(p => ({ ...p, [l.product_id]: sug.toFixed(2) }))}
                           className="min-h-11 rounded border bg-white px-3 text-xs">Costo +35% → {money(sug)}</button>
+                  {!warn && <button onClick={() => closePrice(l.product_id)} className="min-h-11 px-2 text-xs text-stone-600 underline">Cancelar</button>}
+                  {draftMargin != null && (
+                    <span className={`text-xs ${draftMargin < LOW_MARGIN ? 'font-medium text-red-600' : 'text-stone-500'}`}>margen nuevo {pct(draftMargin)}</span>
+                  )}
                 </div>
               )}
             </li>
