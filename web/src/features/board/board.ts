@@ -35,6 +35,8 @@ export interface Card {
   /** Cotización (COT-000012) o boleta / factura registrada (EB01-125). */
   doc_label: string | null
   doc_type: string | null
+  /** Total del comprobante o la cotización (una boleta puede cubrir varias ventas). */
+  doc_total: number | null
   /** «Emitir comprobante»: venta, tipo pedido, DNI o RUC, y WhatsApp del cliente. */
   sale_id: string | null
   sale_number: number | null

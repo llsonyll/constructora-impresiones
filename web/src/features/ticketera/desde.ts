@@ -79,7 +79,7 @@ export async function numeroDeVenta(id: string, esperaMs = 5000): Promise<number
 }
 
 /** Boleta o factura bajada de SOL (su XML) → su representación impresa. */
-export function impresionComprobante(c: ComprobanteSol, negocio: Negocio, venta?: number | null): Impresion {
+export function impresionComprobante(c: ComprobanteSol, negocio: Negocio, venta?: number | (number | null)[] | null): Impresion {
   const titulo = `${RECEIPT_LABEL[c.tipo]} ${c.serie}-${c.numero}`
   return {
     tipo: 'comprobante',

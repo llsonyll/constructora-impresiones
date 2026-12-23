@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { actual, completo, copiado, copiar, leer, marcar, primerPendiente, vacio, type Paso } from './solProgreso.ts'
+import { actual, agregarItems, completo, copiado, copiar, leer, marcar, quitarItems, primerPendiente, vacio, type Paso } from './solProgreso.ts'
 
 const paso = (item: number, campo: Paso['campo']): Paso => ({ item, campo })
 
@@ -65,4 +65,25 @@ test('leer: recupera el avance guardado y descarta el de otra venta o el dañado
   const raro = leer(JSON.stringify({ n: 2, hechos: [1, 1, 7, -1], copiados: ['1:valor', '9:cant', 'x'], cursor: { item: 5, campo: 'cant' } }), 2)
   assert.deepEqual(raro, { n: 2, hechos: [1], copiados: ['1:valor'], cursor: null })
   assert.deepEqual(actual(raro), paso(0, 'cant'))
+})
+
+test('incluir otra venta agrega ítems pendientes sin perder el avance', () => {
+  const p = agregarItems(copiar(copiar(vacio(2), paso(0, 'valor')), paso(1, 'valor')), 2)
+  assert.equal(completo(p), false)
+  assert.deepEqual(p.hechos, [0, 1])
+  assert.deepEqual(actual(p), paso(2, 'cant'))
+  // A medio ítem, sigue donde estaba.
+  assert.deepEqual(actual(agregarItems(copiar(vacio(2), paso(0, 'cant')), 1)), paso(0, 'desc'))
+})
+
+test('quitar una venta saca sus ítems y corre los que siguen', () => {
+  let p = vacio(5)
+  for (const i of [0, 1, 3]) p = copiar(p, paso(i, 'valor'))
+  p = copiar(p, paso(4, 'cant'))
+  const q = quitarItems(p, 1, 2)
+  assert.equal(q.n, 3)
+  assert.deepEqual(q.hechos, [0, 1])
+  assert.deepEqual(q.copiados, ['0:valor', '1:valor', '2:cant'])
+  assert.deepEqual(actual(q), paso(2, 'desc'))
+  assert.deepEqual(actual(quitarItems(p, 3, 2)), paso(2, 'cant'))
 })

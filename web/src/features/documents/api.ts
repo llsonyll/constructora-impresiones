@@ -4,6 +4,7 @@ import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import { todayLocal } from '@/features/sales/api'
 import type { Caja, PaymentMethod } from '@/types/domain'
 import { NOTE_DISCLAIMER } from '@/features/ticketera/tickets'
+import { etiquetaVentas } from './variasVentas'
 
 export type DocType = 'cotizacion' | 'nota_venta'
 
@@ -28,13 +29,20 @@ export interface Doc {
     phone?: string | null; note?: string | null; valid_days?: number        // cotización
     address?: string; payment_method?: PaymentMethod; caja?: Caja; sale_number?: number; sold_at?: string  // nota de venta
     source?: 'sol'                  // boleta/factura emitida en el portal SOL (solo el registro)
+    sales?: { id: string; number: number; total: number }[]   // boleta/factura: ventas que cubre
   }
 }
 
 /** Boleta o factura emitida en el portal SOL y anotada en su venta (no se imprime desde aquí: el PDF es el de SOL). */
 export type ReceiptType = 'boleta' | 'factura'
 export const RECEIPT_LABEL: Record<ReceiptType, string> = { boleta: 'Boleta', factura: 'Factura' }
-export interface SaleReceipt { id: string; type: ReceiptType; series: string; number: number }
+export interface SaleReceipt {
+  id: string; type: ReceiptType; series: string; number: number
+  /** Suma de las ventas que cubre. */
+  total: number
+  /** Ventas que cubre, esta incluida (más de una si el cliente pidió un solo comprobante por varias compras). */
+  sales: { id: string; number: number; total: number }[]
+}
 /** EB01-15 (sin ceros a la izquierda, como lo muestra SOL). */
 export const receiptNumber = (r: Pick<SaleReceipt, 'series' | 'number'>) => `${r.series}-${r.number}`
 
@@ -225,10 +233,10 @@ export const plain = (n: number, max = 2) => n.toFixed(max).replace(/(\.\d{2}\d*
 
 /** Datos de una venta listos para llenar la boleta o factura en el portal SOL. */
 export function solText(sale: { number: number | null; total: number; items: { description: string; qty: number; unit_price: number; subtotal: number }[] },
-                        customer: { name: string; doc: string }) {
+                        customer: { name: string; doc: string }, ventas = etiquetaVentas([sale.number])) {
   const { base, igv, total } = igvBreakdown(sale.total)
   return [
-    `Venta #${sale.number}`,
+    ventas.charAt(0).toUpperCase() + ventas.slice(1),
     customer.name || customer.doc ? `Cliente: ${[customer.name, customer.doc].filter(Boolean).join(' · ')}` : null,
     '',
     ...sale.items.map((i, n) => `${n + 1}. ${i.qty} × ${i.description}\n   Precio con IGV ${plain(i.unit_price, 6)} · ` +
@@ -252,11 +260,14 @@ export function useLastReceiptNumber(type: ReceiptType, series: string) {
   })
 }
 
-/** Anota en la venta la boleta o factura emitida en SOL (RPC `register_sol_receipt`). */
+/**
+ * Anota en la venta la boleta o factura emitida en SOL (RPC `register_sol_receipt`). `sale_ids`: otras ventas que cubre
+ * el mismo comprobante; si ya estaba registrado en `sale_id`, se le suman.
+ */
 export function useRegisterSolReceipt() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { sale_id: string; type: ReceiptType; series: string; number: string; customer_name: string; customer_doc: string }) => {
+    mutationFn: async (p: { sale_id: string; sale_ids?: string[]; type: ReceiptType; series: string; number: string; customer_name: string; customer_doc: string }) => {
       const { data, error } = await supabase.rpc('register_sol_receipt', { p })
       if (error) throw error
       return toDoc(data as Doc)

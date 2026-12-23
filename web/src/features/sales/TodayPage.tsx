@@ -21,6 +21,7 @@ import { remaining, withinReturnWindow } from '@/features/pos/returns'
 import { Breakdown, CajaByShift, CajaCard, byCategory, cajaShiftMatrix } from './summary'
 import SaleNoteSheet from '@/features/documents/SaleNoteSheet'
 import SolReceiptSheet from '@/features/documents/SolReceiptSheet'
+import { etiquetaVentas } from '@/features/documents/variasVentas'
 import { RECEIPT_LABEL, receiptNumber, type ReceiptType } from '@/features/documents/api'
 import { chip, chipSelect, segmentIdle } from '@/lib/chip'
 import { cn } from '@/lib/utils'
@@ -40,6 +41,11 @@ function byMethod(sales: DaySale[]): [string, number][] {
   for (const v of sales) m.set(v.payment_method, (m.get(v.payment_method) ?? 0) + v.total)
   return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => [PAYMENT_LABEL[k], v])
 }
+
+/** Las otras ventas que cubre su mismo comprobante. */
+const otrasVentas = (s: DaySale) => (s.receipt?.sales ?? []).filter(v => v.id !== s.id).map(v => v.number)
+/** « · con #1235» si el comprobante cubre más ventas. */
+const conOtras = (s: DaySale) => { const o = otrasVentas(s); return o.length ? ` · con ${o.map(n => `#${n}`).join(', ')}` : '' }
 
 /**
  * Ventas del día en dos pestañas: *Ventas* (la lista, lo que se usa durante el turno: detalle, comprobante, cambio,
@@ -128,8 +134,11 @@ export default function TodayPage() {
   }
 
   async function onVoid(s: DaySale) {
+    const otras = otrasVentas(s)
     const sol = s.receipt && `\n\nTiene la ${RECEIPT_LABEL[s.receipt.type].toLowerCase()} ${receiptNumber(s.receipt)} emitida en SOL: ` +
-      'anúlala también en SOL (comunicación de baja o nota de crédito).'
+      (otras.length
+        ? `también cubre la${otras.length > 1 ? 's' : ''} ${etiquetaVentas(otras)}. En SOL corresponde una nota de crédito solo por esta venta; no la des de baja completa.`
+        : 'anúlala también en SOL (comunicación de baja o nota de crédito).')
     const msg = isChange(s)
       ? `¿Anular el cambio #${s.number} (${money(s.total)})? Se deshace: lo devuelto vuelve a quedar vendido y lo que se llevó vuelve al stock.`
       : `¿Anular la venta #${s.number} por ${money(s.total)}? Se repone el stock de los productos.${sol || ''}`
@@ -246,7 +255,7 @@ export default function TodayPage() {
                       {s.number != null ? `#${s.number}` : <span className="text-amber-700">⏳ por sincronizar</span>}
                       {' · '}<CajaIcon caja={s.caja} /> {PAYMENT_LABEL[s.payment_method]} · {SHIFT_LABEL[s.shift]}
                       {isAdmin && s.cashier_id && ` · ${names[s.cashier_id] ?? 'Cajero'}`}
-                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-sky-100 px-1 text-sky-800">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}</span>}
+                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-sky-100 px-1 text-sky-800">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}</span>}
                       {!s.receipt && !anulada && receiptCards.has(s.id) && (
                         <span className="ml-1 whitespace-nowrap rounded bg-cyan-100 px-1 text-cyan-800">
                           🧾 {receiptCards.get(s.id)!.receipt_type ? RECEIPT_KIND_LABEL[receiptCards.get(s.id)!.receipt_type!] : 'Comprobante'} por emitir
@@ -290,7 +299,7 @@ export default function TodayPage() {
                             {/* Boleta y factura van por separado: la factura exige cliente y empieza por él. */}
                             {!isChange(s) && (s.receipt ? (
                               <button onClick={() => setReceiptFor({ sale: s })} className="min-h-11 rounded border bg-white px-3">
-                                {RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}
+                                {RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}
                               </button>
                             ) : (['boleta', 'factura'] as const).map(t => {
                               const pedida = (receiptCards.get(s.id)?.receipt_type ?? null) === t

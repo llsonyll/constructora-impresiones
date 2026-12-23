@@ -420,14 +420,26 @@ por RPC.
 
   La hoja pide serie y número (por defecto `EB01` boleta, `E001` factura; la última serie usada queda
   en el equipo y se sugiere el siguiente número). Factura: razón social y RUC válido (dígito verificador, `ruc_valido`);
-  boleta desde S/ 700: aviso de que debe llevar DNI. Una boleta o factura vigente por venta y cada serie-número en una
-  sola venta. Se guarda en `documents` (`payload.source = 'sol'`, `sunat_status = 'aceptado'`). Anotada a mano, la app
+  boleta desde S/ 700: aviso de que debe llevar DNI. Una boleta o factura vigente por venta; un mismo
+  comprobante puede cubrir varias ventas (ver abajo). Se guarda en `documents` (`payload.source = 'sol'`, `sunat_status = 'aceptado'`). Anotada a mano, la app
   no la imprime (el comprobante válido es el PDF de SOL); bajada de SOL en la PC de la tienda, sí (ver *Descargas SOL*). El cajero registra en sus ventas; **Quitar registro** solo admin
   (`void_document`; no la anula en SUNAT). En *Hoy* cada venta muestra su comprobante (p. ej. *Boleta EB01-15*), hay
   filtro *Con / Sin boleta ni factura* y, al anular una venta con comprobante, se avisa que hay que anularlo también en SOL.
   Si el cliente lo pidió al cobrar (tarjeta *Emitir comprobante*, ver *Tablero*), la venta muestra *🧾 Boleta por
   emitir* y la hoja muestra el pedido (tipo, DNI o RUC, WhatsApp) y llena con él tipo y cliente; al registrarla, si
   dejó WhatsApp, el aviso ofrece *💬 Enviar* (abre el chat y cierra la tarjeta).
+- **Un comprobante por varias ventas** (migración `20261223000000_comprobante_varias_ventas`, lógica en
+  `variasVentas.ts`): el cliente compra, vuelve, compra algo más y pide una sola boleta o factura. En la hoja de SOL,
+  **Incluir otra venta** lista las ventas del mismo día sin comprobante (ni cambios, ni con devolución, ni en la cola; el
+  cajero, solo las suyas; pueden ser de la otra caja). La hoja junta los ítems, el total y el aviso de S/ 700; lo ya
+  copiado se conserva, y la descarga de SOL se compara con la suma. Hasta 20 ventas.
+  - Las ventas no se juntan: cada una conserva su número, pago, stock y cierre de caja. Todas muestran el comprobante
+    (*Boleta EB01-15 · con #1235*) y se cierran sus tarjetas *Emitir comprobante*.
+  - Si ya se anotó en una sola venta, *Incluir otra venta* en la hoja del comprobante registrado le suma la que falta.
+  - **Quitar registro** libera todas sus ventas. Al anular una, el aviso dice qué otras cubre el comprobante.
+  - Modelo: `sale_receipts` (una fila por venta cubierta; la clave `sale_id` garantiza un comprobante por venta).
+    `documents.sale_id` es la venta desde la que se registró, `documents.total` la suma y `payload.sales` el detalle.
+  - Sin la hoja abierta, la descarga solo se busca en ventas sueltas: la de varias queda «sin venta» y se usa desde la hoja.
 - **Descargas SOL** (`/descargas-sol`, panel solo admin): en la PC de la tienda, el agente vigila las Descargas y la
   boleta o factura que se baja de SOL (`BOLETAEB01-125.zip` / `FACTURAE001-37.xml`) **se registra sola en su venta**, sin
   escribir serie ni número. Con la hoja *Boleta / factura SOL* abierta, en su paso *Descargar y registrar*: *1) Emita

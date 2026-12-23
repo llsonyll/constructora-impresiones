@@ -14,17 +14,17 @@ export const DONE_DAYS = 7
 const COLS = `id, kind, title, details, status, visibility, assignee_id, urgent, due_date, person, amount, product_id, qty,
   location_id, provider_id, purchase_order_id, document_id, need_id, created_by, created_at, done_at, done_by,
   sale_id, receipt_type, customer_doc, phone,
-  locations(code), providers(name), purchase_orders(number, status), documents(type, series, number), sales(number, total),
+  locations(code), providers(name), purchase_orders(number, status), documents(type, series, number, total), sales(number, total),
   product_needs(status, purchase_orders(number))`
 
-type Row = Omit<Card, 'location_code' | 'provider_name' | 'po_number' | 'po_status' | 'doc_label' | 'doc_type' | 'need_status' | 'need_po_number'
+type Row = Omit<Card, 'location_code' | 'provider_name' | 'po_number' | 'po_status' | 'doc_label' | 'doc_type' | 'doc_total' | 'need_status' | 'need_po_number'
   | 'sale_number' | 'sale_total' | 'amount' | 'qty'> & {
   amount: string | number | null
   qty: string | number | null
   locations: { code: string } | null
   providers: { name: string } | null
   purchase_orders: { number: number; status: string } | null
-  documents: { type: string; series: string; number: number } | null
+  documents: { type: string; series: string; number: number; total: string | number } | null
   sales: { number: number; total: string | number } | null
   product_needs: { status: string; purchase_orders: { number: number } | null } | null
 }
@@ -55,7 +55,7 @@ export function useBoard(enabled = true) {
         location_code: locations?.code ?? null,
         provider_name: providers?.name ?? null,
         po_number: purchase_orders?.number ?? null, po_status: purchase_orders?.status ?? null,
-        doc_label: documents ? docLabel(documents) : null, doc_type: documents?.type ?? null,
+        doc_label: documents ? docLabel(documents) : null, doc_type: documents?.type ?? null, doc_total: num(documents?.total ?? null),
         sale_number: sales?.number ?? null, sale_total: num(sales?.total ?? null),
         need_status: product_needs?.status ?? null, need_po_number: product_needs?.purchase_orders?.number ?? null,
       }))
