@@ -94,3 +94,21 @@ export function leer(raw: string | null, n: number): Progreso {
     }
   } catch { return vacio(n) }
 }
+
+/** Se incluyó otra venta en el comprobante: sus `k` ítems quedan pendientes al final; lo avanzado se conserva. */
+export function agregarItems(p: Progreso, k: number): Progreso {
+  return k > 0 ? { ...p, n: p.n + k, cursor: actual(p) ?? { item: p.n, campo: 'cant' } } : p
+}
+
+/** Se quitó una venta del comprobante: salen sus `k` ítems desde `desde` y los que siguen se corren. */
+export function quitarItems(p: Progreso, desde: number, k: number): Progreso {
+  const fuera = (i: number) => i >= desde && i < desde + k
+  const nuevo = (i: number) => (i >= desde + k ? i - k : i)
+  const c = p.cursor
+  return {
+    n: p.n - k,
+    hechos: p.hechos.filter(i => !fuera(i)).map(nuevo),
+    copiados: p.copiados.map(x => x.split(':')).filter(([i]) => !fuera(Number(i))).map(([i, campo]) => `${nuevo(Number(i))}:${campo}`),
+    cursor: c && !fuera(c.item) ? { ...c, item: nuevo(c.item) } : null,
+  }
+}

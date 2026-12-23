@@ -118,3 +118,12 @@ test('boleta de SOL impresa desde su XML: serie, cliente, IGV, valor resumen y s
   assert.ok(l.some(x => x.includes('q1w2e3r4t5y6u7i8o9p0=')))
   assert.ok(!l.some(x => x.includes('No válido')))
 })
+
+test('boleta de SOL por varias ventas: las nombra todas', () => {
+  const c = {
+    tipo: 'boleta' as const, serie: 'EB01', numero: 126, ruc: '20000000001', fecha: '2026-12-23',
+    items: [{ description: 'CLAVO 2"', qty: 1, unit_price: 5 }], total: 5,
+  }
+  assert.ok(imprimir(ticketComprobante({ ...c, venta: [1234, 1240] }, biz)).includes('Ventas #1234 y #1240'))
+  assert.ok(imprimir(ticketComprobante({ ...c, venta: [1234] }, biz)).includes('Venta #1234'))
+})

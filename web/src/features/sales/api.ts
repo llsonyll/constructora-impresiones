@@ -67,7 +67,8 @@ type Row = Omit<DaySale, 'items' | 'pending' | 'receipt' | 'receipt_request'> & 
   sale_items: { description: string; qty: number; unit_price: number; subtotal: number; product_id: string | null;
                 unit_cost: number | null; returns_item_id: number | null; returned_qty: number;
                 products: { categories: { name: string } | null } | null }[]
-  documents: (SaleReceipt & { type: string; voided_at: string | null })[]
+  // Comprobante vigente que cubre la venta (uno por venta: `sale_id` es la clave). El total es numeric: puede llegar como texto.
+  sale_receipts: { documents: (Omit<SaleReceipt, 'sales'> & { sales: SaleReceipt['sales'] | null }) | null } | null
 }
 
 export const salesKeys = {
@@ -77,7 +78,7 @@ export const salesKeys = {
 
 const SALE_COLS = 'id, number, cashier_id, caja, shift, payment_method, total, status, sold_at, customer_name, customer_doc, note, returns_sale_id, ' +
   'sale_items(description, qty, unit_price, subtotal, product_id, unit_cost, returns_item_id, returned_qty, products(categories(name))), ' +
-  'documents(id, type, series, number, voided_at)'
+  'sale_receipts(documents(id, type, series, number, total, sales:payload->sales))'
 const PAGE = 1000   // tope de filas por consulta de PostgREST en Supabase
 
 /** Ventas con `sold_at` en [from, to), más recientes primero, paginando de a 1000. */
@@ -105,12 +106,16 @@ export async function fetchSale(id: string): Promise<DaySale | null> {
   return data ? toDaySale(data as unknown as Row) : null
 }
 
-function toDaySale({ sale_items, documents, ...s }: Row): DaySale {
+function toDaySale({ sale_items, sale_receipts, ...s }: Row): DaySale {
+  const doc = sale_receipts?.documents
   return {
     ...s,
     total: Number(s.total),
-    receipt: documents.filter(d => (d.type === 'boleta' || d.type === 'factura') && !d.voided_at)
-      .map(({ voided_at: _v, ...d }) => ({ ...d, number: Number(d.number) }))[0] ?? null,
+    // Los registrados antes de poder cubrir varias ventas no traen la lista: cubren solo esta.
+    receipt: doc ? {
+      ...doc, number: Number(doc.number), total: Number(doc.total),
+      sales: doc.sales?.map(v => ({ ...v, number: Number(v.number), total: Number(v.total) })) ?? [{ id: s.id, number: s.number!, total: Number(s.total) }],
+    } : null,
     items: sale_items.map(i => ({
       description: i.description, qty: Number(i.qty), unit_price: Number(i.unit_price), subtotal: Number(i.subtotal),
       product_id: i.product_id, unit_cost: i.unit_cost == null ? null : Number(i.unit_cost),

@@ -195,7 +195,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
       )),
     )
     const wa = whatsappUrl(card.phone, receiptMessage({
-      name: card.person, business: ticketera.negocio?.name || null, total: card.sale_total,
+      name: card.person, business: ticketera.negocio?.name || null, total: (card.document_id ? card.doc_total : null) ?? card.sale_total,
       receipt: card.document_id && card.doc_label && (card.doc_type === 'boleta' || card.doc_type === 'factura')
         ? { type: card.doc_type, label: card.doc_label } : null,
     }))

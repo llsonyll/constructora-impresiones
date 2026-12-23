@@ -11,7 +11,7 @@ function card(p: Partial<Card> & { id: string }): Card {
     kind: 'tarea', title: p.id, details: null, status: 'pendiente', visibility: 'equipo', assignee_id: null, urgent: false,
     due_date: null, person: null, amount: null, product_id: null, qty: null, location_id: null, location_code: null,
     provider_id: null, provider_name: null, purchase_order_id: null, po_number: null, po_status: null, document_id: null,
-    doc_label: null, doc_type: null, sale_id: null, sale_number: null, sale_total: null, receipt_type: null,
+    doc_label: null, doc_type: null, doc_total: null, sale_id: null, sale_number: null, sale_total: null, receipt_type: null,
     customer_doc: null, phone: null, need_id: null, need_status: null, need_po_number: null, created_by: ME,
     created_at: '2026-11-30T10:00:00Z', done_at: null, done_by: null, ...p,
   }

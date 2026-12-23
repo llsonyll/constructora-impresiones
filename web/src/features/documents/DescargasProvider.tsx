@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase'
 import { money } from '@/lib/format'
 import { friendlyDocError } from './api'
 import { clienteDe, decidir, type Opcion } from './coincidencias'
+import { etiquetaVentas } from './variasVentas'
 import * as agente from './descargas'
 import { etiquetaComprobante, type ComprobanteDescargado, type Tomado } from './descargas'
 
@@ -25,6 +26,8 @@ import { etiquetaComprobante, type ComprobanteDescargado, type Tomado } from './
  */
 interface Esperando { alRecibir: (t: Tomado) => void }
 
+interface VentaRef { id: string; number: number | null }
+
 interface Ctx {
   /** El agente de esta PC responde a /descargas. */
   disponible: boolean
@@ -38,8 +41,11 @@ interface Ctx {
   subir: (archivo: File) => Promise<Tomado>
   /** No se registró (la hoja se cerró): vuelve a la lista «sin venta». */
   soltar: (token: string) => void
-  /** Registra el comprobante en la venta, avisa al agente e imprime. Lanza el error de la base si no se pudo. */
-  registrar: (t: Tomado, venta: { id: string; number: number | null }) => Promise<void>
+  /**
+   * Registra el comprobante en la venta (y en las `otras` que también cubre), avisa al agente e imprime. Lanza el
+   * error de la base si no se pudo.
+   */
+  registrar: (t: Tomado, venta: VentaRef, otras?: VentaRef[]) => Promise<void>
 }
 
 const DescargasCtx = createContext<Ctx | null>(null)
@@ -72,11 +78,14 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
   const ticketeraRef = useRef(ticketera)
   ticketeraRef.current = ticketera
 
-  const registrar = useCallback(async (t: Tomado, venta: { id: string; number: number | null }) => {
+  const registrar = useCallback(async (t: Tomado, venta: VentaRef, otras: VentaRef[] = []) => {
     const c = t.comprobante
     const cli = clienteDe(c)
     const { error } = await supabase.rpc('register_sol_receipt', {
-      p: { sale_id: venta.id, type: c.tipo, series: c.serie, number: String(c.numero), customer_name: cli.nombre, customer_doc: cli.doc },
+      p: {
+        sale_id: venta.id, ...(otras.length ? { sale_ids: otras.map(v => v.id) } : {}),
+        type: c.tipo, series: c.serie, number: String(c.numero), customer_name: cli.nombre, customer_doc: cli.doc,
+      },
     })
     if (error) {
       // Ya registrada en otra venta: no se vuelve a ofrecer. Cualquier otro error: queda sin venta para reintentar.
@@ -90,9 +99,10 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
     void qc.invalidateQueries({ queryKey: ['documents'] })
     void qc.invalidateQueries({ queryKey: ['board'] })
     const tk = ticketeraRef.current
-    const impresion = impresionComprobante(c, tk.negocio, venta.number)
+    const numeros = [venta, ...otras].map(v => v.number)
+    const impresion = impresionComprobante(c, tk.negocio, numeros)
     if (tk.activa) void tk.imprimir({ ...impresion, silencioso: true }, '80mm')
-    toast.success(`🏛️ ${etiquetaComprobante(c)} registrada en la venta #${venta.number}`, {
+    toast.success(`🏛️ ${etiquetaComprobante(c)} registrada en la${otras.length ? 's' : ''} ${etiquetaVentas(numeros)}`, {
       id: `sol-${t.token}`,
       description: tk.activa ? 'Imprimiendo en la ticketera.' : undefined,
       action: tk.activa ? undefined : { label: 'Imprimir', onClick: () => void ticketeraRef.current.imprimir(impresion) },
@@ -115,7 +125,7 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
         await agente.soltar(t.token).catch(() => {})
         toast.warning(`🏛️ ${etiquetaComprobante(c)} recibida de Descargas`, {
           id: `sol-${t.token}`, duration: 15_000,
-          description: `No hay una venta de ${money(c.total)} sin comprobante en esos días. Quedó guardada: regístrela desde la venta en Hoy.`,
+          description: `No hay una venta de ${money(c.total)} sin comprobante en esos días. Quedó guardada: regístrela desde la venta en Hoy (si es por varias ventas, con «Incluir otra venta»).`,
         })
       }
     } catch (e) {

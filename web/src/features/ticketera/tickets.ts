@@ -2,6 +2,7 @@
 // nota de venta, cierre de caja y ticket de prueba. Reciben los datos ya traducidos (nombres de caja, medio de pago,
 // números de documento), así esto queda puro y se prueba en tickets.test.ts.
 import { igvBreakdown, money } from '../../lib/format.ts'
+import { etiquetaVentas } from '../documents/variasVentas.ts'
 import type { Bloque, Formato, Pagina } from './bloques.ts'
 
 /** Leyenda de la nota de venta y del ticket: son documentos internos, no comprobantes de pago. */
@@ -190,7 +191,7 @@ export interface ComprobanteTicket {
   cliente?: string | null
   tipoDoc?: string | null          // catálogo 06 de SUNAT: 1 DNI, 4 CE, 6 RUC, 7 pasaporte
   documento?: string | null
-  venta?: number | null
+  venta?: number | (number | null)[] | null   // varias: un comprobante por varias ventas
   items: LineaTicket[]
   opGravada?: number | null
   igv?: number | null
@@ -205,6 +206,7 @@ const DOC_LABEL: Record<string, string> = { '1': 'DNI', '4': 'C.E.', '6': 'RUC',
  * el valor resumen. No lleva la leyenda de «no válido como comprobante»: este sí lo es.
  */
 export function ticketComprobante(c: ComprobanteTicket, n: Negocio): Pagina {
+  const venta = c.venta == null ? '' : etiquetaVentas([c.venta].flat())
   const nombre = c.tipo === 'factura' ? 'factura electrónica' : 'boleta de venta electrónica'
   const doc = c.documento ? `${DOC_LABEL[c.tipoDoc ?? ''] ?? (c.documento.length === 11 ? 'RUC' : 'DNI')}: ${c.documento}` : null
   return [
@@ -215,7 +217,7 @@ export function ticketComprobante(c: ComprobanteTicket, n: Negocio): Pagina {
     texto(`Fecha de emisión: ${fechaDia(c.fecha)}${c.hora ? ` ${c.hora.slice(0, 5)}` : ''}`),
     ...si(c.cliente, texto(`${c.tipo === 'factura' ? 'Razón social' : 'Cliente'}: ${c.cliente}`)),
     ...si(doc, texto(doc ?? '')),
-    ...si(c.venta != null, texto(`Venta #${c.venta}`)),
+    ...si(venta, texto(`${venta.charAt(0).toUpperCase()}${venta.slice(1)}`)),
     linea,
     ...items(c.items),
     linea,

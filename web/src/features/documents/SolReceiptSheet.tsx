@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, CircleCheck, Copy, FileUp } from 'lucide-react'
+import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Card } from '@/features/board/board'
 import { boardKeys, markReceiptSent } from '@/features/board/api'
 import { BOLETA_DOC_DESDE, describeReceipt, fmtPhone, receiptMessage } from '@/features/board/comprobante'
@@ -9,7 +9,7 @@ import { whatsappUrl } from '@/features/providers/api'
 import { useTicketera } from '@/features/ticketera/TicketeraProvider'
 import Sheet from '@/components/Sheet'
 import { useAuth } from '@/features/auth/AuthProvider'
-import type { DaySale } from '@/features/sales/api'
+import { dayRange, fetchSales, salesKeys, todayLocal, type DaySale } from '@/features/sales/api'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
   RECEIPT_LABEL, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
@@ -19,7 +19,8 @@ import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
 import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './coincidencias'
 import { etiquetaComprobante, type Tomado } from './descargas'
-import { CAMPO_CORTO, CAMPO_LABEL, actual, completo, copiado, copiar, leer, marcar, vacio, type Campo, type Paso } from './solProgreso'
+import { MAX_VENTAS, etiquetaVentas, juntarVentas, ventasParaIncluir } from './variasVentas'
+import { CAMPO_CORTO, CAMPO_LABEL, actual, agregarItems, completo, copiado, copiar, leer, marcar, quitarItems, vacio, type Campo, type Paso } from './solProgreso'
 
 async function alPortapapeles(value: string) {
   try { await navigator.clipboard.writeText(value); return true } catch { toast.error('No se pudo copiar'); return false }
@@ -72,7 +73,7 @@ function Seccion({ n, titulo, resumen, listo, abierto, onToggle, children }: {
 }
 
 /** Comprobante recibido: cuánto se parece a la venta (si no cuadra, se revisa antes de registrar). */
-function Recibido({ t, sale }: { t: Tomado; sale: DaySale }) {
+function Recibido({ t, sale, varias }: { t: Tomado; sale: DaySale; varias: boolean }) {
   const c = t.comprobante
   const cmp = compararItems(sale.items, c.lineas)
   const totalOk = mismoImporte(c.total, sale.total)
@@ -80,8 +81,62 @@ function Recibido({ t, sale }: { t: Tomado; sale: DaySale }) {
     <div className="space-y-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm">
       <p className="font-medium text-sky-900">🏛️ {etiquetaComprobante(c)} recibida de Descargas</p>
       <p className="text-xs text-stone-600">{money(c.total)} · {c.lineas.length} ítem(s) · {etiquetaComparacion(cmp)}</p>
-      {!totalOk && <p className="text-amber-700">El total del comprobante ({money(c.total)}) no es el de la venta ({money(sale.total)}): revise antes de registrar.</p>}
+      {!totalOk && <p className="text-amber-700">El total del comprobante ({money(c.total)}) no es el de {varias ? 'las ventas' : 'la venta'} ({money(sale.total)}): revise antes de registrar{!varias && c.total > sale.total ? ', o incluya arriba la otra venta que cubre' : ''}.</p>}
       {totalOk && !cmp.coinciden && <p className="text-amber-700">Los ítems no se parecen a los de la venta: revise antes de registrar.</p>}
+    </div>
+  )
+}
+
+// Las otras ventas elegidas quedan en la pestaña, como el avance: la hoja se puede cerrar a medio llenar.
+const otrasKey = (saleId: string) => `sol.ventas.${saleId}`
+function leerOtras(saleId: string): DaySale[] {
+  try { return JSON.parse(sessionStorage.getItem(otrasKey(saleId)) ?? '[]') as DaySale[] } catch { return [] }
+}
+
+/** «Incluir otra venta»: lista las ventas del mismo día que aún no tienen comprobante para sumarlas a este. */
+function IncluirVenta({ sale, incluidas, ayuda, ocupado = false, onIncluir }: {
+  sale: DaySale; incluidas: string[]; ayuda: string; ocupado?: boolean; onIncluir: (v: DaySale) => void
+}) {
+  const [abierto, setAbierto] = useState(false)
+  const day = todayLocal(new Date(sale.sold_at))
+  // Misma consulta que Hoy, sin su canal de Realtime (dos canales con el mismo nombre chocan).
+  const { data, isLoading, isError } = useQuery({
+    queryKey: salesKeys.day(day), enabled: abierto, meta: { silent: true },
+    queryFn: () => { const { from, to } = dayRange(day); return fetchSales(from, to) },
+  })
+  const opciones = ventasParaIncluir(data ?? [], sale, incluidas)
+  return (
+    <div className="rounded-xl border border-dashed border-stone-300 text-sm">
+      <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
+              className="flex min-h-11 w-full items-center gap-1.5 rounded-xl px-3 text-left text-stone-700 hover:bg-stone-100">
+        <Plus className="size-4 shrink-0" /><span className="flex-1">Incluir otra venta</span>
+        <ChevronDown className={cn('size-4 text-stone-400 transition-transform', abierto && 'rotate-180')} />
+      </button>
+      {abierto && (
+        <div className="space-y-2 px-3 pb-3">
+          <p className="text-xs text-stone-500">{ayuda}</p>
+          {isLoading ? <p className="text-stone-500">Cargando ventas…</p>
+            : isError ? <p className="text-red-600">No se pudieron cargar las ventas del día. Revise el internet.</p>
+            : !opciones.length ? <p className="text-stone-500">No hay otra venta de ese día sin comprobante.</p>
+            : (
+              <ul className="max-h-60 space-y-1 overflow-y-auto">
+                {opciones.map(v => (
+                  <li key={v.id}>
+                    <button type="button" disabled={ocupado} onClick={() => { setAbierto(false); onIncluir(v) }}
+                            className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left hover:bg-amber-50 disabled:opacity-50">
+                      <span className="min-w-0">
+                        <span className="font-medium">Venta #{v.number} · {new Date(v.sold_at).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
+                        {v.customer_name && <span className="text-stone-500"> · {v.customer_name}</span>}
+                        <span className="block truncate text-xs text-stone-500">{v.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
+                      </span>
+                      <span className="shrink-0 font-medium tabular-nums">{money(v.total)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </div>
+      )}
     </div>
   )
 }
@@ -133,13 +188,23 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const soltarRef = useRef(descargas.soltar)
   soltarRef.current = descargas.soltar
   useEffect(() => () => { if (pendiente.current) soltarRef.current(pendiente.current) }, [])
+  // Otras ventas del mismo cliente que van en este comprobante. `venta` es la suma: sus ítems y su total son los de SOL.
+  const [otras, setOtras] = useState<DaySale[]>(() => leerOtras(sale.id))
+  const venta = juntarVentas(sale, otras)
+  const etiquetaTodas = etiquetaVentas([sale, ...otras].map(v => v.number))
+  useEffect(() => {
+    try {
+      if (otras.length) sessionStorage.setItem(otrasKey(sale.id), JSON.stringify(otras))
+      else sessionStorage.removeItem(otrasKey(sale.id))
+    } catch { /* sin almacenamiento */ }
+  }, [sale.id, otras])
   // Avance al pasar los ítems a SOL: queda en la pestaña por si la hoja se cierra o se recarga a medio llenar.
   const progKey = `sol.progreso.${sale.id}`
   const [prog, setProg] = useState(() => {
-    try { return leer(sessionStorage.getItem(progKey), sale.items.length) } catch { return vacio(sale.items.length) }
+    try { return leer(sessionStorage.getItem(progKey), venta.items.length) } catch { return vacio(venta.items.length) }
   })
   useEffect(() => { try { sessionStorage.setItem(progKey, JSON.stringify(prog)) } catch { /* sin almacenamiento */ } }, [progKey, prog])
-  const olvidarProgreso = () => { try { sessionStorage.removeItem(progKey) } catch { /* sin almacenamiento */ } }
+  const olvidarProgreso = () => { try { sessionStorage.removeItem(progKey); sessionStorage.removeItem(otrasKey(sale.id)) } catch { /* sin almacenamiento */ } }
   const cur = actual(prog)
   const itemsListos = completo(prog)
   // Factura: empieza por el cliente (obligatorio; en SOL lo primero es el RUC). Boleta: directo a los ítems (el cliente es
@@ -148,7 +213,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     if (itemsListos) return 'registro'
     const d = docNum.replace(/\s/g, '')
     if (type === 'factura') return prog.copiados.length === 0 || !rucValido(d) || !name.trim() ? 'cliente' : 'items'
-    return sale.total >= BOLETA_DOC_DESDE && !d ? 'cliente' : 'items'
+    return venta.total >= BOLETA_DOC_DESDE && !d ? 'cliente' : 'items'
   })
   const [expandidos, setExpandidos] = useState<number[]>([])
   const itemRefs = useRef<(HTMLLIElement | null)[]>([])
@@ -159,17 +224,17 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base text-stone-900'
 
   const doc = docNum.replace(/\s/g, '')
-  const { base: opGravada, igv: igvMonto } = igvBreakdown(sale.total)
+  const { base: opGravada, igv: igvMonto } = igvBreakdown(venta.total)
   const warning = type === 'factura'
     ? (doc && !rucValido(doc) ? 'El RUC no es válido: revisa los 11 dígitos.' : '')
-    : (sale.total >= BOLETA_DOC_DESDE && !doc ? `Desde ${money(BOLETA_DOC_DESDE)} la boleta debe llevar el DNI del cliente.` : '')
+    : (venta.total >= BOLETA_DOC_DESDE && !doc ? `Desde ${money(BOLETA_DOC_DESDE)} la boleta debe llevar el DNI del cliente.` : '')
 
   /** Registrada: si el cliente dejó su WhatsApp, el aviso ofrece enviársela (y la tarjeta queda hecha). */
   function afterRegister(r: { type: ReceiptType; label: string }) {
     olvidarProgreso()
     void qc.invalidateQueries({ queryKey: boardKeys.all })
     const wa = request && request.status !== 'hecho' && whatsappUrl(request.phone, receiptMessage({
-      name: name.trim() || request.person, business: ticketera.negocio?.name || null, receipt: r, total: sale.total,
+      name: name.trim() || request.person, business: ticketera.negocio?.name || null, receipt: r, total: venta.total,
     }))
     if (wa && request) toast(`¿Enviarla al WhatsApp ${fmtPhone(request.phone!)}?`, {
       id: `sol-wa-${request.id}`, duration: 30_000,
@@ -195,13 +260,13 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     setNumber(String(c.numero))
     const cli = clienteDe(c)
     if (cli.doc) { setDocNum(cli.doc); setName(cli.nombre) }
-    if (mismoImporte(c.total, sale.total) && compararItems(sale.items, c.lineas).coinciden > 0) void registrarTomado(t)
+    if (mismoImporte(c.total, venta.total) && compararItems(venta.items, c.lineas).coinciden > 0) void registrarTomado(t)
   }
 
   async function registrarTomado(t: Tomado) {
     setError('')
     try {
-      await descargas.registrar(t, sale)
+      await descargas.registrar(t, sale, otras)
       pendiente.current = null
       onClose()
       afterRegister({ type: t.comprobante.tipo, label: `${t.comprobante.serie}-${t.comprobante.numero}` })
@@ -232,9 +297,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     if (descargas.disponible) void subirArchivo(e.dataTransfer.files[0])
   }
 
-  const valorUnit = (i: number) => plain(sale.items[i].unit_price / (1 + IGV_RATE), 6)
+  const valorUnit = (i: number) => plain(venta.items[i].unit_price / (1 + IGV_RATE), 6)
   function valorDe({ item, campo }: Paso) {
-    const it = sale.items[item]
+    const it = venta.items[item]
     return campo === 'cant' ? String(it.qty) : campo === 'desc' ? it.description : valorUnit(item)
   }
 
@@ -255,6 +320,44 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     setProg(sig)
     setExpandidos(e => e.filter(x => x !== i))
     if (hecho && completo(sig)) setEtapa('registro')
+  }
+
+  /** Suma otra venta al comprobante: sus ítems quedan pendientes al final. */
+  function incluir(v: DaySale) {
+    const total = juntarVentas(venta, [v]).total
+    const d = doc || (v.customer_doc ?? '')
+    setOtras([...otras, v])
+    setProg(agregarItems(prog, v.items.length))
+    if (!doc && v.customer_doc) setDocNum(v.customer_doc)
+    if (!name.trim() && v.customer_name) setName(v.customer_name)
+    setError('')
+    // El comprobante ya llegó: solo falta cotejar el total. Si no, a llenar los ítems nuevos (o el DNI, si ahora lo exige).
+    if (!recibido) setEtapa(type === 'boleta' && total >= BOLETA_DOC_DESDE && !d ? 'cliente' : etapa === 'cliente' ? 'cliente' : 'items')
+  }
+
+  function quitar(v: DaySale) {
+    const pos = otras.findIndex(o => o.id === v.id)
+    const desde = [sale, ...otras.slice(0, pos)].reduce((s, o) => s + o.items.length, 0)
+    const enSol = prog.hechos.some(i => i >= desde && i < desde + v.items.length)
+    setOtras(otras.filter(o => o.id !== v.id))
+    setProg(quitarItems(prog, desde, v.items.length))
+    setExpandidos([])
+    setError('')
+    if (enSol) toast.warning(`Quite también en SOL los ítems de la venta #${v.number}`)
+  }
+
+  /** El comprobante ya está registrado en esta venta y también incluye otra: se le suma. */
+  async function sumarRegistrada(v: DaySale) {
+    if (!receipt) return
+    const total = juntarVentas({ ...sale, total: receipt.total }, [v]).total
+    if (!confirm(`¿La ${RECEIPT_LABEL[receipt.type].toLowerCase()} ${receiptNumber(receipt)} emitida en SOL también incluye la venta #${v.number}?\n\n` +
+                 `Su total en SOL debe ser ${money(total)}. Esto solo la anota aquí: no cambia el comprobante en SUNAT.`)) return
+    setError('')
+    try {
+      await register.mutateAsync({ sale_id: sale.id, sale_ids: [v.id], type: receipt.type, series: receipt.series, number: String(receipt.number), customer_name: '', customer_doc: '' })
+      toast.success(`${RECEIPT_LABEL[receipt.type]} ${receiptNumber(receipt)} registrada también en la venta #${v.number}`)
+      onClose()
+    } catch (err) { setError(friendlyDocError(err)) }
   }
 
   async function copiarSimple(label: string, value: string) {
@@ -278,7 +381,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(solText(sale, { name: name.trim(), doc }))
+      await navigator.clipboard.writeText(solText(venta, { name: name.trim(), doc }, etiquetaTodas))
       toast.success('Datos copiados: pégalos al llenar el comprobante en SOL')
     } catch { toast.error('No se pudo copiar') }
   }
@@ -291,9 +394,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     const c = recibido?.comprobante
     if (recibido && c && c.tipo === type && c.serie === series && String(c.numero) === number) return registrarTomado(recibido)
     try {
-      const d = await register.mutateAsync({ sale_id: sale.id, type, series, number, customer_name: name, customer_doc: doc })
+      const d = await register.mutateAsync({ sale_id: sale.id, ...(otras.length ? { sale_ids: otras.map(v => v.id) } : {}), type, series, number, customer_name: name, customer_doc: doc })
       try { localStorage.setItem(seriesKey(type), d.series) } catch { /* sin almacenamiento: se usa la serie por defecto */ }
-      toast.success(`${RECEIPT_LABEL[type]} ${receiptNumber(d)} registrada en la venta #${sale.number}`)
+      toast.success(`${RECEIPT_LABEL[type]} ${receiptNumber(d)} registrada en la${otras.length ? 's' : ''} ${etiquetaTodas}`)
       onClose()
       afterRegister({ type, label: receiptNumber(d) })
     } catch (err) { setError(friendlyDocError(err)) }
@@ -302,16 +405,22 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   async function onRemove() {
     if (!receipt) return
     if (!confirm(`¿Quitar el registro de la ${RECEIPT_LABEL[receipt.type].toLowerCase()} ${receiptNumber(receipt)}?\n\n` +
+                 (receipt.sales.length > 1 ? `Se quita de las ${etiquetaVentas(receipt.sales.map(v => v.number))}. ` : '') +
                  'Solo se quita de la app: en SUNAT sigue vigente. Para anularla, hazlo en SOL.')) return
     try { await voidDoc.mutateAsync(receipt.id); toast.success('Registro quitado'); onClose() } catch (err) { setError(friendlyDocError(err)) }
   }
 
+  const cubiertas = etiquetaVentas(receipt?.sales.map(v => v.number) ?? [sale.number])
   if (receipt) return (
     <Sheet onClose={onClose} label="Comprobante SOL" className="space-y-3 sm:max-w-md">
       <h2 className="text-lg font-semibold">{RECEIPT_LABEL[receipt.type]} {receiptNumber(receipt)}</h2>
       <p className="text-sm text-stone-500">
-        Venta #{sale.number} · {money(sale.total)}. Emitida en el portal SOL de SUNAT: para imprimirla, reenviarla o anularla, entra a SOL.
+        {cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida en el portal SOL de SUNAT: para imprimirla, reenviarla o anularla, entra a SOL.
       </p>
+      {receipt.sales.length < MAX_VENTAS && (
+        <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
+                      ayuda="Si este comprobante ya incluye en SOL los productos de otra venta del cliente, elíjala para que no quede «sin boleta»." />
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2 pt-1">
         {profile?.role === 'admin' && (
@@ -324,7 +433,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     </Sheet>
   )
 
-  const n = sale.items.length
+  const n = venta.items.length
   const hechosN = prog.hechos.length
   const docLabel = type === 'factura' ? 'RUC' : 'DNI'
   const otro: ReceiptType = type === 'factura' ? 'boleta' : 'factura'
@@ -349,7 +458,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             Cambiar a {RECEIPT_LABEL[otro].toLowerCase()}
           </button>
         </div>
-        <p className="text-sm text-stone-500">Venta #{sale.number} · {money(sale.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
+        <p className="text-sm text-stone-500">{etiquetaTodas.charAt(0).toUpperCase() + etiquetaTodas.slice(1)} · {money(venta.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
         {n > 0 && (
           <div>
             <div className="flex justify-between text-xs">
@@ -369,6 +478,23 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           🧾 Pedido en caja: {describeReceipt({ receipt_type: request.receipt_type, customer_doc: request.customer_doc, customer_name: request.person })}
           {request.phone && <span className="block text-xs">💬 Enviar al WhatsApp {fmtPhone(request.phone)}</span>}
         </p>
+      )}
+      {otras.length > 0 && (
+        <ul className="divide-y rounded-xl border border-stone-300 bg-white text-sm" aria-label="Otras ventas en este comprobante">
+          {otras.map(v => (
+            <li key={v.id} className="flex min-h-11 items-center gap-2 pl-3">
+              <span className="min-w-0 flex-1 truncate">＋ Venta #{v.number} · {v.items.map(i => `${i.qty} × ${i.description}`).join(', ')}</span>
+              <span className="shrink-0 tabular-nums">{money(v.total)}</span>
+              <button type="button" onClick={() => quitar(v)} aria-label={`Quitar la venta #${v.number}`} className="grid size-11 shrink-0 place-items-center text-stone-500 hover:text-red-700">
+                <X className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {otras.length + 1 < MAX_VENTAS && (
+        <IncluirVenta sale={sale} incluidas={otras.map(v => v.id)} onIncluir={incluir}
+                      ayuda="Para emitir una sola boleta o factura por varias compras del cliente. Cada venta sigue igual en caja." />
       )}
       <form onSubmit={onSubmit} className="space-y-3">
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
@@ -404,7 +530,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             Agregue cada ítem en SOL: cantidad, descripción y valor unitario. Al copiar el valor unitario, el ítem queda marcado como registrado.
           </p>
           <ol className="space-y-2">
-            {sale.items.map((it, i) => {
+            {venta.items.map((it, i) => {
               const hecho = prog.hechos.includes(i)
               const esCur = cur?.item === i
               const tile = (campo: Campo, opts: { grande?: boolean; mono?: boolean } = {}) => (
@@ -466,7 +592,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             <div className="grid grid-cols-3 gap-2">
               <CopyTile label="Op. gravada" value={plain(opGravada)} onClick={() => void copiarSimple('Op. gravada', plain(opGravada))} />
               <CopyTile label="IGV (18%)" value={plain(igvMonto)} onClick={() => void copiarSimple('IGV', plain(igvMonto))} />
-              <CopyTile label="Total" value={plain(sale.total)} onClick={() => void copiarSimple('Total', plain(sale.total))} className="font-semibold" />
+              <CopyTile label="Total" value={plain(venta.total)} onClick={() => void copiarSimple('Total', plain(venta.total))} className="font-semibold" />
             </div>
           </div>
         </Seccion>
@@ -480,25 +606,25 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             <ol className="space-y-0.5 text-sm text-stone-600">
               <li>1) Emita el comprobante en SOL.</li>
               <li>2) {descargas.activo ? 'Descárguelo: aparece aquí solo.' : 'Descárguelo y arrástrelo aquí (o elíjalo abajo).'}</li>
-              <li>3) Se registra en la venta y se imprime al momento.</li>
+              <li>3) Se registra en {otras.length ? `las ${etiquetaTodas}` : 'la venta'} y se imprime al momento.</li>
             </ol>
           ) : (
             <p className="text-sm text-stone-600">Emita el comprobante en el portal SOL de SUNAT y anote aquí su serie y número.</p>
           )}
-          {recibido ? <Recibido t={recibido} sale={sale} /> : descargas.activo && (
+          {recibido ? <Recibido t={recibido} sale={venta} varias={otras.length > 0} /> : descargas.activo && (
             <p className="rounded-lg border border-dashed bg-white px-3 py-2 text-sm text-stone-500">⏳ Esperando la descarga…</p>
           )}
           {!recibido && descargas.sinVenta.length > 0 && (
             <div className="space-y-1 text-sm">
               <p className="text-xs text-stone-500">Bajados de SOL y aún sin venta:</p>
               {[...descargas.sinVenta]
-                .sort((a, b) => Number(mismoImporte(b.total, sale.total)) - Number(mismoImporte(a.total, sale.total)) || a.edadMs - b.edadMs)
+                .sort((a, b) => Number(mismoImporte(b.total, venta.total)) - Number(mismoImporte(a.total, venta.total)) || a.edadMs - b.edadMs)
                 .slice(0, 5)
                 .map(c => (
                   <button key={c.token} type="button" onClick={() => void usar(c.token)}
                           className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left">
                     <span>{etiquetaComprobante(c)} · {c.fecha.split('-').reverse().slice(0, 2).join('/')}</span>
-                    <span className={mismoImporte(c.total, sale.total) ? 'font-medium text-emerald-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
+                    <span className={mismoImporte(c.total, venta.total) ? 'font-medium text-emerald-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
                   </button>
                 ))}
             </div>
