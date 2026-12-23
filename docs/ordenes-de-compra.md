@@ -59,7 +59,8 @@ Las tres opciones registran la fecha correspondiente (`quote_requested_at`, `ord
 Tras recibir, la pantalla `ReceiptSummary` permite:
 
 - Revisar costo anterior → nuevo por cada producto.
-- Corregir el precio de venta (y activar el producto si estaba inactivo).
+- Corregir el precio de venta de cualquier producto (y activarlo si estaba inactivo). El campo sale abierto si no tiene
+  precio o su margen es menor a 15%; en los demás se toca el precio.
 - Registrar la ubicación en el estante (suma al existente o crea nueva).
 - Cargar foto y notas del producto.
 
