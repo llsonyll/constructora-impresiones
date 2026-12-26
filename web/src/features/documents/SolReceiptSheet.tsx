@@ -550,7 +550,11 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           </button>
           <button type="button" onClick={() => { setMode('api'); setError('') }}
                   disabled={emitir.isPending || !apiActivo}
-                  title={!apiActivo && !apiStatusLoading ? 'El servicio de facturación no está disponible' : undefined}
+                  title={!apiActivo && !apiStatusLoading
+                    ? apiStatus?.estado === 'no_autorizado'
+                      ? 'Acceso no habilitado para esta cuenta'
+                      : 'Servicio no disponible'
+                    : undefined}
                   className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
                     mode === 'api' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
             <Zap className="size-3.5" />API
@@ -626,7 +630,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         {mode === 'api' && !apiResult && (
           !apiActivo && !apiStatusLoading ? (
             <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              El servicio de facturación electrónica no está disponible. Usa el Portal SOL por ahora.
+              {apiStatus?.estado === 'no_autorizado'
+                ? 'El acceso al servicio de facturación no está habilitado para esta cuenta.'
+                : 'El servicio de facturación electrónica no está disponible. Usa el Portal SOL por ahora.'}
             </p>
           ) : (
             <p className="text-sm text-stone-600">
