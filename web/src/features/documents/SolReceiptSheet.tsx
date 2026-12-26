@@ -566,7 +566,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           {request.phone && <span className="block text-xs">💬 Enviar al WhatsApp {fmtPhone(request.phone)}</span>}
         </p>
       )}
-      {otras.length > 0 && (
+      {mode === 'sol' && otras.length > 0 && (
         <ul className="divide-y rounded-xl border border-stone-300 bg-white text-sm" aria-label="Otras ventas en este comprobante">
           {otras.map(v => (
             <li key={v.id} className="flex min-h-11 items-center gap-2 pl-3">
@@ -579,7 +579,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           ))}
         </ul>
       )}
-      {otras.length + 1 < MAX_VENTAS && (
+      {mode === 'sol' && !apiResult && otras.length + 1 < MAX_VENTAS && (
         <IncluirVenta sale={sale} incluidas={otras.map(v => v.id)} onIncluir={incluir}
                       ayuda="Para emitir una sola boleta o factura por varias compras del cliente. Cada venta sigue igual en caja." />
       )}
@@ -617,11 +617,13 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
                  resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
                  abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
-          <p className="text-xs text-stone-600">
-            {type === 'factura'
-              ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
-              : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
-          </p>
+          {mode === 'sol' && (
+            <p className="text-xs text-stone-600">
+              {type === 'factura'
+                ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
+                : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
+            </p>
+          )}
           <div className="flex items-end gap-2">
             <label className="block min-w-0 flex-1 text-xs text-stone-500">{docLabel}{type === 'boleta' && ' (opcional)'}
               <input className={`${input} bg-white font-mono`} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} />
@@ -642,7 +644,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           {warning && <p className="text-sm text-amber-700">{warning}</p>}
         </Seccion>
 
-        <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
+        {mode === 'sol' && <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
           <p className="text-xs text-stone-600">
             Agregue cada ítem en SOL: cantidad, descripción y valor unitario. Al copiar el valor unitario, el ítem queda marcado como registrado.
           </p>
@@ -712,9 +714,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               <CopyTile label="Total" value={plain(venta.total)} onClick={() => void copiarSimple('Total', plain(venta.total))} className="font-semibold" />
             </div>
           </div>
-        </Seccion>
+        </Seccion>}
 
-        <Seccion n={3} titulo={descargas.disponible ? 'Descargar y registrar' : 'Serie y número'} listo={false}
+        {mode === 'sol' && <Seccion n={3} titulo={descargas.disponible ? 'Descargar y registrar' : 'Serie y número'} listo={false}
                  resumen={recibido ? `${etiquetaComprobante(recibido.comprobante)} recibida de Descargas`
                    : !itemsListos ? 'Después de registrar los ítems en SOL'
                    : descargas.activo ? '⏳ Esperando la descarga…' : 'Anote la serie y el número del comprobante'}
@@ -769,7 +771,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           <button type="button" onClick={copy} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-stone-600">
             <Copy className="size-4" />Copiar todos los datos como texto
           </button>
-        </Seccion>
+        </Seccion>}
 
         {error && <p className="text-sm text-red-600">{error}</p>}
         {/* Pie fijo: la acción que sigue siempre a la mano. */}
