@@ -270,7 +270,31 @@ export interface ApiReceiptResult {
   estado: string
   sunat_codigo: string | null
   sunat_desc: string | null
-  pdf_url: string
+  /** UUID en nuestra BD (documents.id); null si register_api_receipt falló. */
+  document_id: string | null
+}
+
+/**
+ * Abre el PDF de un comprobante electrónico a través del proxy pdf-comprobante.
+ * @param formato 'a4' para ver en pantalla, 'ticket80' para imprimir.
+ */
+export async function abrirPdfComprobante(documentId: string, formato: 'a4' | 'ticket80' = 'a4') {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Sin sesión')
+  const fnUrl = `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/pdf-comprobante`
+  const res = await fetch(fnUrl, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ document_id: documentId, formato }),
+  })
+  if (!res.ok) {
+    const err = await res.json() as { error?: string }
+    throw new Error(err.error ?? 'Error al obtener el PDF')
+  }
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank')
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
 /** Emite una boleta o factura directamente a SUNAT via la API de facturación electrónica. */

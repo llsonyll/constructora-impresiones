@@ -12,7 +12,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { dayRange, fetchSales, salesKeys, todayLocal, type DaySale } from '@/features/sales/api'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
-  RECEIPT_LABEL, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
+  RECEIPT_LABEL, abrirPdfComprobante, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
   useVoidDocument, useEmitirComprobante, type ReceiptType, type ApiReceiptResult,
 } from './api'
 import { cn } from '@/lib/utils'
@@ -21,7 +21,6 @@ import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './c
 import { etiquetaComprobante, type Tomado } from './descargas'
 import { MAX_VENTAS, etiquetaVentas, juntarVentas, ventasParaIncluir } from './variasVentas'
 import { CAMPO_CORTO, CAMPO_LABEL, actual, agregarItems, completo, copiado, copiar, leer, marcar, quitarItems, vacio, type Campo, type Paso } from './solProgreso'
-import { impresionVenta } from '@/features/ticketera/desde'
 
 async function alPortapapeles(value: string) {
   try { await navigator.clipboard.writeText(value); return true } catch { toast.error('No se pudo copiar'); return false }
@@ -401,13 +400,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     } catch (err) { setError(friendlyDocError(err)) }
   }
 
-  function printVoucher(result: ApiReceiptResult) {
-    if (!ticketera.negocio) return
-    const saleWithReceipt: DaySale = {
-      ...sale,
-      receipt: { id: '', type, series: result.serie, number: result.numero, total: sale.total, sales: [{ id: sale.id, number: sale.number ?? 0, total: sale.total }] },
-    }
-    void ticketera.imprimir(impresionVenta(saleWithReceipt, ticketera.negocio, null), '80mm')
+  async function openPdf(documentId: string | null | undefined, formato: 'a4' | 'ticket80' = 'a4') {
+    if (!documentId) { toast.error('El PDF aún no está disponible'); return }
+    try { await abrirPdfComprobante(documentId, formato) } catch (err) { toast.error(friendlyDocError(err)) }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -467,8 +462,8 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             Quitar registro
           </button>
         )}
-        {apiResult && (
-          <button type="button" onClick={() => printVoucher(apiResult)}
+        {receipt?.id && (
+          <button type="button" onClick={() => void openPdf(receipt.id, 'ticket80')}
                   className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm text-stone-700 hover:bg-stone-50">
             <Printer className="size-4" />Voucher
           </button>
@@ -569,16 +564,14 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               </div>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => printVoucher(apiResult)}
+              <button type="button" onClick={() => void openPdf(apiResult.document_id, 'ticket80')}
                       className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
                 <Printer className="size-4" />Imprimir voucher
               </button>
-              {apiResult.pdf_url && (
-                <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
-                   className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
-                  Ver PDF
-                </a>
-              )}
+              <button type="button" onClick={() => void openPdf(apiResult.document_id, 'a4')}
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                Ver PDF
+              </button>
             </div>
           </div>
         )}

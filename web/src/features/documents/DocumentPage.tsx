@@ -15,7 +15,7 @@ import { impresionDocumento } from '@/features/ticketera/desde'
 import { igvBreakdown, money } from '@/lib/format'
 import type { Caja } from '@/types/domain'
 import {
-  DOC_LABEL, NOTE_DISCLAIMER, STATUS_STYLE, dateLabel, docNumber, docStatus, friendlyDocError, lineTotal, shareText, useBusinessInfo,
+  DOC_LABEL, NOTE_DISCLAIMER, STATUS_STYLE, abrirPdfComprobante, dateLabel, docNumber, docStatus, friendlyDocError, lineTotal, shareText, useBusinessInfo,
   useDocument, useVoidDocument, whatsappUrl, type BusinessInfo, type Doc,
 } from './api'
 
@@ -44,14 +44,16 @@ export default function DocumentPage() {
       <p className="text-stone-700">
         {doc.series.startsWith('B') ? 'Boleta' : 'Factura'} {doc.series}-{doc.number} emitida electrónicamente y enviada a SUNAT.
       </p>
-      {doc.payload.pdf_url ? (
-        <a href={doc.payload.pdf_url as string} target="_blank" rel="noreferrer"
-           className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
-          Ver PDF del comprobante
-        </a>
-      ) : (
-        <p className="text-sm text-stone-500">El PDF está disponible en el servicio de facturación.</p>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => void abrirPdfComprobante(doc.id, 'ticket80').catch(e => alert(friendlyDocError(e)))}
+                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
+          Imprimir voucher (80 mm)
+        </button>
+        <button onClick={() => void abrirPdfComprobante(doc.id, 'a4').catch(e => alert(friendlyDocError(e)))}
+                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
+          Ver PDF (A4)
+        </button>
+      </div>
     </div>
   )
 

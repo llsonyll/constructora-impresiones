@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
   const pdfUrl = `${FACTURACION_URL}${doc.links?.pdf ?? ''}`
 
   // Registrar el comprobante en la BD del POS
-  const { error: rpcErr } = await supabase.rpc('register_api_receipt', {
+  const { data: registeredDoc, error: rpcErr } = await supabase.rpc('register_api_receipt', {
     p: {
       sale_id,
       type,
@@ -122,13 +122,13 @@ Deno.serve(async (req) => {
   return Response.json(
     {
       api_id: doc.id as string,
+      document_id: (registeredDoc as { id?: string } | null)?.id ?? null,
       serie: doc.serie as string,
       numero: doc.numero as number,
       numero_completo: doc.numero_completo as string,
       estado: doc.estado as string,
       sunat_codigo: (doc.sunat?.codigo ?? null) as string | null,
       sunat_desc: (doc.sunat?.descripcion ?? null) as string | null,
-      pdf_url: pdfUrl,
     },
     { headers: CORS },
   )
