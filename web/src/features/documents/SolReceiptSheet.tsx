@@ -174,6 +174,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const voidDoc = useVoidDocument()
   const [mode, setMode] = useState<'sol' | 'api'>('sol')
   const [apiResult, setApiResult] = useState<ApiReceiptResult | null>(null)
+  const [mostrarIncluir, setMostrarIncluir] = useState(false)
   const receipt = sale.receipt
 
   // C: Al abrir, verificar si ya existe un comprobante electrónico para esta venta (evita re-emisión tras cerrar y reabrir).
@@ -486,8 +487,13 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         </p>
       )}
       {!apiResult && receipt.sales.length < MAX_VENTAS && (
-        <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
-                      ayuda="Si este comprobante ya incluye en SOL los productos de otra venta del cliente, elíjala para que no quede «sin boleta»." />
+        mostrarIncluir
+          ? <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
+                          ayuda="Solo si este comprobante ya incluye en SOL los productos de esa venta. Esto solo la anota aquí; no cambia SUNAT." />
+          : <button type="button" onClick={() => setMostrarIncluir(true)}
+                    className="text-xs text-stone-400 underline hover:text-stone-700">
+              ¿Este comprobante cubre otra venta del mismo cliente?
+            </button>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-1">
