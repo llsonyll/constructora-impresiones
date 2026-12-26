@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
   RECEIPT_LABEL, abrirPdfComprobante, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
-  useVoidDocument, useEmitirComprobante, type ReceiptType, type ApiReceiptResult,
+  useVoidDocument, useEmitirComprobante, useEstadoFacturacion, type ReceiptType, type ApiReceiptResult,
 } from './api'
 import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
@@ -172,8 +172,11 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const register = useRegisterSolReceipt()
   const emitir = useEmitirComprobante()
   const voidDoc = useVoidDocument()
+  const { data: apiStatus, isLoading: apiStatusLoading } = useEstadoFacturacion()
+  const apiActivo = apiStatusLoading ? true : (apiStatus?.activo ?? false)
   const [mode, setMode] = useState<'sol' | 'api'>('sol')
   const [apiResult, setApiResult] = useState<ApiReceiptResult | null>(null)
+  const [mostrarIncluir, setMostrarIncluir] = useState(false)
   const receipt = sale.receipt
 
   // C: Al abrir, verificar si ya existe un comprobante electrónico para esta venta (evita re-emisión tras cerrar y reabrir).
@@ -486,8 +489,13 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         </p>
       )}
       {!apiResult && receipt.sales.length < MAX_VENTAS && (
-        <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
-                      ayuda="Si este comprobante ya incluye en SOL los productos de otra venta del cliente, elíjala para que no quede «sin boleta»." />
+        mostrarIncluir
+          ? <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
+                          ayuda="Solo si este comprobante ya incluye en SOL los productos de esa venta. Esto solo la anota aquí; no cambia SUNAT." />
+          : <button type="button" onClick={() => setMostrarIncluir(true)}
+                    className="text-xs text-stone-400 underline hover:text-stone-700">
+              ¿Este comprobante cubre otra venta del mismo cliente?
+            </button>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-1">
@@ -540,10 +548,20 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                     mode === 'sol' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
             Portal SOL
           </button>
-          <button type="button" onClick={() => { setMode('api'); setError('') }} disabled={emitir.isPending}
-                  className={cn('flex flex-1 items-center justify-center gap-1 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
+          <button type="button" onClick={() => { setMode('api'); setError('') }}
+                  disabled={emitir.isPending || !apiActivo}
+                  title={!apiActivo && !apiStatusLoading
+                    ? apiStatus?.estado === 'no_autorizado'
+                      ? 'Acceso no habilitado para esta cuenta'
+                      : 'Servicio no disponible'
+                    : undefined}
+                  className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
                     mode === 'api' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
             <Zap className="size-3.5" />API
+            <span className={cn('size-1.5 rounded-full shrink-0',
+              apiStatusLoading ? 'animate-pulse bg-stone-400'
+              : apiActivo ? 'bg-emerald-500'
+              : 'bg-red-500')} />
           </button>
         </div>
         {mode === 'sol' && n > 0 && (
@@ -566,7 +584,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           {request.phone && <span className="block text-xs">💬 Enviar al WhatsApp {fmtPhone(request.phone)}</span>}
         </p>
       )}
-      {otras.length > 0 && (
+      {mode === 'sol' && otras.length > 0 && (
         <ul className="divide-y rounded-xl border border-stone-300 bg-white text-sm" aria-label="Otras ventas en este comprobante">
           {otras.map(v => (
             <li key={v.id} className="flex min-h-11 items-center gap-2 pl-3">
@@ -579,7 +597,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           ))}
         </ul>
       )}
-      {otras.length + 1 < MAX_VENTAS && (
+      {mode === 'sol' && !apiResult && otras.length + 1 < MAX_VENTAS && (
         <IncluirVenta sale={sale} incluidas={otras.map(v => v.id)} onIncluir={incluir}
                       ayuda="Para emitir una sola boleta o factura por varias compras del cliente. Cada venta sigue igual en caja." />
       )}
@@ -610,18 +628,28 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           </div>
         )}
         {mode === 'api' && !apiResult && (
-          <p className="text-sm text-stone-600">
-            Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
-          </p>
+          !apiActivo && !apiStatusLoading ? (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {apiStatus?.estado === 'no_autorizado'
+                ? 'El acceso al servicio de facturación no está habilitado para esta cuenta.'
+                : 'El servicio de facturación electrónica no está disponible. Usa el Portal SOL por ahora.'}
+            </p>
+          ) : (
+            <p className="text-sm text-stone-600">
+              Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
+            </p>
+          )
         )}
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
                  resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
                  abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
-          <p className="text-xs text-stone-600">
-            {type === 'factura'
-              ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
-              : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
-          </p>
+          {mode === 'sol' && (
+            <p className="text-xs text-stone-600">
+              {type === 'factura'
+                ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
+                : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
+            </p>
+          )}
           <div className="flex items-end gap-2">
             <label className="block min-w-0 flex-1 text-xs text-stone-500">{docLabel}{type === 'boleta' && ' (opcional)'}
               <input className={`${input} bg-white font-mono`} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} />
@@ -642,7 +670,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           {warning && <p className="text-sm text-amber-700">{warning}</p>}
         </Seccion>
 
-        <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
+        {mode === 'sol' && <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
           <p className="text-xs text-stone-600">
             Agregue cada ítem en SOL: cantidad, descripción y valor unitario. Al copiar el valor unitario, el ítem queda marcado como registrado.
           </p>
@@ -712,9 +740,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               <CopyTile label="Total" value={plain(venta.total)} onClick={() => void copiarSimple('Total', plain(venta.total))} className="font-semibold" />
             </div>
           </div>
-        </Seccion>
+        </Seccion>}
 
-        <Seccion n={3} titulo={descargas.disponible ? 'Descargar y registrar' : 'Serie y número'} listo={false}
+        {mode === 'sol' && <Seccion n={3} titulo={descargas.disponible ? 'Descargar y registrar' : 'Serie y número'} listo={false}
                  resumen={recibido ? `${etiquetaComprobante(recibido.comprobante)} recibida de Descargas`
                    : !itemsListos ? 'Después de registrar los ítems en SOL'
                    : descargas.activo ? '⏳ Esperando la descarga…' : 'Anote la serie y el número del comprobante'}
@@ -769,7 +797,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           <button type="button" onClick={copy} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-stone-600">
             <Copy className="size-4" />Copiar todos los datos como texto
           </button>
-        </Seccion>
+        </Seccion>}
 
         {error && <p className="text-sm text-red-600">{error}</p>}
         {/* Pie fijo: la acción que sigue siempre a la mano. */}
@@ -785,7 +813,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             apiResult ? (
               <button type="button" onClick={() => { onRegistered?.(); onClose() }} className={primario}>Listo</button>
             ) : (
-              <button type="button" onClick={() => void emitirApi()} disabled={emitir.isPending} className={primario}>
+              <button type="button" onClick={() => void emitirApi()} disabled={emitir.isPending || !apiActivo} className={primario}>
                 <Zap className="size-4 shrink-0" />
                 {emitir.isPending ? 'Enviando a SUNAT…' : `Emitir ${RECEIPT_LABEL[type].toLowerCase()}`}
               </button>

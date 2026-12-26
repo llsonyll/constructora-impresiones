@@ -297,6 +297,21 @@ export async function abrirPdfComprobante(documentId: string, formato: 'a4' | 't
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
+/** Estado del servicio de facturación electrónica (cacheado 2 min). */
+export function useEstadoFacturacion() {
+  return useQuery({
+    queryKey: ['facturacion-status'],
+    staleTime: 2 * 60_000,
+    retry: 1,
+    meta: { silent: true },
+    queryFn: async (): Promise<{ activo: boolean; estado: string }> => {
+      const { data, error } = await supabase.functions.invoke<{ activo: boolean; estado: string }>('estado-facturacion')
+      if (error) return { activo: false, estado: 'error' }
+      return data ?? { activo: false, estado: 'sin_respuesta' }
+    },
+  })
+}
+
 /** Emite una boleta o factura directamente a SUNAT via la API de facturación electrónica. */
 export function useEmitirComprobante() {
   const qc = useQueryClient()
