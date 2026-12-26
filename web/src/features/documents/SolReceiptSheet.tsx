@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, X, Zap } from 'lucide-react'
+import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, Printer, X, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Card } from '@/features/board/board'
@@ -21,6 +21,7 @@ import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './c
 import { etiquetaComprobante, type Tomado } from './descargas'
 import { MAX_VENTAS, etiquetaVentas, juntarVentas, ventasParaIncluir } from './variasVentas'
 import { CAMPO_CORTO, CAMPO_LABEL, actual, agregarItems, completo, copiado, copiar, leer, marcar, quitarItems, vacio, type Campo, type Paso } from './solProgreso'
+import { impresionVenta } from '@/features/ticketera/desde'
 
 async function alPortapapeles(value: string) {
   try { await navigator.clipboard.writeText(value); return true } catch { toast.error('No se pudo copiar'); return false }
@@ -400,6 +401,15 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     } catch (err) { setError(friendlyDocError(err)) }
   }
 
+  function printVoucher(result: ApiReceiptResult) {
+    if (!ticketera.negocio) return
+    const saleWithReceipt: DaySale = {
+      ...sale,
+      receipt: { id: '', type, series: result.serie, number: result.numero, total: sale.total, sales: [{ id: sale.id, number: sale.number ?? 0, total: sale.total }] },
+    }
+    void ticketera.imprimir(impresionVenta(saleWithReceipt, ticketera.negocio, null), '80mm')
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
@@ -451,10 +461,16 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                       ayuda="Si este comprobante ya incluye en SOL los productos de otra venta del cliente, elíjala para que no quede «sin boleta»." />
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex justify-end gap-2 pt-1">
+      <div className="flex flex-wrap justify-end gap-2 pt-1">
         {profile?.role === 'admin' && (
           <button onClick={onRemove} disabled={voidDoc.isPending} className="mr-auto min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700 disabled:opacity-50">
             Quitar registro
+          </button>
+        )}
+        {apiResult && (
+          <button type="button" onClick={() => printVoucher(apiResult)}
+                  className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm text-stone-700 hover:bg-stone-50">
+            <Printer className="size-4" />Voucher
           </button>
         )}
         <button onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cerrar</button>
@@ -552,12 +568,18 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                 )}
               </div>
             </div>
-            {apiResult.pdf_url && (
-              <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
-                 className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
-                Ver PDF del comprobante
-              </a>
-            )}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => printVoucher(apiResult)}
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                <Printer className="size-4" />Imprimir voucher
+              </button>
+              {apiResult.pdf_url && (
+                <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
+                   className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                  Ver PDF
+                </a>
+              )}
+            </div>
           </div>
         )}
         {mode === 'api' && !apiResult && (

@@ -1,6 +1,6 @@
 -- Registra en la venta un comprobante emitido via la API de facturación electrónica (no SOL manual).
 -- p = { sale_id, type, series, number, customer_name?, customer_doc?, api_id?, sunat_estado?, pdf_url? }
--- Idempotente: si ya existe un registro con el mismo api_id, devuelve ese (sin duplicar).
+-- Idempotente: si ya existe un registro con el mismo api_id, asegura sale_receipts y devuelve ese.
 create or replace function public.register_api_receipt(p jsonb) returns documents
 language plpgsql security definer set search_path = public as $$
 declare
@@ -24,12 +24,6 @@ begin
   v_number := (p->>'number')::bigint;
   v_estado := case when p->>'sunat_estado' = 'aceptado' then 'aceptado'::sunat_status else 'pendiente'::sunat_status end;
 
-  -- Idempotencia: mismo api_id ya registrado → devuelve el existente
-  if v_api_id is not null then
-    select * into v_doc from documents where payload->>'api_id' = v_api_id;
-    if found then return v_doc; end if;
-  end if;
-
   select * into v_sale from sales where id = nullif(p->>'sale_id', '')::uuid;
   if not found then raise exception 'La venta no existe o aún no se sincroniza'; end if;
   if not (public.has_role('admin') or v_sale.cashier_id = auth.uid()) then
@@ -37,9 +31,20 @@ begin
   end if;
   if v_sale.status = 'anulada' then raise exception 'La venta está anulada'; end if;
 
+  -- Idempotencia por api_id: si ya existe el documento, asegura sale_receipts y devuelve.
+  if v_api_id is not null then
+    select * into v_doc from documents where payload->>'api_id' = v_api_id;
+    if found then
+      insert into sale_receipts (sale_id, document_id) values (v_sale.id, v_doc.id) on conflict do nothing;
+      return v_doc;
+    end if;
+  end if;
+
+  -- Evitar duplicados via sale_receipts (igual que register_sol_receipt).
   if exists (
-    select 1 from documents
-    where sale_id = v_sale.id and type in ('boleta', 'factura') and voided_at is null
+    select 1 from sale_receipts sr
+    join documents d on d.id = sr.document_id
+    where sr.sale_id = v_sale.id and d.type in ('boleta', 'factura') and d.voided_at is null
   ) then
     raise exception 'La venta ya tiene un comprobante registrado';
   end if;
@@ -64,6 +69,10 @@ begin
     )
   )
   returning * into v_doc;
+
+  -- Registrar el vínculo (activa trigger sale_receipts_to_board → cierra la tarjeta del board).
+  insert into sale_receipts (sale_id, document_id) values (v_sale.id, v_doc.id);
+
   return v_doc;
 end $$;
 
