@@ -30,13 +30,29 @@ export default function DocumentPage() {
   const carts = useCarts()
   const ticketera = useTicketera()
   const etiqueta = useEtiquetaImprimir()
-  const ticket = useMemo(() => doc && doc.payload.source !== 'sol' ? impresionDocumento(doc, ticketera.negocio) : null, [doc, ticketera.negocio])
+  const ticket = useMemo(() => doc && doc.payload.source !== 'sol' && doc.payload.source !== 'api' ? impresionDocumento(doc, ticketera.negocio) : null, [doc, ticketera.negocio])
 
   if (isLoading) return <p className="p-6 text-stone-500">Cargando…</p>
   if (error || !doc) return <p className="p-6 text-red-600">No se pudo abrir el documento{error ? `: ${friendlyDocError(error)}` : ''}.</p>
   // Boleta/factura de SOL: aquí solo está el registro; el comprobante (PDF) está en SOL.
   if (doc.payload.source === 'sol') return (
     <p className="p-6 text-stone-600">Comprobante {doc.series}-{doc.number} emitido en el portal SOL de SUNAT: se ve e imprime desde SOL.</p>
+  )
+  // Boleta/factura emitida via API de facturación electrónica: el PDF está en el servicio externo.
+  if (doc.payload.source === 'api') return (
+    <div className="space-y-3 p-6">
+      <p className="text-stone-700">
+        {doc.series.startsWith('B') ? 'Boleta' : 'Factura'} {doc.series}-{doc.number} emitida electrónicamente y enviada a SUNAT.
+      </p>
+      {doc.payload.pdf_url ? (
+        <a href={doc.payload.pdf_url as string} target="_blank" rel="noreferrer"
+           className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
+          Ver PDF del comprobante
+        </a>
+      ) : (
+        <p className="text-sm text-stone-500">El PDF está disponible en el servicio de facturación.</p>
+      )}
+    </div>
   )
 
   const status = docStatus(doc)

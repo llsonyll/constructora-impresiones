@@ -28,7 +28,9 @@ export interface Doc {
     items: DocItem[]
     phone?: string | null; note?: string | null; valid_days?: number        // cotización
     address?: string; payment_method?: PaymentMethod; caja?: Caja; sale_number?: number; sold_at?: string  // nota de venta
-    source?: 'sol'                  // boleta/factura emitida en el portal SOL (solo el registro)
+    source?: 'sol' | 'api'          // boleta/factura emitida en SOL (manual) o via API electrónica
+    api_id?: string                 // UUID del documento en el servicio de facturación (source='api')
+    pdf_url?: string                // URL del PDF en el servicio de facturación (source='api')
     sales?: { id: string; number: number; total: number }[]   // boleta/factura: ventas que cubre
   }
 }
@@ -256,6 +258,40 @@ export function useLastReceiptNumber(type: ReceiptType, series: string) {
         .eq('type', type).eq('series', series).order('number', { ascending: false }).limit(1)
       if (error) throw error
       return (data[0]?.number as number | undefined) ?? null
+    },
+  })
+}
+
+export interface ApiReceiptResult {
+  api_id: string
+  serie: string
+  numero: number
+  numero_completo: string
+  estado: string
+  sunat_codigo: string | null
+  sunat_desc: string | null
+  pdf_url: string
+}
+
+/** Emite una boleta o factura directamente a SUNAT via la API de facturación electrónica. */
+export function useEmitirComprobante() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: {
+      sale_id: string
+      type: ReceiptType
+      customer_name: string
+      customer_doc: string
+    }): Promise<ApiReceiptResult> => {
+      const { data, error } = await supabase.functions.invoke<ApiReceiptResult>('emitir-comprobante', { body: p })
+      if (error) throw error
+      if (!data) throw new Error('Sin respuesta del servicio de facturación')
+      return data
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['sales'] })
+      void qc.invalidateQueries({ queryKey: ['documents'] })
+      void qc.invalidateQueries({ queryKey: ['board'] })
     },
   })
 }

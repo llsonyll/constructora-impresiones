@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, X } from 'lucide-react'
+import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, X, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Card } from '@/features/board/board'
@@ -13,7 +13,7 @@ import { dayRange, fetchSales, salesKeys, todayLocal, type DaySale } from '@/fea
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
   RECEIPT_LABEL, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
-  useVoidDocument, type ReceiptType,
+  useVoidDocument, useEmitirComprobante, type ReceiptType, type ApiReceiptResult,
 } from './api'
 import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
@@ -169,7 +169,10 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const qc = useQueryClient()
   const ticketera = useTicketera()
   const register = useRegisterSolReceipt()
+  const emitir = useEmitirComprobante()
   const voidDoc = useVoidDocument()
+  const [mode, setMode] = useState<'sol' | 'api'>('sol')
+  const [apiResult, setApiResult] = useState<ApiReceiptResult | null>(null)
   const receipt = sale.receipt
   const [type, setType] = useState<ReceiptType>(() => tipo ?? request?.receipt_type ?? ((sale.customer_doc ?? request?.customer_doc)?.length === 11 ? 'factura' : 'boleta'))
   const [series, setSeries] = useState(() => savedSeries(type))
@@ -386,6 +389,17 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     } catch { toast.error('No se pudo copiar') }
   }
 
+  async function emitirApi() {
+    setError('')
+    if (type === 'factura' && !rucValido(doc)) { setEtapa('cliente'); return setError('La factura necesita un RUC válido (11 dígitos).') }
+    if (type === 'factura' && !name.trim()) { setEtapa('cliente'); return setError('La factura necesita la razón social del cliente.') }
+    try {
+      const result = await emitir.mutateAsync({ sale_id: sale.id, type, customer_name: name.trim(), customer_doc: doc })
+      setApiResult(result)
+      afterRegister({ type, label: result.numero_completo })
+    } catch (err) { setError(friendlyDocError(err)) }
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
@@ -412,12 +426,27 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
 
   const cubiertas = etiquetaVentas(receipt?.sales.map(v => v.number) ?? [sale.number])
   if (receipt) return (
-    <Sheet onClose={onClose} label="Comprobante SOL" className="space-y-3 sm:max-w-md">
+    <Sheet onClose={onClose} label={apiResult ? `${RECEIPT_LABEL[receipt.type]} electrónica` : 'Comprobante SOL'} className="space-y-3 sm:max-w-md">
       <h2 className="text-lg font-semibold">{RECEIPT_LABEL[receipt.type]} {receiptNumber(receipt)}</h2>
-      <p className="text-sm text-stone-500">
-        {cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida en el portal SOL de SUNAT: para imprimirla, reenviarla o anularla, entra a SOL.
-      </p>
-      {receipt.sales.length < MAX_VENTAS && (
+      {apiResult ? (
+        <div className="space-y-2">
+          <p className="text-sm text-stone-500">{cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida electrónicamente y enviada a SUNAT.</p>
+          {apiResult.sunat_codigo && (
+            <p className="text-xs text-stone-400">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
+          )}
+          {apiResult.pdf_url && (
+            <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
+               className="flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium hover:bg-stone-50">
+              Ver PDF del comprobante
+            </a>
+          )}
+        </div>
+      ) : (
+        <p className="text-sm text-stone-500">
+          {cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida en el portal SOL de SUNAT: para imprimirla, reenviarla o anularla, entra a SOL.
+        </p>
+      )}
+      {!apiResult && receipt.sales.length < MAX_VENTAS && (
         <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
                       ayuda="Si este comprobante ya incluye en SOL los productos de otra venta del cliente, elíjala para que no quede «sin boleta»." />
       )}
@@ -447,19 +476,32 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-white text-stone-500 hover:border-amber-600 hover:bg-amber-50 hover:text-amber-700 active:bg-amber-100 disabled:opacity-40'
 
   return (
-    <Sheet onClose={onClose} label={`${RECEIPT_LABEL[type]} de SOL`} className="space-y-3 sm:max-w-md" dismissible={false}>
-      <div onDragOver={e => { if (descargas.disponible) { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
+    <Sheet onClose={onClose} label={mode === 'api' ? `${RECEIPT_LABEL[type]} electrónica` : `${RECEIPT_LABEL[type]} de SOL`} className="space-y-3 sm:max-w-md" dismissible={false}>
+      <div onDragOver={e => { if (descargas.disponible && mode === 'sol') { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
            className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-amber-600' : ''}`}>
       {/* Cabecera fija: qué venta es y cuánto falta. */}
       <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-stone-200 bg-background px-4 pb-3 sm:-top-4 sm:-mt-4 sm:pt-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">{RECEIPT_LABEL[type]} de SOL</h2>
+          <h2 className="text-lg font-semibold">{mode === 'api' ? `${RECEIPT_LABEL[type]} electrónica` : `${RECEIPT_LABEL[type]} de SOL`}</h2>
           <button type="button" onClick={() => pickType(otro)} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900">
             Cambiar a {RECEIPT_LABEL[otro].toLowerCase()}
           </button>
         </div>
         <p className="text-sm text-stone-500">{etiquetaTodas.charAt(0).toUpperCase() + etiquetaTodas.slice(1)} · {money(venta.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
-        {n > 0 && (
+        {/* Selector de modo: Portal SOL (manual) vs API electrónica (automático) */}
+        <div className="flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-sm">
+          <button type="button" onClick={() => { setMode('sol'); setError('') }}
+                  className={cn('flex-1 rounded-md px-3 py-1.5 font-medium transition-colors',
+                    mode === 'sol' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
+            Portal SOL
+          </button>
+          <button type="button" onClick={() => { setMode('api'); setError('') }}
+                  className={cn('flex flex-1 items-center justify-center gap-1 rounded-md px-3 py-1.5 font-medium transition-colors',
+                    mode === 'api' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
+            <Zap className="size-3.5" />API
+          </button>
+        </div>
+        {mode === 'sol' && n > 0 && (
           <div>
             <div className="flex justify-between text-xs">
               <span className="text-stone-600">Ítems registrados en SOL</span>
@@ -497,6 +539,32 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                       ayuda="Para emitir una sola boleta o factura por varias compras del cliente. Cada venta sigue igual en caja." />
       )}
       <form onSubmit={onSubmit} className="space-y-3">
+        {/* ── Modo API: solo muestra cliente + botón emitir ── */}
+        {mode === 'api' && apiResult && (
+          <div className="space-y-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+            <div className="flex items-start gap-3">
+              <CircleCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+              <div className="min-w-0">
+                <p className="font-semibold text-emerald-900">{apiResult.numero_completo} emitida</p>
+                <p className="text-sm text-emerald-700">{money(sale.total)} · enviada a SUNAT</p>
+                {apiResult.sunat_codigo && (
+                  <p className="mt-1 text-xs text-stone-500">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
+                )}
+              </div>
+            </div>
+            {apiResult.pdf_url && (
+              <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
+                 className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                Ver PDF del comprobante
+              </a>
+            )}
+          </div>
+        )}
+        {mode === 'api' && !apiResult && (
+          <p className="text-sm text-stone-600">
+            Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
+          </p>
+        )}
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
                  resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
                  abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
@@ -660,8 +728,17 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           // Pegado al borde inferior, por encima del relleno de la hoja (si no, el contenido se ve por debajo).
           '-bottom-[calc(1rem+env(safe-area-inset-bottom))] -mb-[calc(1rem+env(safe-area-inset-bottom))] pb-[calc(1.75rem+env(safe-area-inset-bottom))]',
           'sm:-bottom-4 sm:-mb-4 sm:pb-7')}>
-          <button type="button" onClick={onClose} className="min-h-12 shrink-0 rounded-lg border px-4 text-sm">Cancelar</button>
-          {etapa === 'registro' ? (
+          <button type="button" onClick={onClose} className="min-h-12 shrink-0 rounded-lg border px-4 text-sm">{apiResult ? 'Cerrar' : 'Cancelar'}</button>
+          {mode === 'api' ? (
+            apiResult ? (
+              <button type="button" onClick={() => { onRegistered?.(); onClose() }} className={primario}>Listo</button>
+            ) : (
+              <button type="button" onClick={() => void emitirApi()} disabled={emitir.isPending} className={primario}>
+                <Zap className="size-4 shrink-0" />
+                {emitir.isPending ? 'Emitiendo…' : `Emitir ${RECEIPT_LABEL[type].toLowerCase()}`}
+              </button>
+            )
+          ) : etapa === 'registro' ? (
             <button disabled={register.isPending} className={primario}>{register.isPending ? 'Guardando…' : 'Registrar'}</button>
           ) : etapa === 'items' && cur ? (
             <button type="button" onClick={() => void copiarDato(cur)} className={primario}>
