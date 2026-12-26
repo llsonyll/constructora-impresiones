@@ -82,7 +82,6 @@ Deno.serve(async (req) => {
     headers: {
       Authorization: `Bearer ${FACTURACION_KEY}`,
       'Content-Type': 'application/json',
-      'Prefer': 'wait=25',
       'Idempotency-Key': sale_id,
     },
     body: JSON.stringify({ emisor: EMISOR_RUC, tipo_documento: type === 'factura' ? '01' : '03', serie, cliente, items }),
