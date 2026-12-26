@@ -469,12 +469,16 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           {apiResult.sunat_codigo && (
             <p className="text-xs text-stone-400">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
           )}
-          {apiResult.pdf_url && (
-            <a href={apiResult.pdf_url} target="_blank" rel="noreferrer"
-               className="flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium hover:bg-stone-50">
-              Ver PDF del comprobante
-            </a>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void openPdf(receipt.id, 'ticket80')}
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-stone-50">
+              <Printer className="size-4" />Voucher (80 mm)
+            </button>
+            <button type="button" onClick={() => void openPdf(receipt.id, 'a4')}
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-stone-50">
+              Ver PDF (A4)
+            </button>
+          </div>
         </div>
       ) : (
         <p className="text-sm text-stone-500">
