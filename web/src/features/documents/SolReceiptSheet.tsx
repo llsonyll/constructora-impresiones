@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
   RECEIPT_LABEL, abrirPdfComprobante, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
-  useVoidDocument, useEmitirComprobante, type ReceiptType, type ApiReceiptResult,
+  useVoidDocument, useEmitirComprobante, useEstadoFacturacion, type ReceiptType, type ApiReceiptResult,
 } from './api'
 import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
@@ -172,6 +172,8 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const register = useRegisterSolReceipt()
   const emitir = useEmitirComprobante()
   const voidDoc = useVoidDocument()
+  const { data: apiStatus, isLoading: apiStatusLoading } = useEstadoFacturacion()
+  const apiActivo = apiStatusLoading ? true : (apiStatus?.activo ?? false)
   const [mode, setMode] = useState<'sol' | 'api'>('sol')
   const [apiResult, setApiResult] = useState<ApiReceiptResult | null>(null)
   const [mostrarIncluir, setMostrarIncluir] = useState(false)
@@ -546,10 +548,16 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                     mode === 'sol' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
             Portal SOL
           </button>
-          <button type="button" onClick={() => { setMode('api'); setError('') }} disabled={emitir.isPending}
-                  className={cn('flex flex-1 items-center justify-center gap-1 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
+          <button type="button" onClick={() => { setMode('api'); setError('') }}
+                  disabled={emitir.isPending || !apiActivo}
+                  title={!apiActivo && !apiStatusLoading ? 'El servicio de facturación no está disponible' : undefined}
+                  className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
                     mode === 'api' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
             <Zap className="size-3.5" />API
+            <span className={cn('size-1.5 rounded-full shrink-0',
+              apiStatusLoading ? 'animate-pulse bg-stone-400'
+              : apiActivo ? 'bg-emerald-500'
+              : 'bg-red-500')} />
           </button>
         </div>
         {mode === 'sol' && n > 0 && (
@@ -616,9 +624,15 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           </div>
         )}
         {mode === 'api' && !apiResult && (
-          <p className="text-sm text-stone-600">
-            Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
-          </p>
+          !apiActivo && !apiStatusLoading ? (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              El servicio de facturación electrónica no está disponible. Usa el Portal SOL por ahora.
+            </p>
+          ) : (
+            <p className="text-sm text-stone-600">
+              Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
+            </p>
+          )
         )}
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
                  resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
@@ -793,7 +807,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             apiResult ? (
               <button type="button" onClick={() => { onRegistered?.(); onClose() }} className={primario}>Listo</button>
             ) : (
-              <button type="button" onClick={() => void emitirApi()} disabled={emitir.isPending} className={primario}>
+              <button type="button" onClick={() => void emitirApi()} disabled={emitir.isPending || !apiActivo} className={primario}>
                 <Zap className="size-4 shrink-0" />
                 {emitir.isPending ? 'Enviando a SUNAT…' : `Emitir ${RECEIPT_LABEL[type].toLowerCase()}`}
               </button>
