@@ -31,6 +31,12 @@ export function parsePrice(text: string): number | null {
   return Number.isFinite(n) && n >= 0 ? round2(n) : null
 }
 
+/** Cantidad que se está escribiendo en el ticket: vacía, 0 o negativa todavía no vale y queda la que había (`start`). */
+export function typedQty(text: string, start: number): number {
+  const n = Number(text)
+  return Number.isFinite(n) && n > 0 ? n : start
+}
+
 /**
  * Cambia el precio unitario (con IGV) de una línea. Lo devuelto no se toca: se devuelve al precio que pagó.
  * Si con el precio nuevo queda igual a otra línea del mismo producto y presentación, se juntan en una.

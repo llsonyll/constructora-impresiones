@@ -1,9 +1,15 @@
 // npm test (node --test). Precio de una línea cambiado solo para esa venta.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lineSubtotal, listPrice, parsePrice, setLinePrice, setLineTotal } from './linePrice.ts'
+import { lineSubtotal, listPrice, parsePrice, setLinePrice, setLineTotal, typedQty } from './linePrice.ts'
 
 const lija = { key: 'a', product_id: 'lija', description: 'LIJA DE FIERRO N°100', qty: 2, unit_price: 2 }
+
+test('typedQty: vaciar o pasar por 0 deja la cantidad que había', () => {
+  for (const t of ['', '0', '0.', '-1']) assert.equal(typedQty(t, 12), 12)
+  assert.equal(typedQty('0.5', 12), 0.5)
+  assert.equal(typedQty('3', 12), 3)
+})
 
 test('parsePrice acepta coma, punto y «S/»', () => {
   assert.equal(parsePrice('2.50'), 2.5)
