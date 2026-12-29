@@ -324,6 +324,7 @@ export default function PosPage() {
                       <div className="mt-0.5 truncate text-xs text-stone-500">{p.presentations.map(pr => `${pr.name} ${money(pr.price)}`).join(' · ')}</div>
                     )}
                     {p.locations?.[0] && <div className="mt-0.5 font-mono text-xs text-stone-500"><MapPin className="inline size-3.5 align-[-0.15em]" /> {p.locations[0]}</div>}
+                    {!service && p.locations?.length === 0 && <div className="mt-0.5 text-xs text-stone-500">Sin ubicación</div>}
                   </div>
                 </button>
                 <button onClick={() => setDetailFor(p)} aria-label={`Ver detalle de ${p.name}`} title="Ver detalle"

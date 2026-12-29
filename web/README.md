@@ -212,8 +212,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   depósito (`features/locations/restock.ts`). Propone bajar lo que falta para el doble del mínimo (sin mínimo, todo lo
   del depósito), del depósito con más cantidad a la ubicación principal de la tienda; *Mover* lo hace.
 - Ficha del producto: sección *Ubicación en tienda* (autocompletado, ★ principal, cantidad, mover, quitar).
-- Inventario: 📍 en cada fila, filtro *Sin ubicación* (sin servicios) y búsqueda por código (`E2-N5` o `E4`).
-  Ventas: la ubicación principal se ve en la tarjeta (va en el catálogo offline) y también se puede buscar por código.
+- Inventario: 📍 en cada fila (o «Sin ubicación»), filtro *Sin ubicación* (sin servicios) y búsqueda por código (`E2-N5` o `E4`).
+  Ventas: la ubicación principal (o «Sin ubicación») se ve en la tarjeta (va en el catálogo offline) y también se puede buscar por código.
 - Lectura para todos los roles; escritura admin/almacén (RLS). El **cajero** la ve en solo lectura (en *Más*): busca dónde
   está un producto y lo agrega al ticket, sin *+ Ubicación*, *Editar mueble*, *Editar*, agregar/quitar productos ni el
   aviso de *sin ubicación*.
