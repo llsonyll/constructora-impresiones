@@ -313,6 +313,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
   categorías como filtros y su propio ticket (se puede dejar uno a medias y atender en la otra).
 - **Líneas del ticket**: foto del producto, nombre, cantidad y subtotal. Se quitan con la ✕ o, en el celular,
   deslizándolas a la izquierda; las dos dan *Deshacer*.
+  Vaciar la cantidad para escribir otra (o pasar por «0» al escribir 0.5) no quita la línea: mientras tanto vale la que
+  tenía (`QtyInput.tsx`). Un **ítem libre** sin precio no se agrega; si es gratis, se escribe 0.
 - **Cobrar a otro precio** (`features/pos/linePrice.ts`, cualquier rol que venda): bajo el subtotal va el precio por
   unidad (*S/ 2.00 c/u*); al tocarlo se escribe el que se cobró (acepta coma) y la línea se recalcula. Vale **solo para
   esa venta**: el catálogo no cambia (para eso, Inventario). Si queda distinto al del catálogo (o al de la presentación),

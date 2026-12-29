@@ -26,7 +26,8 @@ import { checkout } from './checkout'
 import { useServerDown } from './sync'
 import QtyPad from './QtyPad'
 import LinePriceInput, { LineTotalInput } from './LinePriceInput'
-import { lineSubtotal, listPrice } from './linePrice'
+import { lineSubtotal, listPrice, parsePrice } from './linePrice'
+import QtyInput from './QtyInput'
 import PresentationPicker, { type PickedLine } from './PresentationPicker'
 import ProductDetailSheet from './ProductDetailSheet'
 import ReturnSheet from './ReturnSheet'
@@ -424,8 +425,7 @@ export default function PosPage() {
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center rounded-lg border">
                         <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty - 1 })} aria-label="Menos">−</button>
-                        <input type="number" min={0} step="any" value={l.qty} aria-label="Cantidad" className="min-h-11 w-12 border-x text-center text-base"
-                               onChange={e => dispatch({ type: 'setQty', key: l.key, qty: Number(e.target.value) })} />
+                        <QtyInput qty={l.qty} description={l.description} onChange={qty => dispatch({ type: 'setQty', key: l.key, qty })} />
                         <button className="grid size-11 place-items-center text-lg" onClick={() => dispatch({ type: 'setQty', key: l.key, qty: l.qty + 1 })} aria-label="Más">+</button>
                       </div>
                       <div className="flex flex-col items-end">
@@ -445,8 +445,10 @@ export default function PosPage() {
 
         <form className="flex gap-1" onSubmit={e => {
           e.preventDefault()
-          const price = Number(customPrice.replace(',', '.'))
-          if (!customDesc || !(price >= 0)) return
+          const price = parsePrice(customPrice)
+          if (!customDesc.trim()) return
+          // Sin precio no se agrega (entraba a S/ 0.00); si de verdad es gratis, se escribe 0.
+          if (price == null) { toast.warning('Escribe el precio del ítem libre', { id: 'pos' }); return }
           dispatch({ type: 'addCustom', description: customDesc, qty: 1, unit_price: price })
           setCustomDesc(''); setCustomPrice('')
         }}>
