@@ -214,6 +214,11 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
 - Ficha del producto: sección *Ubicación en tienda* (autocompletado, ★ principal, cantidad, mover, quitar).
 - Inventario: 📍 en cada fila, filtro *Sin ubicación* (sin servicios) y búsqueda por código (`E2-N5` o `E4`).
   Ventas: la ubicación principal se ve en la tarjeta (va en el catálogo offline) y también se puede buscar por código.
+- **Dibujo del casillero** (`SlotDrawing.tsx`, `drawing.ts`): en Ventas, el detalle del producto (botón de la esquina de la
+  tarjeta) dibuja su mueble (o cuerpo) con el casillero pintado y lo dice en palabras («Nivel 3 de 7 desde arriba · sección
+  2 de 2 desde la izquierda»). Con varias ubicaciones empieza por la principal; tocar otra la muestra. Sale de `locations`
+  (guardadas en Dexie con el catálogo, funciona sin internet), así que cambia solo al editar el mueble. Respeta el orden,
+  no las medidas reales. El depósito va sin dibujo: solo su nombre y descripción.
 - Lectura para todos los roles; escritura admin/almacén (RLS). El **cajero** la ve en solo lectura (en *Más*): busca dónde
   está un producto y lo agrega al ticket, sin *+ Ubicación*, *Editar mueble*, *Editar*, agregar/quitar productos ni el
   aviso de *sin ubicación*.

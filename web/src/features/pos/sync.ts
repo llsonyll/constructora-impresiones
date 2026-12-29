@@ -1,18 +1,19 @@
 import { useSyncExternalStore } from 'react'
 import { localDb } from '@/db/local'
 import { fetchAll, supabase } from '@/lib/supabase'
-import type { Category, PendingSale, Product, SynonymRow } from '@/types/domain'
+import type { Category, Location, PendingSale, Product, SynonymRow } from '@/types/domain'
 import { isTransient } from './syncError'
 
-/** Descarga el catálogo activo, las categorías (con su caja) y los sinónimos de búsqueda, y los guarda para uso offline. */
+/** Descarga el catálogo activo, las categorías (con su caja), los sinónimos de búsqueda y las ubicaciones, y los guarda para uso offline. */
 export async function refreshCatalog(): Promise<number> {
-  const [prods, cats, syns] = await Promise.all([
+  const [prods, cats, syns, locs] = await Promise.all([
     // Paginado: Supabase devuelve como mucho 1000 filas por consulta.
     fetchAll(async (from, to) => await supabase.from('products')
       .select('id, sku, barcode, name, brand, category_id, unit, price, stock, min_stock, active, image_path, track_stock, job_sources, job_color, job_duplex, job_keywords, presentations, aliases, product_locations(is_primary, locations(code))')
       .eq('active', true).order('id').range(from, to)),
     supabase.from('categories').select('id, name, caja'),
     supabase.from('search_synonyms').select('id, terms'),
+    supabase.from('locations').select('id, code, furniture, body, level, slot, furniture_type, description, active'),
   ])
   if (cats.error) throw cats.error
   if (syns.error) throw syns.error
@@ -23,13 +24,18 @@ export async function refreshCatalog(): Promise<number> {
     locations: [...product_locations].sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
       .map(l => l.locations?.code).filter((c): c is string => !!c),
   }))
-  await localDb.transaction('rw', localDb.products, localDb.categories, localDb.synonyms, async () => {
+  await localDb.transaction('rw', localDb.products, localDb.categories, localDb.synonyms, localDb.locations, async () => {
     await localDb.products.clear()
     await localDb.products.bulkPut(data as Product[])
     await localDb.categories.clear()
     await localDb.categories.bulkPut(cats.data as Category[])
     await localDb.synonyms.clear()
     await localDb.synonyms.bulkPut(syns.data as SynonymRow[])
+    // Solo sirven para el dibujo del mueble: si fallan, quedan las guardadas y el catálogo se actualiza igual.
+    if (!locs.error) {
+      await localDb.locations.clear()
+      await localDb.locations.bulkPut(locs.data as Location[])
+    }
   })
   return data.length
 }
