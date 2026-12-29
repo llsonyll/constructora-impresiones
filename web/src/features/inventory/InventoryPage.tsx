@@ -181,6 +181,7 @@ export default function InventoryPage() {
                   <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
                     <span className="truncate">{p.sku}{p.brand && ` · ${p.brand}`}</span>
                     {p.locations[0] && <span className="font-mono text-stone-700"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0].code}{p.locations.length > 1 && ` +${p.locations.length - 1}`}</span>}
+                    {p.track_stock && !p.locations.length && <span>Sin ubicación</span>}
                     {saved && <span className="rounded bg-green-100 px-1 text-green-800">✓ guardado</span>}
                     {!p.active && <span className="rounded bg-stone-200 px-1">inactivo</span>}
                     {p.needs_review && <span className="rounded bg-yellow-100 px-1 text-yellow-800">revisar</span>}
