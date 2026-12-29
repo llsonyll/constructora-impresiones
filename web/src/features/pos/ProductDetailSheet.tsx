@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Barcode, MapPin } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Barcode } from 'lucide-react'
 import Sheet from '@/components/Sheet'
 import ZoomImage from '@/components/ZoomImage'
 import { ImagePlaceholder } from '@/components/ProductImage'
 import { imageUrl } from '@/lib/images'
 import { money, round2 } from '@/lib/format'
 import type { Product } from '@/types/domain'
+import { localDb } from '@/db/local'
+import SlotDrawing from '@/features/locations/SlotDrawing'
 import { saleOptions, type PickedLine } from './PresentationPicker'
 
 /**
@@ -17,6 +20,7 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
   onAdd: (lines: PickedLine[]) => void; onClose: () => void
 }) {
   const img = imageUrl(p.image_path)
+  const locations = useLiveQuery(() => localDb.locations.toArray(), [], [])
   const options = saleOptions(p)
   const [optKey, setOptKey] = useState('base')
   const opt = options.find(o => o.key === optKey) ?? options[0]
@@ -64,15 +68,7 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
         </div>
       </dl>
 
-      {!!p.locations?.length && (
-        <div className="flex flex-wrap gap-1 text-xs">
-          {p.locations.map((c, i) => (
-            <span key={c} className="rounded-full border px-2 py-1 font-mono">
-              <MapPin className="mr-0.5 inline size-3 align-[-0.1em]" />{c}{i === 0 && p.locations!.length > 1 && ' ★'}
-            </span>
-          ))}
-        </div>
-      )}
+      {!!p.locations?.length && <SlotDrawing codes={p.locations} locations={locations} />}
 
       <div className="space-y-2 border-t pt-3">
         {options.length > 1 && (
