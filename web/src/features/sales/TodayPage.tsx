@@ -8,7 +8,7 @@ import PageHeader from '@/components/PageHeader'
 import { localDb } from '@/db/local'
 import { useAuth } from '@/features/auth/AuthProvider'
 import CajaIcon from '@/components/CajaIcon'
-import { CAJAS, CAJA_LABEL, saveCajaPref } from '@/lib/caja'
+import { CAJAS, CAJA_LABEL, CAJA_THEME, saveCajaPref } from '@/lib/caja'
 import { money } from '@/lib/format'
 import type { Caja, PaymentMethod, Shift } from '@/types/domain'
 import {
@@ -157,16 +157,16 @@ export default function TodayPage() {
 
       <div className="flex flex-wrap gap-2">
         {(['', ...CAJAS] as const).map(c => (
-          <button key={c} onClick={() => setCaja(c)} className={chip(caja === c)}>{c ? <><CajaIcon caja={c} /> {CAJA_LABEL[c]}</> : 'Ambas cajas'}</button>
+          <button key={c} onClick={() => setCaja(c)} className={chip(caja === c, c ? CAJA_THEME[c].tone : 'marca')}>{c ? <><CajaIcon caja={c} /> {CAJA_LABEL[c]}</> : 'Ambas cajas'}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-1 rounded-lg bg-stone-200 p-1" role="tablist" aria-label="Vista">
         <button role="tab" aria-selected={vista === 'ventas'} onClick={() => setVista('ventas')}
-                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'ventas' ? 'bg-white text-amber-800 shadow' : segmentIdle)}>
+                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'ventas' ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
           Ventas <span className="text-xs font-normal text-stone-500 tabular-nums">{cuentas.length}</span>
         </button>
         <button role="tab" aria-selected={vista === 'cuentas'} onClick={() => setVista('cuentas')}
-                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'cuentas' ? 'bg-white text-amber-800 shadow' : segmentIdle)}>
+                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'cuentas' ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
           Cuentas <span className="text-xs font-normal text-stone-500 tabular-nums">{money(total)}</span>
         </button>
       </div>
@@ -175,7 +175,7 @@ export default function TodayPage() {
         <>
           <div className="text-sm text-stone-600">
             Total <strong className="text-lg tabular-nums text-stone-900">{money(total)}</strong> · {cuentas.length} venta{cuentas.length === 1 ? '' : 's'}
-            {pendingCount > 0 && <span className="text-amber-700"> · {pendingCount} por sincronizar</span>}
+            {pendingCount > 0 && <span className="font-medium text-stone-700"> · {pendingCount} por sincronizar</span>}
             {voidedCount > 0 && ` · ${voidedCount} anulada${voidedCount === 1 ? '' : 's'}`}
           </div>
           {isLoading && <p className="text-stone-500">Cargando…</p>}
@@ -234,7 +234,7 @@ export default function TodayPage() {
         <div className="text-sm text-stone-600">
           {filtersOn ? 'Con estos filtros: ' : ''}<strong className="tabular-nums text-stone-900">{money(listedTotal)}</strong>
           {' · '}{valid.length} venta{valid.length === 1 ? '' : 's'}
-          {valid.some(v => v.pending) && <span className="text-amber-700"> · {valid.filter(v => v.pending).length} por sincronizar</span>}
+          {valid.some(v => v.pending) && <span className="font-medium text-stone-700"> · {valid.filter(v => v.pending).length} por sincronizar</span>}
         </div>
         {isLoading && <p className="text-stone-500">Cargando…</p>}
         {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
@@ -247,24 +247,24 @@ export default function TodayPage() {
             return (
               <li key={s.id}>
                 <button onClick={() => setOpen(isOpen ? null : s.id)} aria-expanded={isOpen}
-                        className="flex w-full items-center gap-3 p-3 text-left hover:bg-amber-50">
+                        className="flex w-full items-center gap-3 p-3 text-left hover:bg-stone-100">
                   <span className="w-12 shrink-0 tabular-nums text-stone-500">{time(s.sold_at)}</span>
                   <div className={`min-w-0 flex-1 ${anulada ? 'text-stone-400' : ''}`}>
                     <div className={`truncate text-sm ${anulada ? 'line-through' : ''}`}>{s.items.map(i => `${i.qty}× ${i.description}`).join(', ')}</div>
                     <div className="text-xs text-stone-500">
-                      {s.number != null ? `#${s.number}` : <span className="text-amber-700">⏳ por sincronizar</span>}
+                      {s.number != null ? `#${s.number}` : <span className="font-medium text-stone-700">⏳ por sincronizar</span>}
                       {' · '}<CajaIcon caja={s.caja} /> {PAYMENT_LABEL[s.payment_method]} · {SHIFT_LABEL[s.shift]}
                       {isAdmin && s.cashier_id && ` · ${names[s.cashier_id] ?? 'Cajero'}`}
-                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-sky-100 px-1 text-sky-800">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}</span>}
+                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-stone-200 px-1 text-stone-700">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}</span>}
                       {!s.receipt && !anulada && receiptCards.has(s.id) && (
-                        <span className="ml-1 whitespace-nowrap rounded bg-cyan-100 px-1 text-cyan-800">
+                        <span className="ml-1 whitespace-nowrap rounded bg-marca-100 px-1 text-marca-800">
                           🧾 {receiptCards.get(s.id)!.receipt_type ? RECEIPT_KIND_LABEL[receiptCards.get(s.id)!.receipt_type!] : 'Comprobante'} por emitir
                         </span>
                       )}
                       {s.pending && s.receipt_request && (
-                        <span className="ml-1 whitespace-nowrap rounded bg-cyan-100 px-1 text-cyan-800">🧾 {RECEIPT_KIND_LABEL[s.receipt_request.receipt_type]} por emitir</span>
+                        <span className="ml-1 whitespace-nowrap rounded bg-marca-100 px-1 text-marca-800">🧾 {RECEIPT_KIND_LABEL[s.receipt_request.receipt_type]} por emitir</span>
                       )}
-                      {isChange(s) && <span className="ml-1 whitespace-nowrap rounded bg-rose-100 px-1 text-rose-800"><Undo2 className="inline size-3 align-[-0.1em]" /> {s.items.some(i => i.qty > 0) ? 'cambio' : 'devolución'}</span>}
+                      {isChange(s) && <span className="ml-1 whitespace-nowrap rounded bg-red-100 px-1 text-red-800"><Undo2 className="inline size-3 align-[-0.1em]" /> {s.items.some(i => i.qty > 0) ? 'cambio' : 'devolución'}</span>}
                       {s.items.some(i => (i.returned_qty ?? 0) > 0) && <span className="ml-1 whitespace-nowrap rounded bg-stone-100 px-1 text-stone-600">con devolución</span>}
                       {anulada && <span className="ml-1 rounded bg-stone-200 px-1 text-stone-600">anulada</span>}
                     </div>
@@ -276,10 +276,10 @@ export default function TodayPage() {
                     <table className="w-full">
                       <tbody>
                         {s.items.map((i, n) => (
-                          <tr key={n} className={i.qty < 0 ? 'text-rose-800' : ''}>
+                          <tr key={n} className={i.qty < 0 ? 'text-red-800' : ''}>
                             <td className="py-0.5">
                               {i.qty < 0 && <Undo2 className="mr-1 inline size-3.5 align-[-0.15em]" aria-label="Devuelto" />}{i.description}
-                              {(i.returned_qty ?? 0) > 0 && <span className="ml-1 text-xs text-rose-700">({i.returned_qty} devuelto{i.returned_qty === 1 ? '' : 's'})</span>}
+                              {(i.returned_qty ?? 0) > 0 && <span className="ml-1 text-xs text-red-700">({i.returned_qty} devuelto{i.returned_qty === 1 ? '' : 's'})</span>}
                             </td>
                             <td className="w-24 text-right tabular-nums text-stone-500">{i.qty} × {money(i.unit_price)}</td>
                             <td className="w-20 text-right tabular-nums">{money(i.subtotal)}</td>
@@ -305,7 +305,7 @@ export default function TodayPage() {
                               const pedida = (receiptCards.get(s.id)?.receipt_type ?? null) === t
                               return (
                                 <button key={t} onClick={() => setReceiptFor({ sale: s, tipo: t })}
-                                        className={`min-h-11 rounded border px-3 ${pedida ? 'border-cyan-400 bg-cyan-50 text-cyan-900' : 'bg-white'}`}>
+                                        className={`min-h-11 rounded border px-3 ${pedida ? 'border-marca-700 bg-marca-100 text-marca-800' : 'bg-white'}`}>
                                   {pedida && '🧾 '}{RECEIPT_LABEL[t]} SOL
                                 </button>
                               )

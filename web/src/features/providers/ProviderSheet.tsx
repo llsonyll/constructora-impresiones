@@ -68,7 +68,7 @@ export default function ProviderSheet({ provider, onClose, onSaved }: Props) {
         {error && <p className="col-span-2 text-sm text-red-600">{error}</p>}
         <div className="col-span-2 flex justify-end gap-2">
           <button type="button" onClick={requestClose} className="min-h-11 rounded border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded bg-amber-700 px-4 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

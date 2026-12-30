@@ -103,7 +103,7 @@ export default function DocumentPage() {
         </PageHeader>
         <div className="flex flex-wrap gap-2">
           {open && (
-            <button onClick={() => void toSale(doc)} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-amber-700 px-4 text-sm font-medium text-white">
+            <button onClick={() => void toSale(doc)} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white">
               <ShoppingCart className="size-4" />Pasar a venta
             </button>
           )}
@@ -120,7 +120,7 @@ export default function DocumentPage() {
             <button onClick={onVoid} disabled={voidDoc.isPending} className="ml-auto min-h-11 rounded-lg border border-red-300 bg-white px-3 text-sm text-red-700">Anular</button>
           )}
         </div>
-        {status === 'vendida' && <p className="rounded-lg bg-sky-50 p-2 text-sm text-sky-900">Se vendió: la venta quedó registrada con esta cotización.</p>}
+        {status === 'vendida' && <p className="rounded-lg bg-marca-50 p-2 text-sm text-marca-900">Se vendió: la venta quedó registrada con esta cotización.</p>}
       </div>
 
       {/* Con «Ticket 80 mm» se ve el ticket; la hoja A4 sigue siendo lo que sale con Ctrl+P. */}

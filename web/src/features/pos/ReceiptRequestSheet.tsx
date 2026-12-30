@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import Sheet from '@/components/Sheet'
 import ReceiptFields from '@/features/board/ReceiptFields'
 import { checkReceipt, type ReceiptForm, type ReceiptRequest } from '@/features/board/comprobante'
+import Aviso from '@/components/Aviso'
 
 /**
  * Boleta o factura para emitir después: el cliente cobra y se va; lo que pidió (boleta o factura, sin datos, DNI o
@@ -38,12 +39,12 @@ export default function ReceiptRequestSheet({ initial, total, editing, onSave, o
           boleta o factura de SOL en la venta (con WhatsApp, al enviársela al cliente).
         </p>
         <ReceiptFields value={f} onChange={v => { setF(v); setError('') }} />
-        {check.ok && check.warning && <p className="text-sm text-amber-700">{check.warning}</p>}
+        {check.ok && check.warning && <Aviso>{check.warning}</Aviso>}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           {editing && <button type="button" onClick={onRemove} className="mr-auto min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700">Quitar</button>}
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-          <button className="min-h-11 rounded-lg bg-cyan-700 px-4 text-sm font-medium text-white">Listo</button>
+          <button className="min-h-11 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white">Listo</button>
         </div>
       </form>
     </Sheet>

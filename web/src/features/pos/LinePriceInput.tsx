@@ -66,10 +66,10 @@ export default function LinePriceInput({ price, list, description, onChange }: {
     <div className="flex items-center justify-end gap-1 text-xs">
       {changed && (
         <button onClick={() => onChange(list)} title="Volver al precio del catálogo"
-                className="min-h-11 px-1 text-amber-700 underline">Lista {money(list)} · Volver</button>
+                className="min-h-11 px-1 text-marca-700 underline">Lista {money(list)} · Volver</button>
       )}
       <MoneyField value={price} label={`Precio por unidad de ${description}`} title="Cambiar el precio solo para esta venta"
-                  suffix="c/u" className={changed ? 'font-medium text-amber-800' : 'text-stone-500'} onChange={onChange}>
+                  suffix="c/u" className={changed ? 'font-medium text-marca-800' : 'text-stone-500'} onChange={onChange}>
         {money(price)} c/u
       </MoneyField>
     </div>

@@ -55,7 +55,7 @@ export default function OccurrenceSheet({ occ, onClose, onEdit }: { occ: Occurre
     run({ ...key, moved_to: moveTo === occ.occurrence ? null : moveTo }, `Pasado al ${shortDate(moveTo)}`)
   }
 
-  const status = occ.done ? { label: `${verb.done} ✓`, cls: 'bg-green-100 text-green-800' }
+  const status = occ.done ? { label: `${verb.done} ✓`, cls: 'bg-listo-100 text-listo-800' }
     : occ.overdue ? { label: 'Vencido', cls: 'bg-red-100 text-red-700' }
     : occ.history ? { label: 'Antes de anotarlo', cls: 'bg-stone-100 text-stone-600' }
     : { label: 'Pendiente', cls: 'bg-stone-100 text-stone-700' }
@@ -63,7 +63,7 @@ export default function OccurrenceSheet({ occ, onClose, onEdit }: { occ: Occurre
   return (
     <Sheet onClose={onClose} label={ev.title} className="space-y-3 sm:max-w-md">
       <div className="flex items-start gap-3 pt-2">
-        <span className={cn('grid size-11 shrink-0 place-items-center rounded-full', K.soft, K.text)}><K.icon className="size-5" /></span>
+        <span className={cn('grid size-11 shrink-0 place-items-center rounded-full bg-stone-100', K.text)}><K.icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold leading-tight">{ev.title}</h2>
           <div className="text-sm text-stone-500">{K.short}{indexLabel(occ) && ` · ${indexLabel(occ)}`}</div>
@@ -89,13 +89,13 @@ export default function OccurrenceSheet({ occ, onClose, onEdit }: { occ: Occurre
           </div>
         )}
         {ev.po_number != null && (canPo
-          ? <Link to={`/proveedores/ordenes/${ev.purchase_order_id}`} className="block text-amber-800 underline">{poLabel(ev.po_number)} ({ev.po_status}) →</Link>
+          ? <Link to={`/proveedores/ordenes/${ev.purchase_order_id}`} className="block text-marca-800 underline">{poLabel(ev.po_number)} ({ev.po_status}) →</Link>
           : <div>{poLabel(ev.po_number)}</div>)}
         {ev.notes && <p className="whitespace-pre-line text-stone-700">{ev.notes}</p>}
       </div>
 
       {occ.done && occ.row ? (
-        <div className="space-y-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm">
+        <div className="space-y-2 rounded-lg border border-listo-200 bg-listo-50 p-3 text-sm">
           <div>{verb.done} el {when(occ.row.done_at!)}{occ.row.done_by && ` · ${names[occ.row.done_by] ?? 'Usuario'}`}</div>
           {occ.row.amount != null && <div>Monto: <span className="font-medium tabular-nums">{money(occ.row.amount)}</span></div>}
           {occ.row.note && <div className="text-stone-700">{occ.row.note}</div>}
@@ -111,7 +111,7 @@ export default function OccurrenceSheet({ occ, onClose, onEdit }: { occ: Occurre
                    aria-label="Nota" />
           </div>
           <button onClick={markDone} disabled={setOcc.isPending}
-                  className="min-h-12 w-full rounded-lg bg-green-700 font-medium text-white disabled:opacity-60">✓ {verb.action}</button>
+                  className="min-h-12 w-full rounded-lg bg-listo-700 font-medium text-white disabled:opacity-60">✓ {verb.action}</button>
           {moving ? (
             <div className="flex gap-2">
               <input type="date" className={input} value={moveTo} onChange={e => setMoveTo(e.target.value)} aria-label="Nueva fecha" />
@@ -132,7 +132,7 @@ export default function OccurrenceSheet({ occ, onClose, onEdit }: { occ: Occurre
 
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {canEdit && (
-        <button onClick={onEdit} className="min-h-11 w-full rounded-lg border text-amber-800">
+        <button onClick={onEdit} className="min-h-11 w-full rounded-lg border text-marca-800">
           Editar {ev.repeat_unit ? 'la serie (todas las fechas)' : 'evento'}
         </button>
       )}

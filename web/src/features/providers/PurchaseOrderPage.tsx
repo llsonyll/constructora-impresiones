@@ -362,7 +362,7 @@ export default function PurchaseOrderPage() {
       <PageHeader back={back} backLabel="Proveedores" title={<>
         {isNew ? 'Nueva orden de compra' : order && poLabel(order.number)}
         <span className={`ml-2 rounded px-1.5 align-middle text-xs font-normal ${STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>
-        {dirty && <span className="ml-2 align-middle text-xs font-normal text-amber-700">● sin guardar</span>}
+        {dirty && <span className="ml-2 align-middle text-xs font-medium text-stone-700">● sin guardar</span>}
       </>} />
 
       {receipt ? (
@@ -375,7 +375,7 @@ export default function PurchaseOrderPage() {
               return p && (p.price == null || (p.cost != null && (p.price - p.cost) / p.price < LOW_MARGIN))
             }).length
             return (
-              <div className={`flex flex-wrap items-center gap-2 rounded-lg p-3 text-sm ${pendingPrice ? 'bg-amber-50 text-amber-900' : 'bg-white shadow'}`}>
+              <div className={`flex flex-wrap items-center gap-2 rounded-lg p-3 text-sm ${pendingPrice ? 'border border-aviso-600 bg-aviso-100 text-aviso-900' : 'bg-white shadow'}`}>
                 <span className="mr-auto">
                   {pendingPrice
                     ? <><b>{pendingPrice}</b> producto{pendingPrice > 1 ? 's' : ''} de esta orden sin precio o con margen menor a {Math.round(LOW_MARGIN * 100)}%.</>
@@ -383,7 +383,7 @@ export default function PurchaseOrderPage() {
                   {' '}Puedes volver al resumen de la recepción para poner precios de venta y ubicar lo recibido.
                 </span>
                 <button onClick={onReviewReceipt} disabled={busy}
-                        className="min-h-11 rounded bg-amber-700 px-4 text-white disabled:opacity-50">Revisar precios y ubicación</button>
+                        className="min-h-11 rounded bg-marca-700 px-4 text-white disabled:opacity-50">Revisar precios y ubicación</button>
               </div>
             )
           })()}
@@ -424,13 +424,13 @@ export default function PurchaseOrderPage() {
                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCode(query) } }}
                        placeholder="Agregar producto: nombre, SKU o código" enterKeyHint="done"
                        className="min-h-11 min-w-0 flex-1 rounded border px-2 text-base" />
-                <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded bg-amber-700 px-4 text-white" aria-label="Escanear producto"><ScanBarcode className="mx-auto size-6" /></button>
+                <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded bg-marca-700 px-4 text-white" aria-label="Escanear producto"><ScanBarcode className="mx-auto size-6" /></button>
               </div>
               {query.trim().length >= 2 && (
                 <ul className="absolute inset-x-0 top-12 z-10 max-h-80 divide-y overflow-y-auto rounded-lg border bg-white shadow-lg">
                   {results.map(p => (
                     <li key={p.id}>
-                      <button onClick={() => { addProduct(p); searchRef.current?.focus() }} className="flex w-full items-center gap-2 p-3 text-left hover:bg-amber-50">
+                      <button onClick={() => { addProduct(p); searchRef.current?.focus() }} className="flex w-full items-center gap-2 p-3 text-left hover:bg-stone-100">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm">{p.name}</span>
                           <span className="text-xs text-stone-500">{p.sku} · stock {p.stock} {p.unit}{p.cost != null && ` · costo ${money(p.cost)}`}</span>
@@ -439,7 +439,7 @@ export default function PurchaseOrderPage() {
                     </li>
                   ))}
                   <li>
-                    <button onClick={() => setCreating({ name: query.trim() })} className="w-full p-3 text-left text-sm text-amber-800 hover:bg-amber-50">
+                    <button onClick={() => setCreating({ name: query.trim() })} className="w-full p-3 text-left text-sm text-marca-800 hover:bg-stone-100">
                       + Crear producto «{query.trim()}»
                     </button>
                   </li>
@@ -474,7 +474,7 @@ export default function PurchaseOrderPage() {
                           : p?.cost != null && <> · costo ref. {money(p.cost)}</>}
                         {p?.price != null
                           ? <> · precio {money(p.price)}{m != null && <span className={m < LOW_MARGIN ? 'font-medium text-red-600' : ''}> (margen {Math.round(m * 100)}%)</span>}</>
-                          : <span className="text-amber-700"> · sin precio</span>}
+                          : <span className="font-medium text-stone-700"> · sin precio</span>}
                       </div>
                     </div>
                     {editable && (
@@ -490,7 +490,7 @@ export default function PurchaseOrderPage() {
                     <label className="text-xs text-stone-500">Costo unit. {form.costs_include_igv ? '(con IGV)' : '(sin IGV)'}
                       <input inputMode="decimal" value={l.unit_cost} disabled={!editable} placeholder="sin costo"
                              onChange={e => updateLine(l.key, { unit_cost: e.target.value, auto: false })}
-                             className={`mt-0.5 block min-h-11 w-28 rounded border px-2 text-right text-base tabular-nums placeholder:text-sm placeholder:text-amber-700 ${(bad && !blank(l.unit_cost)) || missing ? 'border-red-500' : ''}`} />
+                             className={`mt-0.5 block min-h-11 w-28 rounded border px-2 text-right text-base tabular-nums placeholder:text-sm placeholder:text-stone-500 ${(bad && !blank(l.unit_cost)) || missing ? 'border-red-500' : ''}`} />
                     </label>
                     <div className="ml-auto pb-2 text-right text-sm font-medium tabular-nums">{blank(l.unit_cost) ? <span className="font-normal text-stone-400">—</span> : money(lineSubtotal(l))}</div>
                   </div>
@@ -505,7 +505,7 @@ export default function PurchaseOrderPage() {
           </ul>
 
           {editable && unpriced.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-marca-50 p-3 text-sm text-marca-900">
               <span className="mr-auto">
                 {status === 'solicitada'
                   ? <>Esperando precios{order?.quote_requested_at && ` desde el ${shortDate(order.quote_requested_at)}`}: faltan{' '}
@@ -515,7 +515,7 @@ export default function PurchaseOrderPage() {
                       con la lista así y escribir los costos cuando responda. Para recibir hacen falta todos.</>}
               </span>
               {withRef.length > 0 && (
-                <button onClick={applyLastCosts} className="min-h-10 rounded border border-amber-700 bg-white px-3 text-amber-800">
+                <button onClick={applyLastCosts} className="min-h-10 rounded border border-marca-700 bg-white px-3 text-marca-800">
                   Usar último costo ({withRef.length})
                 </button>
               )}
@@ -523,12 +523,12 @@ export default function PurchaseOrderPage() {
           )}
 
           {status === 'solicitada' && dirty && form.lines.length > 0 && unpriced.length === 0 && (
-            <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
+            <p className="rounded-lg bg-marca-50 p-3 text-sm text-marca-900">
               Ya están todos los costos: guarda y la orden pasa a «Precios recibidos».
             </p>
           )}
           {status === 'cotizada' && !dirty && (
-            <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
+            <p className="rounded-lg bg-marca-50 p-3 text-sm text-marca-900">
               Precios recibidos{order?.quoted_at && ` el ${shortDate(order.quoted_at)}`}. Revisa los márgenes; luego envía el pedido,
               o recibe la mercadería si ya la trajeron.
             </p>
@@ -560,7 +560,7 @@ export default function PurchaseOrderPage() {
           {actionError && <p className="text-sm text-red-600">{actionError}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-auto text-sm">{form.lines.length} productos · <strong>{money(total)}</strong>
-              {unpriced.length > 0 && <span className="text-amber-700"> · {unpriced.length} sin costo</span>}</span>
+              {unpriced.length > 0 && <span className="font-medium text-stone-700"> · {unpriced.length} sin costo</span>}</span>
             {form.lines.length > 0 && (!isNew || editable) && (
               <button onClick={onPdf} disabled={busy} className="flex min-h-11 items-center gap-1.5 rounded border px-3 text-sm disabled:opacity-50">
                 <FileText className="size-4" />PDF
@@ -575,10 +575,10 @@ export default function PurchaseOrderPage() {
               )}
               {status !== 'enviada' && form.lines.length > 0 && (
                 <button onClick={() => onSend('pedido')} disabled={busy}
-                        className={`min-h-11 rounded border px-3 text-sm disabled:opacity-50 ${status === 'cotizada' ? 'border-amber-700 text-amber-800' : ''}`}>Enviar pedido</button>
+                        className={`min-h-11 rounded border px-3 text-sm disabled:opacity-50 ${status === 'cotizada' ? 'border-marca-700 text-marca-800' : ''}`}>Enviar pedido</button>
               )}
               <button onClick={onReceive} disabled={busy || !form.lines.length}
-                      className="min-h-11 rounded bg-amber-700 px-4 text-sm text-white disabled:opacity-50">
+                      className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
                 {receive.isPending ? 'Recibiendo…' : 'Recibir mercadería'}
               </button>
             </>}
@@ -590,7 +590,7 @@ export default function PurchaseOrderPage() {
               <button onClick={() => run(async () => {
                 await updateRef.mutateAsync({ id: routeId!, invoice_ref: form.invoice_ref })
                 setSavedSnapshot(JSON.stringify(strip(form))); flashMsg('N° de factura guardado')
-              })} disabled={busy} className="min-h-11 rounded bg-amber-700 px-4 text-sm text-white disabled:opacity-50">Guardar N° de factura</button>
+              })} disabled={busy} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">Guardar N° de factura</button>
             )}
             {status === 'cancelada' && <>
               <button onClick={onReopen} disabled={busy} className="min-h-11 rounded border px-3 text-sm">Reabrir</button>

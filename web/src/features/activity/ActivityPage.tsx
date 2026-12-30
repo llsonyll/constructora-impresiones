@@ -20,11 +20,6 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('es-PE', { hour
 
 const KINDS: ActivityKind[] = ['venta', 'producto', 'compra', 'stock', 'faltante', 'tablero']
 const KIND_ICON: Record<ActivityKind, LucideIcon> = { venta: ShoppingCart, producto: Package, compra: Truck, stock: Boxes, faltante: ClipboardList, tablero: SquareKanban }
-const KIND_COLOR: Record<ActivityKind, string> = {
-  venta: 'bg-amber-100 text-amber-800', producto: 'bg-sky-100 text-sky-800',
-  compra: 'bg-emerald-100 text-emerald-800', stock: 'bg-violet-100 text-violet-800', faltante: 'bg-orange-100 text-orange-800',
-  tablero: 'bg-yellow-100 text-yellow-800',
-}
 
 /** Nombre de cada campo del producto en el detalle de una edición. */
 const FIELD_LABEL: Record<string, string> = {
@@ -170,7 +165,7 @@ function ActivityItem({ row: r, open, onToggle }: { row: ActivityRow; open: bool
     <li>
       <button onClick={hasDetail ? onToggle : undefined} aria-expanded={hasDetail ? open : undefined}
               className={`flex w-full items-start gap-3 px-3 py-2 text-left ${hasDetail ? 'active:bg-stone-50' : 'cursor-default'}`}>
-        <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full ${KIND_COLOR[r.kind]}`}><Icon className="size-4" /></span>
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700"><Icon className="size-4" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm">{r.summary}</span>
           <span className="flex flex-wrap items-center gap-x-2 text-xs text-stone-500">
@@ -208,7 +203,7 @@ function Detail({ row: r }: { row: ActivityRow }) {
           {(d.items as StockLine[]).map(i => (
             <li key={i.product_id} className="flex gap-2 px-2 py-1">
               <span className="min-w-0 flex-1">{i.name} <span className="text-xs text-stone-500">{i.sku}</span></span>
-              <span className={`tabular-nums ${i.qty < 0 ? 'text-red-700' : 'text-emerald-700'}`}>{signed(i.qty)}</span>
+              <span className={`tabular-nums ${i.qty < 0 ? 'text-red-700' : 'text-listo-700'}`}>{signed(i.qty)}</span>
               <span className="w-24 text-right tabular-nums text-stone-500">queda {Number(i.stock.toFixed(3))} {i.unit}</span>
             </li>
           ))}

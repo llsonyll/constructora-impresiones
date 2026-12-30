@@ -8,6 +8,8 @@ import { useCarts } from '@/features/pos/useCart'
 import { CAJA_LABEL, cajaOf, saveCajaPref } from '@/lib/caja'
 import ProductImage from '@/components/ProductImage'
 import { money } from '@/lib/format'
+import Aviso from '@/components/Aviso'
+import StockLabel from '@/components/StockLabel'
 
 /**
  * Vista rápida de un producto desde Ubicaciones: foto, stock, precio de venta y dónde está; con
@@ -53,7 +55,7 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
           <h2 className="line-clamp-3 font-semibold leading-snug">{p.name}</h2>
           <p className="text-xs text-stone-500">{p.sku}{p.brand && ` · ${p.brand}`}</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
-            {p.price != null ? money(p.price) : <span className="text-base font-normal text-amber-700">Sin precio</span>}
+            {p.price != null ? money(p.price) : <span className="text-base font-normal text-stone-500">Sin precio</span>}
             <span className="ml-1 text-xs font-normal text-stone-500">/ {p.unit}</span>
           </p>
         </div>
@@ -62,7 +64,7 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-lg bg-stone-50 p-2">
           <dt className="text-xs text-stone-500">Stock</dt>
-          <dd className={`text-lg font-semibold tabular-nums ${p.stock <= p.min_stock ? 'text-red-600' : ''}`}>{p.stock} {p.unit}</dd>
+          <dd className="text-lg font-semibold tabular-nums"><StockLabel product={p} /></dd>
         </div>
         <div className="rounded-lg bg-stone-50 p-2">
           <dt className="text-xs text-stone-500">{here ? 'Aquí (referencial)' : 'Caja'}</dt>
@@ -73,7 +75,7 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
       {p.locations.length > 0 && (
         <div className="flex flex-wrap gap-1 text-xs">
           {p.locations.map(l => (
-            <span key={l.location_id} className={`rounded-full border px-2 py-1 font-mono ${l.location_id === hereLocationId ? 'border-amber-700 bg-amber-50' : ''}`}>
+            <span key={l.location_id} className={`rounded-full border px-2 py-1 font-mono ${l.location_id === hereLocationId ? 'border-marca-700 bg-marca-50' : ''}`}>
               <MapPin className="mr-0.5 inline size-3 align-[-0.1em]" />{l.code}{l.is_primary && ' ★'}
             </span>
           ))}
@@ -91,27 +93,27 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
               <button onClick={() => setQty(q => q + 1)} className="grid size-11 place-items-center text-lg" aria-label="Más">+</button>
             </div>
             <button onClick={addToTicket} disabled={!(qty > 0)}
-                    className="min-h-11 flex-1 rounded-lg bg-amber-700 px-3 font-medium text-white disabled:opacity-40">
+                    className="min-h-11 flex-1 rounded-lg bg-marca-700 px-3 font-medium text-white disabled:opacity-40">
               Agregar {money(qty * p.price!)}
             </button>
           </div>
           {added != null ? (
-            <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg bg-green-50 p-2 text-sm text-green-900">
+            <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg bg-listo-50 p-2 text-sm text-listo-900">
               <span className="min-w-0 flex-1">✓ +{added} al ticket de {CAJA_LABEL[caja]} ({inTicket} en total)</span>
-              <button onClick={undo} className="min-h-11 rounded border border-green-700/30 bg-white px-3">Deshacer</button>
-              <button onClick={() => navigate('/ventas')} className="min-h-11 rounded bg-green-700 px-3 text-white">Ver ticket</button>
+              <button onClick={undo} className="min-h-11 rounded border border-listo-700/30 bg-white px-3">Deshacer</button>
+              <button onClick={() => navigate('/ventas')} className="min-h-11 rounded bg-listo-700 px-3 text-white">Ver ticket</button>
             </div>
           ) : (
             <p className="text-xs text-stone-500">
               Va al ticket de <b>{CAJA_LABEL[caja]}</b>{inTicket > 0 && ` · ya hay ${inTicket} en el ticket`}
-              {p.track_stock && qty > p.stock && <span className="text-amber-700"> · supera el stock</span>}
+              {p.track_stock && qty > p.stock && <span className="font-semibold text-stone-900"> · supera el stock</span>}
             </p>
           )}
         </div>
       ) : (
-        <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+        <Aviso>
           {p.price == null ? 'Sin precio de venta: ponle precio en Inventario para poder venderlo.' : 'Producto inactivo: no se vende en el POS.'}
-        </p>
+        </Aviso>
       ))}
     </Sheet>
   )

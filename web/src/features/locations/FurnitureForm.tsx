@@ -103,7 +103,7 @@ export default function FurnitureForm({ furniture, body, locations, productCount
           </select>
         </label>
 
-        <div className={`col-span-2 space-y-1 rounded-lg p-2 text-sm ${!valid ? 'bg-red-50 text-red-700' : blocked.length ? 'bg-amber-50 text-amber-900' : 'bg-stone-100'}`}>
+        <div className={`col-span-2 space-y-1 rounded-lg p-2 text-sm ${!valid ? 'bg-red-50 text-red-700' : blocked.length ? 'border border-aviso-600 bg-aviso-100 text-aviso-900' : 'bg-stone-100'}`}>
           {!valid ? <p>Revisa los datos: el código del mueble es una letra y un número (E7) y los niveles van de 1 a 30.</p> : <>
             <p>Quedará: <span className="font-mono">{codes.length > 6 ? `${codes.slice(0, 3).join(', ')} … ${codes.at(-1)}` : codes.join(', ')}</span> ({codes.length})</p>
             {removed.length > 0 && <p>Se quitan: <span className="font-mono">{removed.map(l => l.code).join(', ')}</span></p>}
@@ -119,7 +119,7 @@ export default function FurnitureForm({ furniture, body, locations, productCount
           )}
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
           <button disabled={reshape.isPending || !valid || blocked.length > 0 || unchanged}
-                  className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+                  className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
             {reshape.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

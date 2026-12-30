@@ -49,11 +49,11 @@ export default function ProductLocations({ product, received, className = 'mt-6 
           <div className="flex items-center gap-2">
             <button onClick={() => !l.is_primary && run({ op: 'primary', productId: product.id, locationId: l.location_id })}
                     aria-pressed={l.is_primary} aria-label={l.is_primary ? `${l.code} es la principal` : `Marcar ${l.code} como principal`}
-                    className={`grid size-11 shrink-0 place-items-center text-xl ${l.is_primary ? 'text-amber-600' : 'text-stone-300'}`}>★</button>
+                    className={`grid size-11 shrink-0 place-items-center text-xl ${l.is_primary ? 'text-marca-700' : 'text-stone-300'}`}>★</button>
             <span className="flex-1 font-mono font-medium">{l.code}</span>
             {received && !received.placed && (
               <button onClick={() => placeHere(l.location_id, l.qty)} disabled={mut.isPending}
-                      className="min-h-11 shrink-0 rounded border border-amber-300 bg-amber-50 px-2 text-xs text-amber-900 disabled:opacity-50">
+                      className="min-h-11 shrink-0 rounded border border-marca-300 bg-marca-50 px-2 text-xs text-marca-900 disabled:opacity-50">
                 +{received.qty} aquí
               </button>
             )}
@@ -68,12 +68,12 @@ export default function ProductLocations({ product, received, className = 'mt-6 
                    className="min-h-11 w-20 rounded border px-2 text-right text-base tabular-nums sm:text-sm" />
             <button onClick={() => { setMoving(moving === l.location_id ? null : l.location_id); setMoveQty(l.qty ? String(l.qty) : '') }}
                     aria-expanded={moving === l.location_id} aria-label={`Mover desde ${l.code}`}
-                    className="min-h-11 shrink-0 px-1 text-xs text-amber-800 underline">Mover</button>
+                    className="min-h-11 shrink-0 px-1 text-xs text-marca-800 underline">Mover</button>
             <button onClick={() => run({ op: 'remove', productId: product.id, locationId: l.location_id })}
                     aria-label={`Quitar ${l.code}`} className="grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
           </div>
           {moving === l.location_id && (
-            <div className="mb-2 space-y-1 rounded-lg bg-amber-50 p-2">
+            <div className="mb-2 space-y-1 rounded-lg bg-marca-50 p-2">
               <div className="flex items-center gap-2 text-sm">
                 <span>Mover</span>
                 <input inputMode="decimal" value={moveQty} onChange={e => setMoveQty(e.target.value)} aria-label={`Cantidad a mover desde ${l.code}`}

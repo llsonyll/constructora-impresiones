@@ -4,6 +4,7 @@ import Sheet from '@/components/Sheet'
 import type { Location } from '@/types/domain'
 import { friendlyLocationError, useInsertLevel, useSwapLevels } from './api'
 import { levelChanges, newLevelCodes, slotsOf, type LevelOp } from './levels'
+import Aviso from '@/components/Aviso'
 
 const input = 'min-h-11 w-full rounded-lg border px-2 text-base'
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -91,18 +92,18 @@ export default function LevelSheet({ furniture, body, level, locations, productC
           )}
 
           {changes.length > 0 ? (
-            <div className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+            <Aviso>
               <p className="font-medium">Cambian {changes.length} código{changes.length === 1 ? '' : 's'}: reemplaza sus etiquetas en el mueble.</p>
               <ul className="mt-1 max-h-48 overflow-y-auto font-mono text-xs">
                 {changes.map(c => <li key={c.from}>{c.from} → {c.to}</li>)}
               </ul>
-            </div>
-          ) : <p className="rounded-lg bg-green-50 p-2 text-sm text-green-800">Ningún código existente cambia.</p>}
+            </Aviso>
+          ) : <p className="rounded-lg bg-listo-50 p-2 text-sm text-listo-800">Ningún código existente cambia.</p>}
 
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <button onClick={() => { setOp(null); setError('') }} disabled={pending} className="min-h-11 rounded-lg border px-4 text-sm">Atrás</button>
-            <button onClick={() => void confirm()} disabled={pending} className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+            <button onClick={() => void confirm()} disabled={pending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
               {pending ? 'Guardando…' : 'Confirmar'}
             </button>
           </div>

@@ -10,6 +10,7 @@ import type { CartLine } from '@/types/domain'
 import {
   RETURN_WINDOW_DAYS, type ReturnLine, type ReturnableSale, daysSince, remaining, returnLines, returnedValue,
 } from './returns'
+import Aviso from '@/components/Aviso'
 
 const when = (iso: string) => {
   const d = daysSince(iso)
@@ -78,7 +79,7 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
         <h2 className="flex-1 text-lg font-semibold"><Undo2 className="mr-1 inline size-5 align-[-0.2em]" />Cambio o devolución</h2>
       </div>
 
-      {!online && <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">Necesitas internet para buscar la venta.</p>}
+      {!online && <Aviso>Necesitas internet para buscar la venta.</Aviso>}
 
       {!sale && online && (
         <>
@@ -94,7 +95,7 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
           <ul className="max-h-[55vh] divide-y overflow-y-auto rounded-lg border">
             {results.data?.map(s => (
               <li key={s.id}>
-                <button onClick={() => open(s)} className="w-full p-3 text-left hover:bg-amber-50">
+                <button onClick={() => open(s)} className="w-full p-3 text-left hover:bg-stone-100">
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono font-semibold">#{s.number}</span>
                     <span className="min-w-0 flex-1 truncate text-sm text-stone-500">
@@ -149,7 +150,7 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
             Luego agrega lo que se lleva y cobra la diferencia. Si no se lleva nada, es una devolución de dinero (solo administrador).
           </p>
           <button onClick={() => onAdd(sale, lines)} disabled={!lines.length && !current.some(l => l.returns_item_id != null)}
-                  className="flex min-h-12 w-full items-center justify-between rounded-lg bg-rose-700 px-4 font-medium text-white disabled:opacity-40">
+                  className="flex min-h-12 w-full items-center justify-between rounded-lg bg-red-700 px-4 font-medium text-white disabled:opacity-40">
             <span>{lines.length ? 'Pasar al ticket' : 'Quitar lo devuelto del ticket'}</span>
             {lines.length > 0 && <span className="tabular-nums">−{money(value)}</span>}
           </button>

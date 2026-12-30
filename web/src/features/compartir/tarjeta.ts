@@ -32,12 +32,12 @@ export interface Tarjeta {
   pie: string
 }
 
-/** Colores de la imagen (Tailwind: stone, amber, sky, green, red); validados para daltonismo sobre blanco. */
+/** Colores de la imagen (los de index.css: marca, cajas, listo; más stone y red). Un lienzo no lee clases: van en hex. */
 export const COLOR = {
-  marca: '#92400e',          // amber-800, la barra de la app
+  marca: '#115e59',          // marca-800
   barra: '#57534e',          // stone-600: una sola serie (medios de pago)
-  ferreteria: '#b45309',     // amber-700
-  copias: '#0369a1',         // sky-700
+  ferreteria: '#b45309',     // ferreteria-700
+  copias: '#4338ca',         // copias-700
 } as const
 
 const pct = (f: number) => `${Math.round(f * 100)}%`

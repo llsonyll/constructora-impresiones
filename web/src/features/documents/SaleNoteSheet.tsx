@@ -37,7 +37,7 @@ export default function SaleNoteSheet({ sale, onClose }: {
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-          <button disabled={create.isPending} className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={create.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
             {create.isPending ? 'Emitiendo…' : 'Emitir nota'}
           </button>
         </div>

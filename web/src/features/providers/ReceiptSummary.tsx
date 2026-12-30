@@ -89,7 +89,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-lg bg-green-50 p-3 text-sm text-green-900">
+      <div className="rounded-lg bg-listo-50 p-3 text-sm text-listo-900">
         {reopened
           ? <>Revisión de lo recibido en esta orden ({lines.length} producto{lines.length === 1 ? '' : 's'}): stock y precios actuales.</>
           : <>✓ Mercadería recibida: entró el stock de {lines.length} producto{lines.length === 1 ? '' : 's'} y se actualizaron los costos.</>}
@@ -101,7 +101,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
           <p>¿Dónde guardaste lo que llegó? Suma lo recibido a la cantidad de la ubicación, de toda la orden a la vez:</p>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => placeAll('principal')} disabled={move.isPending}
-                    className="min-h-11 flex-1 rounded-lg border border-amber-300 bg-amber-50 px-3 text-amber-900 disabled:opacity-50">
+                    className="min-h-11 flex-1 rounded-lg border border-marca-300 bg-marca-50 px-3 text-marca-900 disabled:opacity-50">
               Cada uno a su ubicación <span className="text-xs">(sin ubicación → {depot.code})</span>
             </button>
             <button onClick={() => placeAll('deposito')} disabled={move.isPending}
@@ -110,7 +110,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
           <p className="text-xs text-stone-500">O producto por producto, tocando su ubicación abajo.</p>
         </div>
       )}
-      {placeMsg && <p role="status" className={`rounded-lg p-2 text-sm ${placeMsg.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>{placeMsg.text}</p>}
+      {placeMsg && <p role="status" className={`rounded-lg p-2 text-sm ${placeMsg.ok ? 'bg-listo-50 text-listo-800' : 'bg-red-50 text-red-700'}`}>{placeMsg.text}</p>}
       <ul className="divide-y rounded-lg bg-white shadow">
         {sorted.map(l => {
           const price = priceOf(l)
@@ -124,7 +124,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
           const draftPrice = Number((draft ?? '').replace(',', '.'))
           const draftMargin = draftPrice > 0 ? margin(draftPrice, l.new_cost) : null
           return (
-            <li key={l.product_id} className={`space-y-2 p-3 ${warn ? 'bg-amber-50' : ''}`}>
+            <li key={l.product_id} className={`space-y-2 p-3 ${warn ? 'bg-aviso-50' : ''}`}>
               <div className="flex gap-2">
                 <button onClick={() => p && setDetail(l.product_id)} disabled={!p} aria-label={`Foto y detalle de ${l.name}`}
                         className="size-12 shrink-0 overflow-hidden rounded-lg">
@@ -135,7 +135,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
                   <div className="text-xs text-stone-500">
                     +{Number(l.qty)} {l.unit} · stock {Number(l.stock)} · costo{' '}
                     {changed && <><s>{money(l.old_cost!)}</s> → </>}
-                    <span className={changed ? (l.new_cost > l.old_cost! ? 'text-red-600' : 'text-green-700') : ''}>{money(l.new_cost)}</span>
+                    <span className={changed ? (l.new_cost > l.old_cost! ? 'text-red-600' : 'text-listo-700') : ''}>{money(l.new_cost)}</span>
                     {l.old_cost == null && ' (nuevo)'}
                   </div>
                   {p && <PlacementLine product={p} placed={placed.has(l.product_id)} onOpen={() => setDetail(l.product_id)} />}
@@ -152,7 +152,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
                     )}
                   <div className={`text-xs ${m != null && m >= LOW_MARGIN ? 'text-stone-500' : 'font-medium text-red-600'}`}>
                     {m != null ? `margen ${pct(m)}` : '—'}
-                    {saved[l.product_id] != null && <span className="ml-1 text-green-700">✓</span>}
+                    {saved[l.product_id] != null && <span className="ml-1 text-listo-700">✓</span>}
                   </div>
                 </div>
               </div>
@@ -176,7 +176,7 @@ export default function ReceiptSummary({ lines, onDone, reopened = false }: {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         {pending.length > 0 && (
-          <button onClick={savePrices} disabled={patch.isPending} className="min-h-11 rounded bg-amber-700 px-4 text-sm text-white disabled:opacity-50">
+          <button onClick={savePrices} disabled={patch.isPending} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
             {patch.isPending ? 'Guardando…' : `Guardar ${pending.length} precio${pending.length === 1 ? '' : 's'}`}
           </button>
         )}
@@ -203,11 +203,11 @@ function PlacementLine({ product: p, placed, onOpen }: { product: InventoryProdu
   const none = p.locations.length === 0
   return (
     <button onClick={onOpen}
-            className={`mt-1 flex min-h-9 max-w-full items-center gap-1.5 rounded border px-2 text-xs ${none ? 'border-amber-300 bg-amber-50 text-amber-900' : 'bg-white text-stone-700'}`}>
+            className={`mt-1 flex min-h-9 max-w-full items-center gap-1.5 rounded border px-2 text-xs ${none ? 'border-marca-300 bg-marca-50 text-marca-900' : 'bg-white text-stone-700'}`}>
       <MapPin className="size-3.5 shrink-0" aria-hidden />
       <span className="truncate">
         {none ? 'Ubicar' : p.locations.map(l => l.code).join(' · ')}
-        {placed && <span className="ml-1 text-green-700">✓</span>}
+        {placed && <span className="ml-1 text-listo-700">✓</span>}
       </span>
       {p.notes && <StickyNote className="size-3.5 shrink-0 text-stone-500" aria-label="Tiene notas" />}
       {!p.image_path && <Camera className="size-3.5 shrink-0 text-stone-400" aria-label="Sin foto" />}

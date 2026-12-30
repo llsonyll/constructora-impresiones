@@ -173,7 +173,7 @@ export default function LocationForm({ location, defaultFurniture, productCount,
               )}
             </>
           )}
-          <button disabled={busy || !valid} className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={busy || !valid} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
             {busy ? 'Guardando…' : location ? 'Guardar' : 'Crear'}
           </button>
         </div>

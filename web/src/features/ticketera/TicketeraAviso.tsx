@@ -23,7 +23,7 @@ export default function TicketeraAviso({ className }: { className?: string }) {
     )
   }
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs text-green-800', className)}
+    <span className={cn('inline-flex items-center gap-1 rounded-full bg-listo-50 px-2 py-0.5 text-xs text-listo-800', className)}
           title={estado.ultimoImpreso ? `Último: ${estado.ultimoImpreso.titulo}` : 'Ticketera lista'}>
       <Printer className="size-3.5" aria-hidden />
       {estado.imprimiendo || estado.pendientes ? `Imprimiendo${estado.pendientes > 1 ? ` (${estado.pendientes})` : ''}…` : 'Ticketera lista'}

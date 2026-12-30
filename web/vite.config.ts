@@ -17,7 +17,7 @@ export default defineConfig({
         name: 'La Constructora',
         short_name: 'Constructora',
         lang: 'es-PE',
-        theme_color: '#b45309',
+        theme_color: '#fafaf9',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '.',

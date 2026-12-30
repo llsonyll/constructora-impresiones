@@ -5,7 +5,7 @@ import {
 } from './comprobante'
 
 const input = 'min-h-11 w-full min-w-0 rounded-lg border bg-white px-3 py-2 text-base disabled:bg-stone-50 disabled:text-stone-600 sm:text-sm'
-const segment = (on: boolean) => cn('min-h-11 rounded-md text-sm font-medium disabled:opacity-40', on ? 'bg-white text-cyan-800 shadow' : segmentIdle)
+const segment = (on: boolean) => cn('min-h-11 rounded-md text-sm font-medium disabled:opacity-40', on ? 'bg-white text-marca-800 shadow' : segmentIdle)
 
 /**
  * Datos del comprobante que pide el cliente: boleta o factura; sin datos, DNI o RUC (la factura, siempre RUC);

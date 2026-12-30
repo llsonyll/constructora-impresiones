@@ -27,7 +27,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-stone-100 p-4">
+    <div className="grid min-h-dvh place-items-center bg-stone-50 p-4">
       <Toaster position="bottom-center" richColors toastOptions={{ duration: 4000 }} />
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6 shadow">
         <div>
@@ -42,11 +42,11 @@ export default function ResetPasswordPage() {
         <PasswordInput placeholder="Repite la contraseña" value={confirm} autoComplete="new-password" enterKeyHint="go"
                        aria-label="Repite la contraseña" onChange={e => setConfirm(e.target.value)} required />
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-60">
           {busy ? 'Guardando…' : 'Guardar contraseña'}
         </button>
         <button type="button" onClick={() => void signOut()}
-                className="w-full p-2 text-center text-sm text-amber-800 hover:underline">
+                className="w-full p-2 text-center text-sm text-marca-800 hover:underline">
           Cancelar
         </button>
       </form>

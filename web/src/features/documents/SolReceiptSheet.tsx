@@ -22,6 +22,7 @@ import { clienteDe, compararItems, etiquetaComparacion, mismoImporte } from './c
 import { etiquetaComprobante, type Tomado } from './descargas'
 import { MAX_VENTAS, etiquetaVentas, juntarVentas, ventasParaIncluir } from './variasVentas'
 import { CAMPO_CORTO, CAMPO_LABEL, actual, agregarItems, completo, copiado, copiar, leer, marcar, quitarItems, vacio, type Campo, type Paso } from './solProgreso'
+import Aviso from '@/components/Aviso'
 
 async function alPortapapeles(value: string) {
   try { await navigator.clipboard.writeText(value); return true } catch { toast.error('No se pudo copiar'); return false }
@@ -33,17 +34,17 @@ function CopyTile({ label, value, onClick, copiado = false, siguiente = false, g
 }) {
   return (
     <button type="button" onClick={onClick} title={`Copiar ${label.toLowerCase()}`}
-            className={cn('group flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left active:bg-amber-100',
-              siguiente ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-500/30'
-                : copiado ? 'border-emerald-300 bg-emerald-50/60 hover:border-amber-600'
-                : 'border-stone-300 bg-white hover:border-amber-600 hover:bg-amber-50', className)}>
+            className={cn('group flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left active:bg-marca-100',
+              siguiente ? 'border-marca-500 bg-marca-50 ring-2 ring-marca-500/30'
+                : copiado ? 'border-listo-300 bg-listo-50/60 hover:border-marca-600'
+                : 'border-stone-300 bg-white hover:border-marca-600 hover:bg-marca-50', className)}>
       <span className="min-w-0 flex-1">
         <span className="block text-xs text-stone-500">{label}</span>
         <span className={cn('block break-words text-stone-900', mono && 'font-mono', grande ? 'text-xl font-semibold tabular-nums' : 'text-base')}>{value}</span>
       </span>
       {copiado
-        ? <Check className="size-5 shrink-0 text-emerald-600" aria-label="Copiado" />
-        : <Copy className={cn('size-5 shrink-0', siguiente ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-700')} />}
+        ? <Check className="size-5 shrink-0 text-listo-700" aria-label="Copiado" />
+        : <Copy className={cn('size-5 shrink-0', siguiente ? 'text-marca-700' : 'text-stone-400 group-hover:text-marca-700')} />}
     </button>
   )
 }
@@ -59,7 +60,7 @@ function Seccion({ n, titulo, resumen, listo, abierto, onToggle, children }: {
       <button type="button" onClick={onToggle} aria-expanded={abierto}
               className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-stone-100">
         <span className={cn('grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold',
-          listo ? 'bg-emerald-600 text-white' : abierto ? 'bg-amber-700 text-white' : 'bg-stone-200 text-stone-700')}>
+          listo ? 'bg-listo-700 text-white' : abierto ? 'bg-marca-700 text-white' : 'bg-stone-200 text-stone-700')}>
           {listo ? <Check className="size-4" /> : n}
         </span>
         <span className="min-w-0 flex-1">
@@ -79,11 +80,11 @@ function Recibido({ t, sale, varias }: { t: Tomado; sale: DaySale; varias: boole
   const cmp = compararItems(sale.items, c.lineas)
   const totalOk = mismoImporte(c.total, sale.total)
   return (
-    <div className="space-y-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm">
-      <p className="font-medium text-sky-900">🏛️ {etiquetaComprobante(c)} recibida de Descargas</p>
+    <div className="space-y-1 rounded-lg border border-marca-200 bg-marca-50 px-3 py-2 text-sm">
+      <p className="font-medium text-marca-900">🏛️ {etiquetaComprobante(c)} recibida de Descargas</p>
       <p className="text-xs text-stone-600">{money(c.total)} · {c.lineas.length} ítem(s) · {etiquetaComparacion(cmp)}</p>
-      {!totalOk && <p className="text-amber-700">El total del comprobante ({money(c.total)}) no es el de {varias ? 'las ventas' : 'la venta'} ({money(sale.total)}): revise antes de registrar{!varias && c.total > sale.total ? ', o incluya arriba la otra venta que cubre' : ''}.</p>}
-      {totalOk && !cmp.coinciden && <p className="text-amber-700">Los ítems no se parecen a los de la venta: revise antes de registrar.</p>}
+      {!totalOk && <Aviso>El total del comprobante ({money(c.total)}) no es el de {varias ? 'las ventas' : 'la venta'} ({money(sale.total)}): revise antes de registrar{!varias && c.total > sale.total ? ', o incluya arriba la otra venta que cubre' : ''}.</Aviso>}
+      {totalOk && !cmp.coinciden && <Aviso>Los ítems no se parecen a los de la venta: revise antes de registrar.</Aviso>}
     </div>
   )
 }
@@ -124,7 +125,7 @@ function IncluirVenta({ sale, incluidas, ayuda, ocupado = false, onIncluir }: {
                 {opciones.map(v => (
                   <li key={v.id}>
                     <button type="button" disabled={ocupado} onClick={() => { setAbierto(false); onIncluir(v) }}
-                            className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left hover:bg-amber-50 disabled:opacity-50">
+                            className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left hover:bg-stone-100 disabled:opacity-50">
                       <span className="min-w-0">
                         <span className="font-medium">Venta #{v.number} · {new Date(v.sold_at).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
                         {v.customer_name && <span className="text-stone-500"> · {v.customer_name}</span>}
@@ -525,13 +526,13 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     : [doc ? `DNI ${doc}` : 'Sin cliente', name.trim()].filter(Boolean).join(' · ')
   const toggle = (e: Etapa) => setEtapa(a => (a === e ? null : e))
   const sigEtapa: Etapa = itemsListos || n === 0 || etapa === 'items' ? 'registro' : 'items'
-  const primario = 'flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-amber-700 px-4 text-sm font-medium text-white hover:bg-amber-800 active:bg-amber-900 disabled:opacity-50'
-  const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-white text-stone-500 hover:border-amber-600 hover:bg-amber-50 hover:text-amber-700 active:bg-amber-100 disabled:opacity-40'
+  const primario = 'flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white hover:bg-marca-800 active:bg-marca-900 disabled:opacity-50'
+  const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-white text-stone-500 hover:border-marca-600 hover:bg-marca-50 hover:text-marca-700 active:bg-marca-100 disabled:opacity-40'
 
   return (
     <Sheet onClose={() => { if (!emitir.isPending) onClose() }} label={mode === 'api' ? `${RECEIPT_LABEL[type]} electrónica` : `${RECEIPT_LABEL[type]} de SOL`} className="space-y-3 sm:max-w-md" dismissible={!emitir.isPending}>
       <div onDragOver={e => { if (descargas.disponible && mode === 'sol') { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
-           className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-amber-600' : ''}`}>
+           className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-marca-600' : ''}`}>
       {/* Cabecera fija: qué venta es y cuánto falta. */}
       <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-stone-200 bg-background px-4 pb-3 sm:-top-4 sm:-mt-4 sm:pt-4">
         <div className="flex items-baseline justify-between gap-2">
@@ -560,7 +561,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             <Zap className="size-3.5" />API
             <span className={cn('size-1.5 rounded-full shrink-0',
               apiStatusLoading ? 'animate-pulse bg-stone-400'
-              : apiActivo ? 'bg-emerald-500'
+              : apiActivo ? 'bg-listo-700'
               : 'bg-red-500')} />
           </button>
         </div>
@@ -568,18 +569,18 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           <div>
             <div className="flex justify-between text-xs">
               <span className="text-stone-600">Ítems registrados en SOL</span>
-              <span className={cn('font-semibold tabular-nums', itemsListos && 'text-emerald-700')}>{hechosN} de {n}</span>
+              <span className={cn('font-semibold tabular-nums', itemsListos && 'text-listo-700')}>{hechosN} de {n}</span>
             </div>
             <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-label="Ítems registrados en SOL"
                  aria-valuemin={0} aria-valuemax={n} aria-valuenow={hechosN}>
-              <div className={cn('h-full rounded-full transition-[width]', itemsListos ? 'bg-emerald-600' : 'bg-amber-600')}
+              <div className={cn('h-full rounded-full transition-[width]', itemsListos ? 'bg-listo-700' : 'bg-marca-700')}
                    style={{ width: `${(hechosN / n) * 100}%` }} />
             </div>
           </div>
         )}
       </div>
       {request && (
-        <p className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-900">
+        <p className="rounded-lg border border-marca-200 bg-marca-50 px-3 py-2 text-sm text-marca-900">
           🧾 Pedido en caja: {describeReceipt({ receipt_type: request.receipt_type, customer_doc: request.customer_doc, customer_name: request.person })}
           {request.phone && <span className="block text-xs">💬 Enviar al WhatsApp {fmtPhone(request.phone)}</span>}
         </p>
@@ -604,12 +605,12 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
       <form onSubmit={onSubmit} className="space-y-3">
         {/* ── Modo API: solo muestra cliente + botón emitir ── */}
         {mode === 'api' && apiResult && (
-          <div className="space-y-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <div className="space-y-3 rounded-xl border border-listo-300 bg-listo-50 p-4">
             <div className="flex items-start gap-3">
-              <CircleCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+              <CircleCheck className="mt-0.5 size-5 shrink-0 text-listo-700" />
               <div className="min-w-0">
-                <p className="font-semibold text-emerald-900">{apiResult.numero_completo} emitida</p>
-                <p className="text-sm text-emerald-700">{money(sale.total)} · enviada a SUNAT</p>
+                <p className="font-semibold text-listo-900">{apiResult.numero_completo} emitida</p>
+                <p className="text-sm text-listo-700">{money(sale.total)} · enviada a SUNAT</p>
                 {apiResult.sunat_codigo && (
                   <p className="mt-1 text-xs text-stone-500">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
                 )}
@@ -617,11 +618,11 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => void openPdf(apiResult.document_id, 'ticket80')}
-                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-white px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
                 <Printer className="size-4" />Imprimir voucher
               </button>
               <button type="button" onClick={() => void openPdf(apiResult.document_id, 'a4')}
-                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-white px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
                 Ver PDF
               </button>
             </div>
@@ -641,7 +642,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           )
         )}
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
-                 resumen={type === 'factura' && !clienteListo ? <span className="text-amber-700">{resumenCliente}</span> : resumenCliente}
+                 resumen={type === 'factura' && !clienteListo ? <span className="font-medium text-stone-700">{resumenCliente}</span> : resumenCliente}
                  abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
           {mode === 'sol' && (
             <p className="text-xs text-stone-600">
@@ -667,7 +668,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               <Copy className="size-5" />
             </button>
           </div>
-          {warning && <p className="text-sm text-amber-700">{warning}</p>}
+          {warning && <Aviso>{warning}</Aviso>}
         </Seccion>
 
         {mode === 'sol' && <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
@@ -685,12 +686,12 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               return (
                 <li key={i} ref={el => { itemRefs.current[i] = el }}
                     className={cn('scroll-mt-32 scroll-mb-24 rounded-xl border-2',
-                      hecho ? 'border-emerald-500 bg-emerald-50' : esCur ? 'border-amber-500 bg-white shadow-md' : 'border-stone-200 bg-white')}>
+                      hecho ? 'border-listo-700 bg-listo-50' : esCur ? 'border-marca-500 bg-white shadow-md' : 'border-stone-200 bg-white')}>
                   {hecho && !expandidos.includes(i) ? (
                     <button type="button" onClick={() => setExpandidos(e => [...e, i])}
-                            className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-emerald-100">
-                      <CircleCheck className="size-5 shrink-0 text-emerald-600" aria-label="Registrado" />
-                      <span className="shrink-0 font-semibold text-emerald-800">{i + 1}.</span>
+                            className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-listo-100">
+                      <CircleCheck className="size-5 shrink-0 text-listo-700" aria-label="Registrado" />
+                      <span className="shrink-0 font-semibold text-listo-800">{i + 1}.</span>
                       <span className="min-w-0 flex-1 truncate text-stone-700">{it.description}</span>
                       <span className="shrink-0 font-mono text-xs text-stone-600">{it.qty} × {valorUnit(i)}</span>
                     </button>
@@ -698,8 +699,8 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                     <div className="space-y-2 p-3">
                       <div className="flex items-center gap-2 text-sm">
                         <span className={cn('grid size-7 shrink-0 place-items-center rounded-full font-semibold',
-                          hecho ? 'bg-emerald-600 text-white' : esCur ? 'bg-amber-700 text-white' : 'bg-stone-200 text-stone-700')}>{i + 1}</span>
-                        <span className={cn('flex-1 font-medium', hecho ? 'text-emerald-800' : esCur ? 'text-amber-800' : 'text-stone-500')}>
+                          hecho ? 'bg-listo-700 text-white' : esCur ? 'bg-marca-700 text-white' : 'bg-stone-200 text-stone-700')}>{i + 1}</span>
+                        <span className={cn('flex-1 font-medium', hecho ? 'text-listo-800' : esCur ? 'text-marca-800' : 'text-stone-500')}>
                           {hecho ? 'Registrado en SOL' : esCur ? 'Siguiente' : 'Pendiente'}
                         </span>
                         {hecho ? (
@@ -769,7 +770,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                   <button key={c.token} type="button" onClick={() => void usar(c.token)}
                           className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left">
                     <span>{etiquetaComprobante(c)} · {c.fecha.split('-').reverse().slice(0, 2).join('/')}</span>
-                    <span className={mismoImporte(c.total, venta.total) ? 'font-medium text-emerald-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
+                    <span className={mismoImporte(c.total, venta.total) ? 'font-medium text-listo-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
                   </button>
                 ))}
             </div>

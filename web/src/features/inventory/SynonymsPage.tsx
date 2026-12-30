@@ -7,6 +7,7 @@ import { useProductMatcher } from '@/hooks/use-product-search'
 import { normalize, rankBy } from '@/lib/search'
 import type { SynonymRow } from '@/types/domain'
 import { friendlyError, useDeleteSynonym, useInventory, useSaveSynonym, useSynonyms } from './api'
+import Aviso from '@/components/Aviso'
 
 /** "cintillo, Precinto ,cintillo" → ["cintillo", "precinto"] (sin repetidos aunque cambien tildes o mayúsculas). */
 function parseTerms(text: string) {
@@ -37,7 +38,7 @@ export default function SynonymsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Sinónimos de búsqueda" back="/inventario" backLabel="Inventario">
-        <button onClick={() => setEditing('new')} className="min-h-11 rounded-lg bg-amber-700 px-3 text-sm text-white">+ Grupo</button>
+        <button onClick={() => setEditing('new')} className="min-h-11 rounded-lg bg-marca-700 px-3 text-sm text-white">+ Grupo</button>
       </PageHeader>
       <p className="text-sm text-stone-600">
         Palabras que significan lo mismo al buscar productos: buscar una encuentra las demás (por ejemplo, «cintillo» encuentra
@@ -58,7 +59,7 @@ export default function SynonymsPage() {
       <ul className="divide-y rounded-lg bg-white shadow">
         {shown.map(g => (
           <li key={g.id}>
-            <button onClick={() => setEditing(g)} className="flex w-full flex-wrap gap-1.5 p-3 text-left hover:bg-amber-50">
+            <button onClick={() => setEditing(g)} className="flex w-full flex-wrap gap-1.5 p-3 text-left hover:bg-stone-100">
               {g.terms.map(t => <span key={t} className="rounded-full bg-stone-100 px-2.5 py-1 text-sm">{t}</span>)}
             </button>
           </li>
@@ -133,13 +134,13 @@ function SynonymSheet({ group, all, onClose }: { group: SynonymRow | null; all: 
         </label>
         {terms.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {terms.map(t => <span key={t} className="rounded-full bg-amber-50 px-2.5 py-1 text-sm text-amber-900">{t}</span>)}
+            {terms.map(t => <span key={t} className="rounded-full bg-marca-50 px-2.5 py-1 text-sm text-marca-900">{t}</span>)}
           </div>
         )}
         {elsewhere.length > 0 && (
-          <p className="text-sm text-amber-700">
+          <Aviso>
             {elsewhere.map(t => `«${t}»`).join(', ')} también está{elsewhere.length > 1 ? 'n' : ''} en otro grupo: al buscarla{elsewhere.length > 1 ? 's' : ''} saldrán los dos.
-          </p>
+          </Aviso>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
@@ -148,7 +149,7 @@ function SynonymSheet({ group, all, onClose }: { group: SynonymRow | null; all: 
                     className="mr-auto min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700 disabled:opacity-50">Eliminar</button>
           )}
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

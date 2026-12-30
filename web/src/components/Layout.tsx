@@ -72,7 +72,7 @@ export default function Layout() {
     const a = alerts[to]
     return a && a.count > 0 && (
       <span className={cn('ml-1 inline-grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-5 text-white',
-                          a.red ? 'bg-red-600' : 'bg-amber-600', className)}
+                          a.red ? 'bg-red-600' : 'bg-marca-700', className)}
             aria-label={`${a.count} pendientes`}>{a.count}</span>
     )
   }
@@ -82,13 +82,13 @@ export default function Layout() {
   return (
     // --nav-h: alto de las pestañas inferiores; las barras flotantes (bottom-safe-*) se ponen encima.
     // print: solo el contenido (p. ej. una cotización), sin barras ni fondo.
-    <div className={cn('min-h-dvh bg-stone-100 print:min-h-0 print:bg-white', showTabs && '[--nav-h:3.5rem] md:[--nav-h:0px]')}>
-      {/* Celular: sin barra superior; solo el color de la marca detrás de la hora y el notch. */}
-      <div aria-hidden className="sticky top-0 z-10 h-[env(safe-area-inset-top)] bg-amber-800 md:hidden print:hidden" />
+    <div className={cn('min-h-dvh bg-stone-50 print:min-h-0 print:bg-white', showTabs && '[--nav-h:3.5rem] md:[--nav-h:0px]')}>
+      {/* Celular: sin barra superior; solo una franja del color del fondo detrás de la hora y el notch. */}
+      <div aria-hidden className="sticky top-0 z-10 h-[env(safe-area-inset-top)] bg-stone-50 md:hidden print:hidden" />
 
       {/* Escritorio: barra lateral. En tablet solo íconos (el POS necesita el ancho); desde lg, con nombres. */}
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-[var(--side-w)] flex-col bg-amber-800 pt-safe text-white max-md:hidden print:hidden">
-        <div className="flex h-14 shrink-0 items-center justify-center font-semibold lg:justify-start lg:px-4" title="La Constructora">
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-[var(--side-w)] flex-col border-r bg-white pt-safe text-stone-700 max-md:hidden print:hidden">
+        <div className="flex h-14 shrink-0 items-center justify-center font-bold text-marca-800 lg:justify-start lg:px-4" title="La Constructora">
           <span className="lg:hidden">LC</span><span className="max-lg:hidden">La Constructora</span>
         </div>
         <nav aria-label="Secciones" className="flex-1 space-y-0.5 overflow-y-auto px-2">
@@ -97,7 +97,7 @@ export default function Layout() {
             return (
               <Link key={s.to} to={s.to} aria-current={active ? 'page' : undefined} title={s.label}
                     className={cn('relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm max-lg:justify-center',
-                                  active ? 'bg-white/15 font-semibold' : 'opacity-80 hover:bg-white/10 hover:opacity-100')}>
+                                  active ? 'bg-marca-100 font-semibold text-marca-800' : 'hover:bg-stone-100 hover:text-stone-900')}>
                 <s.icon className="size-5 shrink-0" strokeWidth={active ? 2.25 : 1.75} />
                 <span className="flex-1 max-lg:sr-only">{s.label}</span>
                 {badge(s.to, 'max-lg:absolute max-lg:top-0.5 max-lg:right-0.5')}
@@ -105,11 +105,11 @@ export default function Layout() {
             )
           })}
         </nav>
-        <div className="border-t border-white/15 p-2">
+        <div className="border-t p-2">
           <div className="truncate px-3 pt-1 text-sm max-lg:hidden">{profile?.full_name}</div>
-          <div className="px-3 pb-1 text-xs opacity-70 max-lg:hidden">{profile && ROLE_LABEL[profile.role]}</div>
+          <div className="px-3 pb-1 text-xs text-stone-500 max-lg:hidden">{profile && ROLE_LABEL[profile.role]}</div>
           <button onClick={() => signOut()} title="Salir"
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm opacity-80 hover:bg-white/10 hover:opacity-100 max-lg:justify-center">
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm hover:bg-stone-100 hover:text-stone-900 max-lg:justify-center">
             <LogOut className="size-5 shrink-0" /><span className="max-lg:sr-only">Salir</span>
           </button>
         </div>
@@ -130,7 +130,7 @@ export default function Layout() {
                 <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">
                   Reintentar
                 </button>
-                <a href="#/" className="rounded-lg bg-amber-800 px-4 py-2 text-sm font-medium text-white">
+                <a href="#/" className="rounded-lg bg-marca-800 px-4 py-2 text-sm font-medium text-white">
                   Ir al inicio
                 </a>
               </div>
@@ -147,18 +147,18 @@ export default function Layout() {
             const active = current === t
             return (
               <Link key={t.to} to={t.to} aria-current={active ? 'page' : undefined}
-                    className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px]', active ? 'font-semibold text-amber-800' : 'text-stone-500')}>
-                <t.icon className="size-6" strokeWidth={active ? 2.25 : 1.75} />{t.label}
+                    className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px]', active ? 'font-semibold text-marca-800' : 'text-stone-500')}>
+                <span className={cn('grid h-7 w-12 place-items-center rounded-full', active && 'bg-marca-100')}><t.icon className="size-5.5" strokeWidth={active ? 2.25 : 1.75} /></span>{t.label}
               </Link>
             )
           })}
           <button onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
                   className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px]',
-                                current && more.includes(current) ? 'font-semibold text-amber-800' : 'text-stone-500')}>
-            <span className="relative">
-              <Ellipsis className="size-6" />
+                                current && more.includes(current) ? 'font-semibold text-marca-800' : 'text-stone-500')}>
+            <span className={cn('relative grid h-7 w-12 place-items-center rounded-full', current && more.includes(current) && 'bg-marca-100')}>
+              <Ellipsis className="size-5.5" />
               {moreAlerts.length > 0 && (
-                <span aria-hidden className={cn('absolute -right-1 -top-0.5 size-2.5 rounded-full ring-2 ring-white', moreAlerts.some(a => a.red) ? 'bg-red-600' : 'bg-amber-600')} />
+                <span aria-hidden className={cn('absolute right-2 top-0 size-2.5 rounded-full ring-2 ring-white', moreAlerts.some(a => a.red) ? 'bg-red-600' : 'bg-marca-700')} />
               )}
             </span>Más
           </button>

@@ -117,7 +117,7 @@ export default function EventSheet({ event, defaults, onClose }: Props) {
               return (
                 <button key={k} type="button" onClick={() => pickKind(k)} aria-pressed={f.kind === k}
                         className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-2 text-left text-sm',
-                                      f.kind === k ? `${K.soft} ${K.text} border-current font-medium` : neutralIdle)}>
+                                      f.kind === k ? 'border-marca-700 bg-marca-100 font-medium text-marca-800' : neutralIdle)}>
                   <K.icon className="size-4 shrink-0" />{K.short}
                 </button>
               )
@@ -187,7 +187,7 @@ export default function EventSheet({ event, defaults, onClose }: Props) {
           {canDelete && (
             <button type="button" onClick={onDelete} disabled={del.isPending} className="min-h-12 rounded-lg border px-4 text-red-700">Eliminar</button>
           )}
-          <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-amber-700 font-medium text-white disabled:opacity-60">
+          <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-marca-700 font-medium text-white disabled:opacity-60">
             {save.isPending ? 'Guardando…' : event ? 'Guardar cambios' : 'Agregar a la agenda'}
           </button>
         </div>

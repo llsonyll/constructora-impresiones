@@ -87,7 +87,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-stone-100 p-4">
+    <div className="grid min-h-dvh place-items-center bg-stone-50 p-4">
       <Toaster position="bottom-center" richColors toastOptions={{ duration: 4000 }} />
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6 shadow">
         <div>
@@ -123,22 +123,22 @@ export default function LoginPage() {
         </>)}
 
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+        {notice && <p role="status" className="rounded-lg bg-listo-50 p-3 text-sm text-listo-800">{notice}</p>}
 
-        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-60">
           {busy ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'signup' ? 'Crear cuenta' : 'Enviar enlace'}
         </button>
 
         <div className="flex flex-col items-center gap-1 pt-1 text-sm">
           {mode === 'login' ? (<>
-            <button type="button" onClick={() => go('forgot')} className="p-2 text-amber-800 hover:underline">
+            <button type="button" onClick={() => go('forgot')} className="p-2 text-marca-800 hover:underline">
               ¿Olvidaste tu contraseña?
             </button>
-            <button type="button" onClick={() => go('signup')} className="p-2 text-amber-800 hover:underline">
+            <button type="button" onClick={() => go('signup')} className="p-2 text-marca-800 hover:underline">
               ¿No tienes cuenta? Crear cuenta
             </button>
           </>) : (
-            <button type="button" onClick={() => go('login')} className="p-2 text-amber-800 hover:underline">
+            <button type="button" onClick={() => go('login')} className="p-2 text-marca-800 hover:underline">
               Volver a ingresar
             </button>
           )}

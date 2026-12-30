@@ -62,7 +62,7 @@ export default function PurchaseOrderPdfPage() {
             Incluir la nota de la orden
           </label>
           <button onClick={() => window.print()}
-                  className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg bg-amber-700 px-4 text-sm font-medium text-white">
+                  className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white">
             <Printer className="size-4" />Imprimir / PDF
           </button>
         </div>

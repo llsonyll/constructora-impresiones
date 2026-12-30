@@ -40,7 +40,7 @@ export default function LocationPicker({ exclude = [], onPick, placeholder = 'Ag
             <li key={l.id}>
               {/* onMouseDown: elegir antes de que el blur cierre la lista. */}
               <button type="button" role="option" aria-selected={false} onMouseDown={e => { e.preventDefault(); pick(l) }}
-                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left hover:bg-amber-50">
+                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left hover:bg-stone-100">
                 <span className="font-mono font-medium">{l.code}</span>
                 {l.description && <span className="truncate text-xs text-stone-500">{l.description}</span>}
               </button>

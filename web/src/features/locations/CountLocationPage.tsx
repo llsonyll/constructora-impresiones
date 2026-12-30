@@ -11,6 +11,7 @@ import { type InventoryProduct, useInventory } from '@/features/inventory/api'
 import QuickCreateSheet from '@/features/inventory/QuickCreateSheet'
 import { type CountLocationResult, friendlyLocationError, useCountLocation, useLocations } from './api'
 import { type CountDraft, countPayload, parseQty, planCount } from './count'
+import Aviso from '@/components/Aviso'
 
 const draftKey = (id: number) => `conteo-casillero-${id}`
 function loadDraft(id: number): CountDraft {
@@ -119,7 +120,7 @@ export default function CountLocationPage() {
   }
 
   if (loadingLocs || isLoading) return <p className="p-4 text-stone-500">Cargando…</p>
-  if (!location) return <p className="p-4">No existe la ubicación. <Link to="/inventario/ubicaciones" className="text-amber-800 underline">Volver a Ubicaciones</Link></p>
+  if (!location) return <p className="p-4">No existe la ubicación. <Link to="/inventario/ubicaciones" className="text-marca-800 underline">Volver a Ubicaciones</Link></p>
   const back = `/inventario/ubicaciones?ir=${encodeURIComponent(location.code)}`
 
   return (
@@ -130,14 +131,14 @@ export default function CountLocationPage() {
         cada producto queda ubicado aquí con esa cantidad y su stock se corrige. Lo que dejes en blanco no se toca.
       </p>
 
-      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-100 px-3 py-2 md:-mx-4 md:px-4">
+      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-50 px-3 py-2 md:-mx-4 md:px-4">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
             <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Agregar: buscar…" aria-label="Buscar producto para agregar"
                    className="min-h-11 w-full rounded-lg border bg-white pl-10 pr-3 text-base [&::-webkit-search-cancel-button]:hidden" />
           </div>
-          <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded-lg bg-amber-700 px-3 text-sm text-white">
+          <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded-lg bg-marca-700 px-3 text-sm text-white">
             <ScanBarcode className="mr-1 inline size-5 align-[-0.25em]" />Escanear
           </button>
         </div>
@@ -145,17 +146,17 @@ export default function CountLocationPage() {
           <ul className="divide-y rounded-lg border bg-white">
             {matches.map(p => (
               <li key={p.id}>
-                <button onClick={() => { addProduct(p); setQuery('') }} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-amber-50">
+                <button onClick={() => { addProduct(p); setQuery('') }} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-stone-100">
                   <span className="min-w-0 flex-1">{p.name}
                     {p.locations[0] && <span className="ml-1 font-mono text-xs text-stone-500">{p.locations.map(l => l.code).join(', ')}</span>}
                   </span>
-                  <span className="text-amber-800">+ Agregar</span>
+                  <span className="text-marca-800">+ Agregar</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {flash && <p role="status" className={`rounded-lg p-2 text-sm ${flash.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>{flash.text}</p>}
+        {flash && <p role="status" className={`rounded-lg p-2 text-sm ${flash.ok ? 'bg-listo-50 text-listo-800' : 'bg-red-50 text-red-700'}`}>{flash.text}</p>}
       </div>
 
       <ul className="divide-y rounded-lg bg-white shadow">
@@ -172,18 +173,18 @@ export default function CountLocationPage() {
               <div className="min-w-0 flex-1">
                 <div className={`line-clamp-2 text-sm font-medium break-words ${e?.remove ? 'line-through' : ''}`}>{p.name}</div>
                 <div className="text-xs text-stone-500">
-                  {!isHere && <span className="mr-1 rounded bg-amber-100 px-1 text-amber-900">nuevo aquí</span>}
+                  {!isHere && <span className="mr-1 rounded bg-marca-100 px-1 text-marca-900">nuevo aquí</span>}
                   {p.track_stock ? <>stock {fmt(p.stock)} {p.unit}</> : 'servicio'}
                   {pl?.qty != null && ` · aquí ~${fmt(pl.qty)}`}
                   {others.length > 0 && ` · también: ${others.map(l => `${l.code}${l.qty != null ? ` ~${fmt(l.qty)}` : ' (sin contar)'}`).join(', ')}`}
                 </div>
                 {line && line.diff != null && line.diff !== 0 && (
-                  <div className={`text-xs tabular-nums ${line.diff < 0 ? 'text-red-600' : 'text-green-700'}`}>
+                  <div className={`text-xs tabular-nums ${line.diff < 0 ? 'text-red-600' : 'text-listo-700'}`}>
                     stock → {fmt(line.target!)} ({line.diff > 0 ? '+' : ''}{fmt(line.diff)})
                   </div>
                 )}
                 {line && line.pending.length > 0 && (
-                  <div className="text-xs text-amber-800">El stock no se corrige: falta contar en {line.pending.join(', ')}</div>
+                  <div className="text-xs font-medium text-stone-700">El stock no se corrige: falta contar en {line.pending.join(', ')}</div>
                 )}
               </div>
               {e?.remove
@@ -215,7 +216,7 @@ export default function CountLocationPage() {
           <button onClick={() => { if (confirm('¿Borrar todo lo anotado en este casillero?')) setDraft({}) }} className="min-h-11 rounded-lg border px-3 text-sm">Limpiar</button>
         )}
         <button onClick={() => { setError(''); setReviewing(true) }} disabled={!plan.lines.length || plan.invalid.length > 0}
-                className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm text-white disabled:opacity-50">Revisar y guardar</button>
+                className="min-h-11 rounded-lg bg-marca-700 px-4 text-sm text-white disabled:opacity-50">Revisar y guardar</button>
       </div>
 
       {reviewing && (
@@ -225,7 +226,7 @@ export default function CountLocationPage() {
             {plan.placed > 0 && <li>📍 <b>{plan.placed}</b> producto{plan.placed === 1 ? '' : 's'} quedan ubicados aquí</li>}
             <li>📦 <b>{plan.adjusted}</b> con el stock corregido{plan.lines.length - plan.adjusted - plan.skipped > 0 && `, ${plan.lines.length - plan.adjusted - plan.skipped} ya estaban bien`}</li>
             {plan.removed > 0 && <li>✕ <b>{plan.removed}</b> ya no van aquí</li>}
-            {plan.skipped > 0 && <li className="text-amber-800">⚠ <b>{plan.skipped}</b> sin corregir el stock: también están en otra ubicación sin contar</li>}
+            {plan.skipped > 0 && <li className="font-medium text-stone-700">⚠ <b>{plan.skipped}</b> sin corregir el stock: también están en otra ubicación sin contar</li>}
             {uncounted > 0 && <li className="text-stone-500">{uncounted} de este casillero quedan sin contar (no se tocan)</li>}
           </ul>
           {plan.adjusted > 0 && (
@@ -250,7 +251,7 @@ export default function CountLocationPage() {
           <div className="flex gap-2">
             <button onClick={() => setReviewing(false)} className="min-h-11 flex-1 rounded-lg border text-sm">Seguir contando</button>
             <button onClick={save} disabled={count.isPending} aria-busy={count.isPending}
-                    className="min-h-11 flex-1 rounded-lg bg-amber-700 text-sm text-white disabled:opacity-50">{count.isPending ? 'Guardando…' : 'Guardar conteo'}</button>
+                    className="min-h-11 flex-1 rounded-lg bg-marca-700 text-sm text-white disabled:opacity-50">{count.isPending ? 'Guardando…' : 'Guardar conteo'}</button>
           </div>
         </Sheet>
       )}
@@ -264,7 +265,7 @@ export default function CountLocationPage() {
             {result.quitados > 0 && <> · {result.quitados} quitado{result.quitados === 1 ? '' : 's'}</>}
           </p>
           {result.sin_ajuste.length > 0 && (
-            <div className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+            <Aviso>
               <p className="mb-1">Falta contar estos productos en su otra ubicación para corregir su stock:</p>
               <ul className="space-y-1">
                 {result.sin_ajuste.map(s => (
@@ -273,9 +274,9 @@ export default function CountLocationPage() {
                   ))}</li>
                 ))}
               </ul>
-            </div>
+            </Aviso>
           )}
-          <button onClick={() => navigate(back)} className="min-h-11 w-full rounded-lg bg-amber-700 text-sm text-white">Volver a Ubicaciones</button>
+          <button onClick={() => navigate(back)} className="min-h-11 w-full rounded-lg bg-marca-700 text-sm text-white">Volver a Ubicaciones</button>
         </Sheet>
       )}
 
@@ -284,7 +285,7 @@ export default function CountLocationPage() {
       )}
       {scanning && flash && (
         <div role="status" className={`pointer-events-none fixed inset-x-3 top-[calc(var(--header-h)+1.25rem+env(safe-area-inset-top))] z-[70] rounded-lg px-4 py-2 text-center text-sm text-white shadow-lg
-                                        ${flash.ok ? 'bg-green-700' : 'bg-red-700'}`}>{flash.text}</div>
+                                        ${flash.ok ? 'bg-listo-700' : 'bg-red-700'}`}>{flash.text}</div>
       )}
       {creating && (
         <QuickCreateSheet initialBarcode={creating} onClose={() => setCreating(null)}

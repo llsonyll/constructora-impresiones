@@ -14,10 +14,10 @@ export const CAJA_ICON: Record<Caja, LucideIcon> = { ferreteria: Wrench, copias:
  * elegida con borde (p. ej. la sección de Copias en el POS).
  */
 export const CAJA_THEME: Record<Caja, { solid: string; soft: string; text: string; border: string; tone: ChipTone; idle: string }> = {
-  ferreteria: { solid: 'bg-amber-700', soft: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-700', tone: 'amber',
-                idle: 'hover:border-amber-300 hover:bg-amber-50 active:bg-amber-100' },
-  copias:     { solid: 'bg-sky-700',   soft: 'bg-sky-50',   text: 'text-sky-800',   border: 'border-sky-700',   tone: 'sky',
-                idle: 'hover:border-sky-300 hover:bg-sky-50 active:bg-sky-100' },
+  ferreteria: { solid: 'bg-ferreteria-700', soft: 'bg-ferreteria-100', text: 'text-ferreteria-900', border: 'border-ferreteria-700', tone: 'ferreteria',
+                idle: 'hover:border-ferreteria-300 hover:bg-ferreteria-50 active:bg-ferreteria-100' },
+  copias:     { solid: 'bg-copias-700', soft: 'bg-copias-100', text: 'text-copias-800', border: 'border-copias-700', tone: 'copias',
+                idle: 'hover:border-copias-300 hover:bg-copias-50 active:bg-copias-100' },
 }
 
 /** Caja de un producto según su categoría; sin categoría (o categoría desconocida) → ferretería. */

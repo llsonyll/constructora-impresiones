@@ -64,9 +64,9 @@ export default function StockCountPage() {
         Escribe la cantidad contada. Deja en blanco lo que no contaste (no se toca). El borrador se guarda en este navegador,
         con la hora de cada cantidad: si lo registras más tarde, las ventas hechas desde que contaste se respetan.
       </p>
-      {done != null && <p className="rounded bg-green-50 p-2 text-sm text-green-800">Conteo guardado: {done} productos ajustados.</p>}
+      {done != null && <p className="rounded bg-listo-50 p-2 text-sm text-listo-800">Conteo guardado: {done} productos ajustados.</p>}
 
-      <div className="sticky top-below-header z-[5] -mx-4 space-y-2 bg-stone-100 px-4 py-2">
+      <div className="sticky top-below-header z-[5] -mx-4 space-y-2 bg-stone-50 px-4 py-2">
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar o escanear" aria-label="Buscar producto"
@@ -98,7 +98,7 @@ export default function StockCountPage() {
                 <div className="text-xs text-stone-500">{p.sku} · sistema: {p.stock} {p.unit}</div>
               </div>
               {diff != null && diff !== 0 && (
-                <span className={`text-xs tabular-nums ${diff < 0 ? 'text-red-600' : 'text-green-700'}`}>{diff > 0 ? '+' : ''}{diff}</span>
+                <span className={`text-xs tabular-nums ${diff < 0 ? 'text-red-600' : 'text-listo-700'}`}>{diff > 0 ? '+' : ''}{diff}</span>
               )}
               <input inputMode="decimal" value={v} placeholder="—" aria-label={`Contado ${p.name}`}
                      onChange={e => {
@@ -118,7 +118,7 @@ export default function StockCountPage() {
         <span className="text-sm">{entered.length} contados · {changes} con diferencia</span>
         <button onClick={() => { if (confirm('¿Borrar todo lo ingresado?')) { setCounts({}); setTimes({}) } }} className="min-h-11 rounded-lg border px-3 text-sm md:order-last">Limpiar</button>
         <input value={note} onChange={e => setNote(e.target.value)} placeholder="Motivo" className="min-h-11 min-w-0 rounded-lg border px-2 text-base md:flex-1" aria-label="Motivo" />
-        <button onClick={save} disabled={!entered.length || bulk.isPending} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm text-white disabled:opacity-50">
+        <button onClick={save} disabled={!entered.length || bulk.isPending} className="min-h-11 rounded-lg bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
           {bulk.isPending ? 'Guardando…' : 'Guardar conteo'}
         </button>
         {bulkError && <p className="w-full text-sm text-red-600">{bulkError}</p>}

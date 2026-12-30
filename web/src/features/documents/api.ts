@@ -60,7 +60,7 @@ export const docNumber = (d: Pick<Doc, 'series' | 'number'>) => `${d.series}-${S
 
 export type DocStatus = 'vigente' | 'vencida' | 'vendida' | 'anulada' | 'emitida'
 export const STATUS_STYLE: Record<DocStatus, string> = {
-  vigente: 'bg-green-100 text-green-800', vencida: 'bg-stone-200 text-stone-600', vendida: 'bg-sky-100 text-sky-800',
+  vigente: 'bg-listo-100 text-listo-800', vencida: 'bg-stone-200 text-stone-600', vendida: 'bg-marca-100 text-marca-800',
   anulada: 'bg-red-100 text-red-700', emitida: 'bg-stone-100 text-stone-700',
 }
 export function docStatus(d: Doc, today = todayLocal()): DocStatus {

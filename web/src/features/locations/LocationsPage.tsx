@@ -84,7 +84,7 @@ export default function LocationsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Ubicaciones" back={canEdit ? '/inventario' : undefined} backLabel="Inventario">
-        {canEdit && <button onClick={() => setForm('new')} className="min-h-11 rounded-lg bg-amber-700 px-3 text-sm text-white">+ Ubicación</button>}
+        {canEdit && <button onClick={() => setForm('new')} className="min-h-11 rounded-lg bg-marca-700 px-3 text-sm text-white">+ Ubicación</button>}
       </PageHeader>
 
       <form onSubmit={onJump} className="flex gap-2">
@@ -95,12 +95,12 @@ export default function LocationsPage() {
       {jumpError && <p className="text-sm text-red-600">{jumpError}</p>}
 
       {canEdit && unplaced > 0 && (
-        <Link to="/inventario?estado=sin_ubicacion" className="flex min-h-11 items-center justify-between rounded-lg bg-amber-50 px-3 text-sm text-amber-900">
+        <Link to="/inventario?estado=sin_ubicacion" className="flex min-h-11 items-center justify-between rounded-lg border bg-white px-3 text-sm text-stone-700">
           <span><b>{unplaced}</b> productos sin ubicación</span><span>Ver →</span>
         </Link>
       )}
       {canEdit && toRestock > 0 && (
-        <Link to="/inventario/reponer" className="flex min-h-11 items-center justify-between rounded-lg bg-sky-50 px-3 text-sm text-sky-900">
+        <Link to="/inventario/reponer" className="flex min-h-11 items-center justify-between rounded-lg border bg-white px-3 text-sm text-stone-700">
           <span><b>{toRestock}</b> para reponer desde el depósito</span><span>Reponer →</span>
         </Link>
       )}
@@ -183,7 +183,7 @@ function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, o
     <section className="rounded-lg bg-white p-2 shadow">
       <div className="mb-1 flex items-center px-1">
         <h2 className="flex-1 text-sm font-semibold">{title}{type && type !== 'estante' && <span className="ml-1 font-normal text-stone-500">· {FURNITURE_LABEL[type]}</span>}</h2>
-        {onEdit && <button onClick={onEdit} aria-label={`Editar mueble ${title}`} className="-my-2 min-h-11 px-2 text-sm text-amber-800">Editar mueble</button>}
+        {onEdit && <button onClick={onEdit} aria-label={`Editar mueble ${title}`} className="-my-2 min-h-11 px-2 text-sm text-marca-800">Editar mueble</button>}
       </div>
       <div className="space-y-1">
         {levels.map(level => {
@@ -192,7 +192,7 @@ function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, o
             <div key={level} className="flex items-stretch gap-1">
               {!singleLevel && (onLevel
                 ? <button onClick={() => onLevel(level)} aria-label={`Nivel ${title}-N${level}: agregar o mover`}
-                          className="grid min-h-11 w-8 shrink-0 place-items-center rounded text-xs text-amber-800 underline decoration-dotted underline-offset-2 active:bg-amber-50">N{level}</button>
+                          className="grid min-h-11 w-8 shrink-0 place-items-center rounded text-xs text-marca-800 underline decoration-dotted underline-offset-2 active:bg-stone-100">N{level}</button>
                 : <span className="grid w-8 shrink-0 place-items-center text-xs text-stone-500">N{level}</span>)}
               <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
                 {row.map(l => {
@@ -201,8 +201,8 @@ function FurnitureGrid({ title, locations, counts, selected, onSelect, onEdit, o
                   return (
                     <button key={l.id} onClick={() => onSelect(l.id)} aria-label={`${l.code}: ${n} productos${warn ? ', con stock negativo' : ''}`} title={l.description ?? l.code}
                             className={`relative flex min-h-11 flex-col items-center justify-center rounded border text-xs leading-tight
-                                        ${selected === l.id ? 'border-amber-700 ring-2 ring-amber-600' : ''}
-                                        ${!l.active ? 'border-dashed text-stone-400' : n ? 'bg-amber-100 text-amber-900' : 'bg-stone-50 text-stone-500'}`}>
+                                        ${selected === l.id ? 'border-marca-700 ring-2 ring-marca-600' : ''}
+                                        ${!l.active ? 'border-dashed text-stone-400' : n ? 'bg-marca-100 text-marca-900' : 'bg-stone-50 text-stone-500'}`}>
                       {warn && <span aria-hidden className="absolute right-0.5 top-0.5 size-2 rounded-full bg-red-600" />}
                       {l.slot && <span className="font-medium">{l.slot}</span>}
                       <span className="tabular-nums">{l.slot ? n || '·' : n ? `${n} producto${n === 1 ? '' : 's'}` : 'vacío'}</span>
@@ -274,29 +274,29 @@ function LocationSheet({ location, products, allProducts, onEdit, onClose }: {
         {onEdit && <div className="flex gap-2">
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Agregar producto: buscar…" aria-label="Buscar producto para agregar"
                  className="min-h-11 min-w-0 flex-1 rounded-lg border px-3 text-base" />
-          <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded-lg bg-amber-700 px-3 text-sm text-white"><ScanBarcode className="mr-1 inline size-5 align-[-0.25em]" />Escanear</button>
+          <button onClick={() => setScanning(true)} className="min-h-11 shrink-0 rounded-lg bg-marca-700 px-3 text-sm text-white"><ScanBarcode className="mr-1 inline size-5 align-[-0.25em]" />Escanear</button>
         </div>}
         {onEdit && matches.length > 0 && (
           <ul className="divide-y rounded-lg border">
             {matches.map(p => (
               <li key={p.id}>
-                <button onClick={() => { void add(p); setQuery('') }} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-amber-50">
+                <button onClick={() => { void add(p); setQuery('') }} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-stone-100">
                   <span className="min-w-0 flex-1">{p.name}
                     {p.locations[0] && <span className="ml-1 font-mono text-xs text-stone-500"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0].code}</span>}
                   </span>
-                  <span className="text-amber-800">+ Agregar</span>
+                  <span className="text-marca-800">+ Agregar</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {flash && <p role="status" className={`rounded-lg p-2 text-sm ${flash.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>{flash.text}</p>}
+        {flash && <p role="status" className={`rounded-lg p-2 text-sm ${flash.ok ? 'bg-listo-50 text-listo-800' : 'bg-red-50 text-red-700'}`}>{flash.text}</p>}
 
         {onEdit && (
           <Link to={`/inventario/ubicaciones/${location.id}/contar`}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 text-sm font-medium text-amber-900">
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-marca-300 bg-marca-50 px-3 text-sm font-medium text-marca-900">
             <ClipboardList className="size-5" />Contar este casillero
-            <span className="font-normal text-amber-800">(ubica, anota cantidades y corrige el stock)</span>
+            <span className="font-normal text-marca-800">(ubica, anota cantidades y corrige el stock)</span>
           </Link>
         )}
 
@@ -308,7 +308,7 @@ function LocationSheet({ location, products, allProducts, onEdit, onClose }: {
               return (
                 <li key={p.id} className="flex items-center gap-2">
                   {/* Tocar el producto abre la vista rápida (foto, stock, precio, agregar al ticket). */}
-                  <button onClick={() => setPreview(p)} className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2 text-left active:bg-amber-50"
+                  <button onClick={() => setPreview(p)} className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2 text-left active:bg-stone-100"
                           aria-label={`Ver ${p.name}`}>
                     <Thumb path={p.image_path} />
                     <div className="min-w-0 flex-1">
@@ -318,7 +318,7 @@ function LocationSheet({ location, products, allProducts, onEdit, onClose }: {
                         {pl.is_primary ? ' · ★ principal' : ` · principal: ${p.locations.find(l => l.is_primary)?.code ?? '—'}`}
                       </div>
                     </div>
-                    <span className="shrink-0 text-sm tabular-nums">{p.price != null ? money(p.price) : <span className="text-xs text-amber-700">sin precio</span>}</span>
+                    <span className="shrink-0 text-sm tabular-nums">{p.price != null ? money(p.price) : <span className="text-xs text-stone-500">sin precio</span>}</span>
                   </button>
                   {onEdit && (
                     <button onClick={() => mut.mutate({ op: 'remove', productId: p.id, locationId: location.id })}
@@ -338,7 +338,7 @@ function LocationSheet({ location, products, allProducts, onEdit, onClose }: {
       )}
       {scanning && flash && (
         <div role="status" className={`pointer-events-none fixed inset-x-3 top-[calc(var(--header-h)+1.25rem+env(safe-area-inset-top))] z-[70] rounded-lg px-4 py-2 text-center text-sm text-white shadow-lg
-                                        ${flash.ok ? 'bg-green-700' : 'bg-red-700'}`}>{flash.text}</div>
+                                        ${flash.ok ? 'bg-listo-700' : 'bg-red-700'}`}>{flash.text}</div>
       )}
       {preview && (
         // Datos frescos del producto (p. ej. tras ponerle precio): se busca por id en la lista actual.
