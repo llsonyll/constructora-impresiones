@@ -196,7 +196,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
             Margen: {m != null ? `${Math.round(m * 100)}% (${money(price! - cost!)} por ${f.unit})` : '—'}
           </p>
 
-          <PresentationFields rows={f.presentations} unit={f.unit} basePrice={hasPrice ? price : null} error={pres.error}
+          <PresentationFields rows={f.presentations} unit={f.unit} basePrice={hasPrice ? price : null}
                               onChange={rows => set('presentations', rows)} />
 
           <Field label="SKU">
@@ -252,9 +252,10 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
             <textarea className={input} rows={3} value={f.notes} onChange={e => set('notes', e.target.value)} />
           </Field>
 
-          {saveError && <p className="col-span-2 text-sm text-red-600">{saveError}</p>}
-          {/* Fija al pie de la hoja: guardar sin bajar hasta el final del formulario. */}
-          <div className="sticky bottom-0 z-10 col-span-2 -mx-3 flex justify-end gap-2 border-t bg-white px-3 py-3 sm:-mx-5 sm:px-5">
+          {/* Fija al pie de la hoja: guardar sin bajar hasta el final del formulario. Aquí mismo, por qué no se guardó. */}
+          <div className="sticky bottom-0 z-10 col-span-2 -mx-3 flex flex-wrap justify-end gap-2 border-t bg-white px-3 py-3 sm:-mx-5 sm:px-5">
+            {saveError && <p role="alert" className="w-full text-sm text-red-600">{saveError}</p>}
+            {pres.error && <p className="w-full text-sm text-red-600">{pres.error}</p>}
             <button type="button" onClick={requestClose} className="min-h-12 rounded-lg border px-4 max-sm:flex-1">Cancelar</button>
             <button disabled={save.isPending || !!pres.error} className="min-h-12 rounded-lg bg-amber-700 px-6 font-medium text-white disabled:opacity-50 max-sm:flex-[2]">
               {save.isPending ? 'Guardando…' : 'Guardar'}
@@ -276,8 +277,8 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
  * Venta por docena, ciento, bolsa…: cada presentación lleva `qty` unidades base y su precio. En Ventas, al tocar
  * el producto se elige la presentación; el stock baja en unidades base (1 docena = 12).
  */
-function PresentationFields({ rows, unit, basePrice, error, onChange }: {
-  rows: PresRow[]; unit: string; basePrice: number | null; error: string; onChange: (rows: PresRow[]) => void
+function PresentationFields({ rows, unit, basePrice, onChange }: {
+  rows: PresRow[]; unit: string; basePrice: number | null; onChange: (rows: PresRow[]) => void
 }) {
   const setRow = (i: number, patch: Partial<PresRow>) => onChange(rows.map((r, n) => n === i ? { ...r, ...patch } : r))
   const used = new Set(rows.map(r => r.name.trim().toLowerCase()))
@@ -318,7 +319,6 @@ function PresentationFields({ rows, unit, basePrice, error, onChange }: {
         ))}
         <button type="button" onClick={() => onChange([...rows, { name: '', qty: '', price: '' }])} className="min-h-11 rounded-full border border-dashed px-3 text-sm">+ Otra</button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </details>
   )
 }
