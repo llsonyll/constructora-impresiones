@@ -30,13 +30,13 @@ export function CajaByShift({ matrix }: { matrix: CajaShiftMatrix }) {
   const rowTotal = (c: Caja) => matrix[c].manana + matrix[c].tarde
   const colTotal = (t: Shift) => CAJAS.reduce((s, c) => s + matrix[c][t], 0)
   const cell = (n: number, strong = false) =>
-    <td className={`px-2 py-1.5 text-right tabular-nums ${strong ? 'font-semibold' : ''} ${n ? '' : 'text-stone-400'}`}>{money(n)}</td>
+    <td className={`px-2 py-1.5 text-right tabular-nums ${strong ? 'font-semibold' : ''} ${n ? '' : 'text-tinta-tenue'}`}>{money(n)}</td>
   return (
-    <section className="overflow-x-auto rounded-lg bg-white p-3 shadow">
-      <div className="mb-1 text-xs text-stone-500">Por caja y turno</div>
+    <section className="overflow-x-auto rounded-lg bg-tarjeta p-3 shadow">
+      <div className="mb-1 text-xs text-tinta-suave">Por caja y turno</div>
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-xs text-stone-500">
+          <tr className="text-xs text-tinta-suave">
             <th className="py-1 text-left font-normal">Caja</th>
             {SHIFTS.map(t => <th key={t} className="px-2 py-1 text-right font-normal">{SHIFT_LABEL[t]}</th>)}
             <th className="px-2 py-1 text-right font-normal">Total</th>
@@ -68,10 +68,10 @@ export function CajaCard({ caja, sales }: { caja: Caja; sales: DaySale[] }) {
   const byMethod = new Map<PaymentMethod, number>()
   for (const v of mine) byMethod.set(v.payment_method, (byMethod.get(v.payment_method) ?? 0) + v.total)
   return (
-    <div className="rounded-lg bg-white p-3 shadow">
-      <div className="text-xs text-stone-500"><CajaIcon caja={caja} /> {CAJA_LABEL[caja]}</div>
+    <div className="rounded-lg bg-tarjeta p-3 shadow">
+      <div className="text-xs text-tinta-suave"><CajaIcon caja={caja} /> {CAJA_LABEL[caja]}</div>
       <div className="text-2xl font-semibold tabular-nums">{money(total)}</div>
-      <div className="mb-1 text-xs text-stone-500">{mine.length} venta{mine.length === 1 ? '' : 's'}</div>
+      <div className="mb-1 text-xs text-tinta-suave">{mine.length} venta{mine.length === 1 ? '' : 's'}</div>
       {[...byMethod.entries()].sort((a, b) => b[1] - a[1]).map(([m, v]) => (
         <div key={m} className="flex justify-between text-sm"><span>{PAYMENT_LABEL[m]}</span><span className="tabular-nums">{money(v)}</span></div>
       ))}
@@ -86,8 +86,8 @@ export function CajaCard({ caja, sales }: { caja: Caja; sales: DaySale[] }) {
 export function Breakdown({ title, rows }: { title: string; rows: [string, number][] }) {
   const total = rows.reduce((s, [, v]) => s + v, 0)
   return (
-    <div className="rounded-lg bg-white p-3 text-sm shadow">
-      <div className="mb-1 text-xs text-stone-500">{title}</div>
+    <div className="rounded-lg bg-tarjeta p-3 text-sm shadow">
+      <div className="mb-1 text-xs text-tinta-suave">{title}</div>
       {rows.length ? (
         <ul className="space-y-1.5">
           {rows.map(([label, v]) => {
@@ -95,17 +95,17 @@ export function Breakdown({ title, rows }: { title: string; rows: [string, numbe
             return (
               <li key={label}>
                 <div className="flex justify-between gap-2">
-                  <span className="min-w-0 truncate">{label}{total > 0 && <span className="ml-1 text-xs text-stone-500">{Math.round(f * 100)}%</span>}</span>
+                  <span className="min-w-0 truncate">{label}{total > 0 && <span className="ml-1 text-xs text-tinta-suave">{Math.round(f * 100)}%</span>}</span>
                   <span className="tabular-nums">{money(v)}</span>
                 </div>
-                <div className="mt-0.5 h-1.5 rounded-full bg-stone-100" aria-hidden>
-                  <div className="h-full rounded-full bg-stone-600" style={{ width: `${f * 100}%` }} />
+                <div className="mt-0.5 h-1.5 rounded-full bg-relleno" aria-hidden>
+                  <div className="h-full rounded-full bg-barra" style={{ width: `${f * 100}%` }} />
                 </div>
               </li>
             )
           })}
         </ul>
-      ) : <div className="text-stone-400">—</div>}
+      ) : <div className="text-tinta-tenue">—</div>}
     </div>
   )
 }

@@ -151,8 +151,8 @@ export default function TodayPage() {
     <div className="mx-auto max-w-4xl space-y-3 p-3 md:p-4">
       <PageHeader title={isToday ? 'Ventas de hoy' : 'Ventas del día'}>
         <input type="date" value={day} max={todayLocal()} onChange={e => e.target.value && setDay(e.target.value)}
-               className="min-h-11 rounded border bg-white px-2 text-base" aria-label="Día" />
-        {!isToday && <button onClick={() => setDay(todayLocal())} className="min-h-11 rounded border bg-white px-3 text-sm">Hoy</button>}
+               className="min-h-11 rounded border bg-tarjeta px-2 text-base" aria-label="Día" />
+        {!isToday && <button onClick={() => setDay(todayLocal())} className="min-h-11 rounded border bg-tarjeta px-3 text-sm">Hoy</button>}
       </PageHeader>
 
       <div className="flex flex-wrap gap-2">
@@ -160,26 +160,26 @@ export default function TodayPage() {
           <button key={c} onClick={() => setCaja(c)} className={chip(caja === c, c ? CAJA_THEME[c].tone : 'marca')}>{c ? <><CajaIcon caja={c} /> {CAJA_LABEL[c]}</> : 'Ambas cajas'}</button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-stone-200 p-1" role="tablist" aria-label="Vista">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-relleno-fuerte p-1" role="tablist" aria-label="Vista">
         <button role="tab" aria-selected={vista === 'ventas'} onClick={() => setVista('ventas')}
-                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'ventas' ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
-          Ventas <span className="text-xs font-normal text-stone-500 tabular-nums">{cuentas.length}</span>
+                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'ventas' ? 'bg-elegida text-marca-800 shadow' : segmentIdle)}>
+          Ventas <span className="text-xs font-normal text-tinta-suave tabular-nums">{cuentas.length}</span>
         </button>
         <button role="tab" aria-selected={vista === 'cuentas'} onClick={() => setVista('cuentas')}
-                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'cuentas' ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
-          Cuentas <span className="text-xs font-normal text-stone-500 tabular-nums">{money(total)}</span>
+                className={cn('min-h-11 rounded-md text-sm font-medium', vista === 'cuentas' ? 'bg-elegida text-marca-800 shadow' : segmentIdle)}>
+          Cuentas <span className="text-xs font-normal text-tinta-suave tabular-nums">{money(total)}</span>
         </button>
       </div>
 
       {vista === 'cuentas' ? (
         <>
-          <div className="text-sm text-stone-600">
-            Total <strong className="text-lg tabular-nums text-stone-900">{money(total)}</strong> · {cuentas.length} venta{cuentas.length === 1 ? '' : 's'}
-            {pendingCount > 0 && <span className="font-medium text-stone-700"> · {pendingCount} por sincronizar</span>}
+          <div className="text-sm text-tinta-3">
+            Total <strong className="text-lg tabular-nums text-tinta">{money(total)}</strong> · {cuentas.length} venta{cuentas.length === 1 ? '' : 's'}
+            {pendingCount > 0 && <span className="font-medium text-tinta-2"> · {pendingCount} por sincronizar</span>}
             {voidedCount > 0 && ` · ${voidedCount} anulada${voidedCount === 1 ? '' : 's'}`}
           </div>
-          {isLoading && <p className="text-stone-500">Cargando…</p>}
-          {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
+          {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+          {error && <p className="text-rojo-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
           <section className={`grid gap-2 ${caja ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             {(caja ? [caja] : CAJAS).map(c => <CajaCard key={c} caja={c} sales={cuentas} />)}
             {caja
@@ -231,31 +231,31 @@ export default function TodayPage() {
           </div>
         </FilterBar>
 
-        <div className="text-sm text-stone-600">
-          {filtersOn ? 'Con estos filtros: ' : ''}<strong className="tabular-nums text-stone-900">{money(listedTotal)}</strong>
+        <div className="text-sm text-tinta-3">
+          {filtersOn ? 'Con estos filtros: ' : ''}<strong className="tabular-nums text-tinta">{money(listedTotal)}</strong>
           {' · '}{valid.length} venta{valid.length === 1 ? '' : 's'}
-          {valid.some(v => v.pending) && <span className="font-medium text-stone-700"> · {valid.filter(v => v.pending).length} por sincronizar</span>}
+          {valid.some(v => v.pending) && <span className="font-medium text-tinta-2"> · {valid.filter(v => v.pending).length} por sincronizar</span>}
         </div>
-        {isLoading && <p className="text-stone-500">Cargando…</p>}
-        {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
-        {voidError && <p className="text-red-600">No se pudo anular: {voidError}</p>}
+        {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+        {error && <p className="text-rojo-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
+        {voidError && <p className="text-rojo-600">No se pudo anular: {voidError}</p>}
 
-        <ul className="divide-y rounded-lg bg-white shadow">
+        <ul className="divide-y rounded-lg bg-tarjeta shadow">
           {listed.map(s => {
             const isOpen = open === s.id
             const anulada = s.status === 'anulada'
             return (
               <li key={s.id}>
                 <button onClick={() => setOpen(isOpen ? null : s.id)} aria-expanded={isOpen}
-                        className="flex w-full items-center gap-3 p-3 text-left hover:bg-stone-100">
-                  <span className="w-12 shrink-0 tabular-nums text-stone-500">{time(s.sold_at)}</span>
-                  <div className={`min-w-0 flex-1 ${anulada ? 'text-stone-400' : ''}`}>
+                        className="flex w-full items-center gap-3 p-3 text-left hover:bg-relleno">
+                  <span className="w-12 shrink-0 tabular-nums text-tinta-suave">{time(s.sold_at)}</span>
+                  <div className={`min-w-0 flex-1 ${anulada ? 'text-tinta-tenue' : ''}`}>
                     <div className={`truncate text-sm ${anulada ? 'line-through' : ''}`}>{s.items.map(i => `${i.qty}× ${i.description}`).join(', ')}</div>
-                    <div className="text-xs text-stone-500">
-                      {s.number != null ? `#${s.number}` : <span className="font-medium text-stone-700">⏳ por sincronizar</span>}
+                    <div className="text-xs text-tinta-suave">
+                      {s.number != null ? `#${s.number}` : <span className="font-medium text-tinta-2">⏳ por sincronizar</span>}
                       {' · '}<CajaIcon caja={s.caja} /> {PAYMENT_LABEL[s.payment_method]} · {SHIFT_LABEL[s.shift]}
                       {isAdmin && s.cashier_id && ` · ${names[s.cashier_id] ?? 'Cajero'}`}
-                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-stone-200 px-1 text-stone-700">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}</span>}
+                      {s.receipt && <span className="ml-1 whitespace-nowrap rounded bg-relleno-fuerte px-1 text-tinta-2">{RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}</span>}
                       {!s.receipt && !anulada && receiptCards.has(s.id) && (
                         <span className="ml-1 whitespace-nowrap rounded bg-marca-100 px-1 text-marca-800">
                           🧾 {receiptCards.get(s.id)!.receipt_type ? RECEIPT_KIND_LABEL[receiptCards.get(s.id)!.receipt_type!] : 'Comprobante'} por emitir
@@ -264,67 +264,67 @@ export default function TodayPage() {
                       {s.pending && s.receipt_request && (
                         <span className="ml-1 whitespace-nowrap rounded bg-marca-100 px-1 text-marca-800">🧾 {RECEIPT_KIND_LABEL[s.receipt_request.receipt_type]} por emitir</span>
                       )}
-                      {isChange(s) && <span className="ml-1 whitespace-nowrap rounded bg-red-100 px-1 text-red-800"><Undo2 className="inline size-3 align-[-0.1em]" /> {s.items.some(i => i.qty > 0) ? 'cambio' : 'devolución'}</span>}
-                      {s.items.some(i => (i.returned_qty ?? 0) > 0) && <span className="ml-1 whitespace-nowrap rounded bg-stone-100 px-1 text-stone-600">con devolución</span>}
-                      {anulada && <span className="ml-1 rounded bg-stone-200 px-1 text-stone-600">anulada</span>}
+                      {isChange(s) && <span className="ml-1 whitespace-nowrap rounded bg-rojo-100 px-1 text-rojo-800"><Undo2 className="inline size-3 align-[-0.1em]" /> {s.items.some(i => i.qty > 0) ? 'cambio' : 'devolución'}</span>}
+                      {s.items.some(i => (i.returned_qty ?? 0) > 0) && <span className="ml-1 whitespace-nowrap rounded bg-relleno px-1 text-tinta-3">con devolución</span>}
+                      {anulada && <span className="ml-1 rounded bg-relleno-fuerte px-1 text-tinta-3">anulada</span>}
                     </div>
                   </div>
-                  <span className={`shrink-0 font-semibold tabular-nums ${anulada ? 'text-stone-400 line-through' : ''}`}>{money(s.total)}</span>
+                  <span className={`shrink-0 font-semibold tabular-nums ${anulada ? 'text-tinta-tenue line-through' : ''}`}>{money(s.total)}</span>
                 </button>
                 {isOpen && (
-                  <div className="space-y-2 border-t bg-stone-50 px-3 py-2 text-sm">
+                  <div className="space-y-2 border-t bg-relleno-suave px-3 py-2 text-sm">
                     <table className="w-full">
                       <tbody>
                         {s.items.map((i, n) => (
-                          <tr key={n} className={i.qty < 0 ? 'text-red-800' : ''}>
+                          <tr key={n} className={i.qty < 0 ? 'text-rojo-800' : ''}>
                             <td className="py-0.5">
                               {i.qty < 0 && <Undo2 className="mr-1 inline size-3.5 align-[-0.15em]" aria-label="Devuelto" />}{i.description}
-                              {(i.returned_qty ?? 0) > 0 && <span className="ml-1 text-xs text-red-700">({i.returned_qty} devuelto{i.returned_qty === 1 ? '' : 's'})</span>}
+                              {(i.returned_qty ?? 0) > 0 && <span className="ml-1 text-xs text-rojo-700">({i.returned_qty} devuelto{i.returned_qty === 1 ? '' : 's'})</span>}
                             </td>
-                            <td className="w-24 text-right tabular-nums text-stone-500">{i.qty} × {money(i.unit_price)}</td>
+                            <td className="w-24 text-right tabular-nums text-tinta-suave">{i.qty} × {money(i.unit_price)}</td>
                             <td className="w-20 text-right tabular-nums">{money(i.subtotal)}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                    {(s.customer_name || s.note) && <p className="text-stone-500">{[s.customer_name, s.note].filter(Boolean).join(' · ')}</p>}
+                    {(s.customer_name || s.note) && <p className="text-tinta-suave">{[s.customer_name, s.note].filter(Boolean).join(' · ')}</p>}
                     <Imprimir impresion={() => impresionVenta(s, ticketera.negocio, s.cashier_id ? names[s.cashier_id] : null)} />
                     {!anulada && (s.pending
-                      ? <p className="text-xs text-stone-500">La nota de venta y la boleta o factura se pueden registrar cuando la venta se sincronice.</p>
+                      ? <p className="text-xs text-tinta-suave">La nota de venta y la boleta o factura se pueden registrar cuando la venta se sincronice.</p>
                       : (
                         <div className="flex flex-wrap justify-end gap-2">
                           <div className="mr-auto flex flex-wrap gap-2">
-                            <button onClick={() => setNoteFor(s)} className="min-h-11 rounded border bg-white px-3">Nota de venta</button>
+                            <button onClick={() => setNoteFor(s)} className="min-h-11 rounded border bg-tarjeta px-3">Nota de venta</button>
                             {/* Un cambio no va a SOL tal cual: allí es nota de crédito por lo devuelto y boleta por lo nuevo. */}
                             {/* Boleta y factura van por separado: la factura exige cliente y empieza por él. */}
                             {!isChange(s) && (s.receipt ? (
-                              <button onClick={() => setReceiptFor({ sale: s })} className="min-h-11 rounded border bg-white px-3">
+                              <button onClick={() => setReceiptFor({ sale: s })} className="min-h-11 rounded border bg-tarjeta px-3">
                                 {RECEIPT_LABEL[s.receipt.type]} {receiptNumber(s.receipt)}{conOtras(s)}
                               </button>
                             ) : (['boleta', 'factura'] as const).map(t => {
                               const pedida = (receiptCards.get(s.id)?.receipt_type ?? null) === t
                               return (
                                 <button key={t} onClick={() => setReceiptFor({ sale: s, tipo: t })}
-                                        className={`min-h-11 rounded border px-3 ${pedida ? 'border-marca-700 bg-marca-100 text-marca-800' : 'bg-white'}`}>
+                                        className={`min-h-11 rounded border px-3 ${pedida ? 'border-marca-700 bg-marca-100 text-marca-800' : 'bg-tarjeta'}`}>
                                   {pedida && '🧾 '}{RECEIPT_LABEL[t]} SOL
                                 </button>
                               )
                             }))}
                             {withinReturnWindow(s.sold_at) && s.items.some(i => i.qty > 0 && remaining({ qty: i.qty, returned_qty: i.returned_qty ?? 0 }) > 0) && (
-                              <button onClick={() => setReturnFor(s)} className="flex min-h-11 items-center gap-1.5 rounded border bg-white px-3">
+                              <button onClick={() => setReturnFor(s)} className="flex min-h-11 items-center gap-1.5 rounded border bg-tarjeta px-3">
                                 <Undo2 className="size-4" />Cambio / devolución
                               </button>
                             )}
                           </div>
                           {isChange(s) && (
-                            <p className="w-full text-xs text-stone-500">
+                            <p className="w-full text-xs text-tinta-suave">
                               Si la venta original tenía boleta o factura, en SOL corresponde una nota de crédito por lo devuelto y,
                               si se llevó otro producto, su boleta o factura.
                             </p>
                           )}
                           {isAdmin && (
                             <button onClick={() => onVoid(s)} disabled={voidSale.isPending}
-                                    className="min-h-11 rounded border border-red-300 px-3 text-red-700 disabled:opacity-50">Anular venta</button>
+                                    className="min-h-11 rounded border border-rojo-300 px-3 text-rojo-700 disabled:opacity-50">Anular venta</button>
                           )}
                         </div>
                       ))}
@@ -334,7 +334,7 @@ export default function TodayPage() {
             )
           })}
           {!isLoading && !listed.length && (
-            <li className="p-6 text-center text-stone-500">{filtersOn ? 'Ninguna venta con estos filtros.' : `No hay ventas ${isToday ? 'hoy' : 'ese día'}.`}</li>
+            <li className="p-6 text-center text-tinta-suave">{filtersOn ? 'Ninguna venta con estos filtros.' : `No hay ventas ${isToday ? 'hoy' : 'ese día'}.`}</li>
           )}
         </ul>
         </>

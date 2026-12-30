@@ -258,14 +258,14 @@ export default function PosPage() {
       {/* min-w-0: sin esto la fila de categorías estira la página más allá del ancho del celular. */}
       <section className="min-w-0">
         {/* Caja: cada una con su ticket, su catálogo y su color. */}
-        <div role="tablist" aria-label="Caja" className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-stone-200 p-1">
+        <div role="tablist" aria-label="Caja" className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-relleno-fuerte p-1">
           {CAJAS.map(c => (
             <button key={c} role="tab" aria-selected={caja === c} onClick={() => setCaja(c)}
                     className={`flex min-h-12 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium
                                 ${caja === c ? `${CAJA_THEME[c].solid} text-white shadow` : segmentIdle}`}>
               <CajaIcon caja={c} />{CAJA_LABEL[c]}
               {countOf(c) > 0 && (
-                <span className={`rounded-full px-1.5 text-xs ${caja === c ? 'bg-white/25' : 'bg-white'}`}>{countOf(c)}</span>
+                <span className={`rounded-full px-1.5 text-xs ${caja === c ? 'bg-contador' : 'bg-tarjeta'}`}>{countOf(c)}</span>
               )}
             </button>
           ))}
@@ -275,13 +275,13 @@ export default function PosPage() {
                  onKeyDown={e => e.key === 'Enter' && onSearchEnter(e.currentTarget)}
                  enterKeyHint="search" autoCorrect="off" autoCapitalize="none" spellCheck={false}
                  aria-label={`Buscar en ${CAJA_LABEL[caja]}`} placeholder={`Buscar en ${CAJA_LABEL[caja]}…`} className="min-w-0 flex-1 rounded-lg border p-3 text-base" />
-          {query && <button onClick={() => setQuery('')} className="grid min-w-11 shrink-0 place-items-center rounded-lg border bg-white" aria-label="Limpiar búsqueda">✕</button>}
-          <button onClick={() => setScanning(true)} className={`min-w-12 shrink-0 rounded-lg border bg-white px-4 ${theme.text}`} aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
+          {query && <button onClick={() => setQuery('')} className="grid min-w-11 shrink-0 place-items-center rounded-lg border bg-tarjeta" aria-label="Limpiar búsqueda">✕</button>}
+          <button onClick={() => setScanning(true)} className={`min-w-12 shrink-0 rounded-lg border bg-tarjeta px-4 ${theme.text}`} aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
           {(caja === 'copias' || agent.pendientes.length > 0) && <button onClick={() => setPrintOpen(true)} aria-label={`Trabajos de impresión (${agent.pendientes.length} pendientes)`}
-                  className="relative min-w-12 shrink-0 rounded-lg border bg-white px-3">
+                  className="relative min-w-12 shrink-0 rounded-lg border bg-tarjeta px-3">
             <Printer className="mx-auto size-6" />
             {agent.pendientes.length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-xs text-white">{agent.pendientes.length}</span>
+              <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-rojo-solido px-1 text-xs text-white">{agent.pendientes.length}</span>
             )}
           </button>}
         </div>
@@ -290,7 +290,7 @@ export default function PosPage() {
             {([['servicios', 'Copias e impresiones', Printer], ['libreria', 'Librería', BookOpen]] as const).map(([id, label, Icon]) => (
               <button key={id} role="tab" aria-selected={modulo === id} onClick={() => { setModulo(id); setQuery('') }}
                       className={`flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 px-2 text-sm font-medium
-                                  ${modulo === id ? `${theme.border} ${theme.soft} ${theme.text}` : `border-transparent bg-white text-stone-600 ${theme.idle}`}`}>
+                                  ${modulo === id ? `${theme.border} ${theme.soft} ${theme.text}` : `border-transparent bg-tarjeta text-tinta-3 ${theme.idle}`}`}>
                 <Icon className="size-5" />{label}
                 {id === 'libreria' && <span className="text-xs font-normal opacity-70">{countLibreria}</span>}
               </button>
@@ -308,9 +308,9 @@ export default function PosPage() {
           </div>
         )}
         {agent.ultimoNuevo && (
-          <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-stone-900 p-2 pl-3 text-sm text-white">
+          <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-flotante p-2 pl-3 text-sm text-white">
             <span className="min-w-0 flex-1"><Printer className="mr-1 inline size-4 align-[-0.15em]" />Nuevo trabajo: {describirJob(agent.ultimoNuevo)}</span>
-            <button onClick={() => { agent.descartarAviso(); setPrintOpen(true) }} className="min-h-11 rounded bg-marca-700 px-3">Asignar</button>
+            <button onClick={() => { agent.descartarAviso(); setPrintOpen(true) }} className="min-h-11 rounded bg-marca-solido px-3">Asignar</button>
             <button onClick={agent.descartarAviso} className="grid size-11 place-items-center" aria-label="Cerrar aviso">✕</button>
           </div>
         )}
@@ -326,83 +326,83 @@ export default function PosPage() {
             return (
               <div key={p.id} className="relative">
                 <button onClick={() => tap(p)}
-                        className={`size-full overflow-hidden rounded-lg border bg-white text-left active:bg-stone-50 ${service ? `border-l-4 ${theme.border}` : ''}`}>
+                        className={`size-full overflow-hidden rounded-lg border bg-tarjeta text-left active:bg-relleno-suave ${service ? `border-l-4 ${theme.border}` : ''}`}>
                   {withImg && <ProductImage path={p.image_path} className="aspect-[4/3] w-full" />}
                   <div className={service ? 'p-3' : 'p-2.5'}>
                     <div className={`line-clamp-2 font-medium ${service ? 'text-base' : 'text-sm'} ${withImg ? '' : 'pr-8'}`}>{p.name}</div>
                     <div className="mt-1 flex justify-between text-sm">
                       <span className="font-semibold">{money(p.price)}</span>
                       {p.track_stock === false
-                        ? <span className="text-stone-500">por {p.unit}</span>
-                        : <StockLabel product={p} className={stockLevel(p) === 'normal' ? 'text-stone-500' : ''} />}
+                        ? <span className="text-tinta-suave">por {p.unit}</span>
+                        : <StockLabel product={p} className={stockLevel(p) === 'normal' ? 'text-tinta-suave' : ''} />}
                     </div>
                     {!!p.presentations?.length && (
-                      <div className="mt-0.5 truncate text-xs text-stone-500">{p.presentations.map(pr => `${pr.name} ${money(pr.price)}`).join(' · ')}</div>
+                      <div className="mt-0.5 truncate text-xs text-tinta-suave">{p.presentations.map(pr => `${pr.name} ${money(pr.price)}`).join(' · ')}</div>
                     )}
-                    {p.locations?.[0] && <div className="mt-0.5 font-mono text-xs text-stone-500"><MapPin className="inline size-3.5 align-[-0.15em]" /> {p.locations[0]}</div>}
+                    {p.locations?.[0] && <div className="mt-0.5 font-mono text-xs text-tinta-suave"><MapPin className="inline size-3.5 align-[-0.15em]" /> {p.locations[0]}</div>}
                   </div>
                 </button>
                 <button onClick={() => setDetailFor(p)} aria-label={`Ver detalle de ${p.name}`} title="Ver detalle"
                         className="absolute top-0 right-0 grid size-11 place-items-center">
-                  <span className="grid size-8 place-items-center rounded-full border bg-white/90 text-stone-700 shadow-sm"><Maximize2 className="size-4" /></span>
+                  <span className="grid size-8 place-items-center rounded-full border bg-tarjeta/90 text-tinta-2 shadow-sm"><Maximize2 className="size-4" /></span>
                 </button>
               </div>
             )
           })}
           {query.trim().length >= 2 && canCreate && online && !results.some(p => p.name.toLowerCase() === query.trim().toLowerCase()) && (
             <button onClick={() => setCreating({ name: query.trim() })}
-                    className="grid min-h-24 place-items-center rounded-lg border border-dashed bg-white p-3 text-sm text-marca-800">
+                    className="grid min-h-24 place-items-center rounded-lg border border-dashed bg-tarjeta p-3 text-sm text-marca-800">
               + Crear «{query.trim()}»
             </button>
           )}
           {enCopias && !query.trim() && modulo === 'servicios' && canCreateService && online && (
             <button onClick={() => setNewService({ prefill: {}, fromPanel: false })}
-                    className={`grid min-h-24 place-items-center rounded-lg border border-dashed bg-white p-3 text-sm ${theme.text}`}>
+                    className={`grid min-h-24 place-items-center rounded-lg border border-dashed bg-tarjeta p-3 text-sm ${theme.text}`}>
               <span><Plus className="mx-auto mb-1 size-5" />Nuevo servicio</span>
             </button>
           )}
           {enCopias && !query.trim() && modulo === 'libreria' && canCreate && online && (
             <button onClick={() => setCreating({})}
-                    className={`grid min-h-24 place-items-center rounded-lg border border-dashed bg-white p-3 text-sm ${theme.text}`}>
+                    className={`grid min-h-24 place-items-center rounded-lg border border-dashed bg-tarjeta p-3 text-sm ${theme.text}`}>
               <span><Plus className="mx-auto mb-1 size-5" />Nuevo artículo</span>
             </button>
           )}
           {enCopias && !query.trim() && modulo === 'libreria' && !results.length && (
-            <p className="col-span-full text-sm text-stone-500">
+            <p className="col-span-full text-sm text-tinta-suave">
               Todavía no hay artículos de librería con precio.{canCreate ? ' Agrégalos con “Nuevo artículo” o en Inventario.' : ' Pide al administrador que los cargue; mientras, usa “ítem libre”.'}
             </p>
           )}
-          {!results.length && !(canCreate && online) && !(enCopias && !query.trim()) && <p className="col-span-full text-stone-500">Sin resultados. Usa “ítem libre” en el ticket.</p>}
+          {!results.length && !(canCreate && online) && !(enCopias && !query.trim()) && <p className="col-span-full text-tinta-suave">Sin resultados. Usa “ítem libre” en el ticket.</p>}
         </div>
         {otherMatches > 0 && (
-          <button onClick={() => setCaja(otherCaja)} className="mt-3 min-h-11 w-full rounded-lg border border-dashed bg-white px-3 text-sm text-stone-600">
+          <button onClick={() => setCaja(otherCaja)} className="mt-3 min-h-11 w-full rounded-lg border border-dashed bg-tarjeta px-3 text-sm text-tinta-3">
             {otherMatches} resultado{otherMatches === 1 ? '' : 's'} en <CajaIcon caja={otherCaja} /> {CAJA_LABEL[otherCaja]} →
           </button>
         )}
       </section>
 
       {/* Ticket: columna fija en escritorio; en el celular, hoja a pantalla completa que se abre desde la barra inferior. */}
-      <aside className={`${ticketOpen ? 'fixed inset-0 z-30 flex flex-col' : 'hidden'} gap-3 bg-white
+      <aside className={`${ticketOpen ? 'fixed inset-0 z-30 flex flex-col' : 'hidden'} gap-3 bg-tarjeta
                          px-safe-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-safe-4
                          md:static md:flex md:flex-col md:max-h-[calc(100vh-2rem)] md:rounded-xl md:p-4 md:shadow md:sticky md:top-4`}>
         <div className="flex items-center">
           <h2 className="flex-1 font-semibold">
             Ticket <span className={`ml-1 rounded px-2 py-0.5 text-xs ${theme.soft} ${theme.text}`}><CajaIcon caja={caja} /> {CAJA_LABEL[caja]}</span>
-            {pendingCount - errorCount > 0 && <span className="ml-2 rounded bg-stone-200 px-2 text-xs font-medium text-stone-700">{pendingCount - errorCount} por sincronizar</span>}
-              {errorCount > 0 && <span className="ml-2 rounded bg-red-100 px-2 text-xs text-red-700">{errorCount} con error</span>}
+            {pendingCount - errorCount > 0 && <span className="ml-2 rounded bg-relleno-fuerte px-2 text-xs font-medium text-tinta-2">{pendingCount - errorCount} por sincronizar</span>}
+              {errorCount > 0 && <span className="ml-2 rounded bg-rojo-100 px-2 text-xs text-rojo-700">{errorCount} con error</span>}
           </h2>
           <button onClick={() => setTicketOpen(false)} className="-mr-2 grid size-11 place-items-center text-xl md:hidden" aria-label="Cerrar ticket">✕</button>
         </div>
         {quote && (
-          <div className="flex items-center gap-2 rounded-lg bg-stone-100 py-1 pl-3 text-sm">
-            <FileText className="size-4 shrink-0 text-stone-500" />
+          <div className="flex items-center gap-2 rounded-lg bg-relleno py-1 pl-3 text-sm">
+            <FileText className="size-4 shrink-0 text-tinta-suave" />
             <span className="min-w-0 flex-1 truncate">Cotización <b className="font-mono">{quote.label}</b>{quote.customer_name && ` · ${quote.customer_name}`}</span>
             <button onClick={() => carts[caja].setQuote(null)} aria-label="Desvincular la cotización" title="Cobrar sin enlazar a la cotización"
-                    className="grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
+                    className="grid size-11 shrink-0 place-items-center text-tinta-suave">✕</button>
           </div>
         )}
         {returned.length > 0 && (
-          <div className="flex items-center gap-2 rounded-lg bg-red-50 py-1 pl-3 text-sm text-red-900">
+          <div className="flex items-center gap-2 rounded-lg bg-rojo-50 py-1 pl-3 text-sm text-rojo-900">
             <Undo2 className="size-4 shrink-0" />
             <span className="min-w-0 flex-1">
               {kind === 'cambio' ? 'Cambio' : 'Devolución'} de la venta <b className="font-mono">#{returned[0].returns_sale_number}</b>
@@ -414,12 +414,12 @@ export default function PosPage() {
         <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 space-y-3">
         <ul className="divide-y">
           {lines.map(l => l.returns_item_id != null ? (
-            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm text-red-800">
+            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm text-rojo-800">
               <Undo2 className="size-4 shrink-0" aria-label="Devuelto" />
               <span className="min-w-0 flex-1 break-words">{l.description}</span>
               <span className="shrink-0 tabular-nums">{l.qty}</span>
               <span className="w-16 shrink-0 text-right tabular-nums">{money(l.qty * l.unit_price)}</span>
-              <button aria-label="Quitar lo devuelto" onClick={() => dispatch({ type: 'remove', key: l.key })} className="-mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
+              <button aria-label="Quitar lo devuelto" onClick={() => dispatch({ type: 'remove', key: l.key })} className="-mr-2 grid size-11 shrink-0 place-items-center text-tinta-suave">✕</button>
             </li>
           ) : (
             (() => {
@@ -435,7 +435,7 @@ export default function PosPage() {
                           <span className="mt-1 block w-fit rounded-md border border-aviso-600 bg-aviso-100 text-aviso-900 px-1.5 py-0.5 text-xs font-medium"><TriangleAlert aria-hidden className="mr-1 inline size-3.5 align-[-0.15em]" />Sin stock suficiente en el sistema (hay {Math.max(p.stock, 0)} {p.unit})</span>
                         )}
                       </span>
-                      <button aria-label="Quitar" onClick={() => removeLine(l)} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
+                      <button aria-label="Quitar" onClick={() => removeLine(l)} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center text-tinta-suave">✕</button>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center rounded-lg border">
@@ -455,7 +455,7 @@ export default function PosPage() {
               )
             })()
           ))}
-          {!lines.length && <li className="py-4 text-center text-sm text-stone-500">Ticket vacío</li>}
+          {!lines.length && <li className="py-4 text-center text-sm text-tinta-suave">Ticket vacío</li>}
         </ul>
 
         <form className="flex gap-1" onSubmit={e => {
@@ -473,7 +473,7 @@ export default function PosPage() {
         </form>
         {!returned.length && (
           <button onClick={() => setReturnOpen(true)} disabled={!online} title={online ? undefined : 'Necesitas internet para buscar la venta'}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-stone-700 disabled:opacity-50">
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-tinta-2 disabled:opacity-50">
             <Undo2 className="size-4" />Cambio o devolución
           </button>
         )}
@@ -491,14 +491,14 @@ export default function PosPage() {
           </div>
         ) : (
           <button onClick={() => setReceiptOpen(true)}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-stone-700">
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-tinta-2">
             <ReceiptText className="size-4" />Boleta o factura (emitir después)
           </button>
         ))}
         </div>
 
-        <div className="space-y-3 border-t border-stone-100 pt-3">
-        {total < 0 && <p className="text-xs text-stone-500">¿Cómo se le devuelve el dinero?</p>}
+        <div className="space-y-3 border-t border-borde-tenue pt-3">
+        {total < 0 && <p className="text-xs text-tinta-suave">¿Cómo se le devuelve el dinero?</p>}
         <div className="flex flex-wrap gap-1">
           {METHODS.map(m => (
             <button key={m.id} onClick={() => setMethod(m.id)}
@@ -506,7 +506,7 @@ export default function PosPage() {
           ))}
         </div>
 
-        <dl className="space-y-0.5 text-sm text-stone-500">
+        <dl className="space-y-0.5 text-sm text-tinta-suave">
           <div className="flex justify-between"><dt>Op. gravada</dt><dd>{money(igvBreakdown(total).base)}</dd></div>
           <div className="flex justify-between"><dt>IGV (18%)</dt><dd>{money(igvBreakdown(total).igv)}</dd></div>
         </dl>
@@ -514,9 +514,9 @@ export default function PosPage() {
           <span>Total</span><span>{money(total)}</span>
         </div>
         <TicketeraAviso />
-        {blockedReturn && <p className="text-xs text-red-700">Solo el administrador registra devoluciones de dinero sin cambio.</p>}
+        {blockedReturn && <p className="text-xs text-rojo-700">Solo el administrador registra devoluciones de dinero sin cambio.</p>}
         <button disabled={!lines.length || paying || blockedReturn} onClick={pay} aria-busy={paying}
-                className={`w-full rounded-lg p-3 font-medium text-white disabled:opacity-40 ${total < 0 ? 'bg-red-700' : theme.solid}`}>
+                className={`w-full rounded-lg p-3 font-medium text-white disabled:opacity-40 ${total < 0 ? 'bg-rojo-solido-2' : theme.solid}`}>
           {paying ? 'Registrando…'
             : total < 0 ? `Devolver ${money(-total)} al cliente`
             : kind === 'cambio' ? (total === 0 ? 'Registrar cambio (sin diferencia)' : `Cobrar diferencia ${money(total)}`)
@@ -527,7 +527,7 @@ export default function PosPage() {
                     // Línea por presentación: sin unidad aparte (la descripción ya dice "· Docena").
                     caja, lines: lines.map(({ key: _k, ...l }) => ({ ...l, unit: (l.factor ?? 1) !== 1 ? '' : (l.product_id && products.find(p => p.id === l.product_id)?.unit) || 'und' })),
                   } satisfies QuoteFromTicket } })}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-stone-700">
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border text-sm text-tinta-2">
             <FileText className="size-4" />Cotizar este ticket
           </button>
         )}

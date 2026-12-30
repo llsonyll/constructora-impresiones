@@ -40,7 +40,7 @@ export default function RestockPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-8 md:p-4">
       <PageHeader title="Reponer desde el depósito" back="/inventario/ubicaciones" backLabel="Ubicaciones" />
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-tinta-3">
         Lo que se acabó en el estante (o está en su mínimo) y hay en el depósito. Baja lo que indiques y toca
         <b> Mover</b>: se resta del depósito y se suma al estante. El stock no cambia.
       </p>
@@ -49,14 +49,14 @@ export default function RestockPage() {
           {done.map((t, i) => <li key={i}>✓ {t}</li>)}
         </ul>
       )}
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
       {!isLoading && !list.length && (
-        <p className="rounded-lg bg-white p-6 text-center text-sm text-stone-500">
+        <p className="rounded-lg bg-tarjeta p-6 text-center text-sm text-tinta-suave">
           Nada por reponer. Aquí aparecen los productos con cantidad anotada en un estante y en el depósito
           (se anotan con <i>Contar este casillero</i>).
         </p>
       )}
-      <ul className="divide-y rounded-lg bg-white shadow">
+      <ul className="divide-y rounded-lg bg-tarjeta shadow">
         {list.map(c => {
           const p = c.product
           const v = qty[p.id] ?? String(suggestedMove(c))
@@ -66,7 +66,7 @@ export default function RestockPage() {
                 <ProductImage path={p.image_path} size="xs" className="size-10 shrink-0 rounded" />
                 <div className="min-w-0 flex-1">
                   <div className="line-clamp-2 text-sm font-medium">{p.name}</div>
-                  <div className="text-xs text-stone-500">
+                  <div className="text-xs text-tinta-suave">
                     <Link to={`/inventario/ubicaciones?ir=${encodeURIComponent(c.depot.code)}`} className="font-mono underline">{c.depot.code}</Link> ~{fmt(c.depot.qty ?? 0)}
                     <ArrowRight className="mx-1 inline size-3.5" aria-label="a" />
                     <Link to={`/inventario/ubicaciones?ir=${encodeURIComponent(c.shelf.code)}`} className="font-mono underline">{c.shelf.code}</Link> ~{fmt(c.shelfQty)}
@@ -76,9 +76,9 @@ export default function RestockPage() {
                 <input inputMode="decimal" value={v} onChange={e => setQty(q => ({ ...q, [p.id]: e.target.value }))}
                        aria-label={`Cuánto bajar de ${p.name}`} className="min-h-11 w-16 shrink-0 rounded border px-2 text-right text-base tabular-nums" />
                 <button onClick={() => moveOne(c)} disabled={busy === p.id}
-                        className="min-h-11 shrink-0 rounded-lg bg-marca-700 px-3 text-sm text-white disabled:opacity-50">{busy === p.id ? '…' : 'Mover'}</button>
+                        className="min-h-11 shrink-0 rounded-lg bg-marca-solido px-3 text-sm text-white disabled:opacity-50">{busy === p.id ? '…' : 'Mover'}</button>
               </div>
-              {error?.id === p.id && <p className="text-sm text-red-600">{error.text}</p>}
+              {error?.id === p.id && <p className="text-sm text-rojo-600">{error.text}</p>}
             </li>
           )
         })}

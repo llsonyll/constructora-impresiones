@@ -22,19 +22,61 @@
   /* Listo (verde lima): guardado, hecho, cuadra. */
   --color-listo-50: #f7fee7;  --color-listo-100: #ecfccb; --color-listo-200: #d9f99d; --color-listo-300: #bef264;
   --color-listo-700: #4d7c0f; --color-listo-800: #3f6212; --color-listo-900: #365314;
+
+  /*
+   * Roles: lo que cambia entre Claro y Oscuro. Las pantallas usan estos nombres y no white, stone-* ni red-*.
+   * La paleta de Tailwind sin nombre de rol queda para lo que NO cambia: documentos impresos y pantallas siempre oscuras.
+   */
+  /* Superficies, de atrás hacia adelante: página, tarjeta o campo, hoja o diálogo, pestaña elegida. */
+  --color-fondo: var(--color-stone-50); --color-tarjeta: var(--color-white);
+  --color-elevada: var(--color-white); --color-elegida: var(--color-white);
+  /* Rellenos: fondo suave, círculo o miniatura, etiqueta o riel; punto apagado, barra de un gráfico, barra flotante oscura. */
+  --color-relleno-suave: var(--color-stone-50); --color-relleno: var(--color-stone-100);
+  --color-relleno-fuerte: var(--color-stone-200); --color-marcador: var(--color-stone-300);
+  --color-barra: var(--color-stone-600); --color-flotante: var(--color-stone-900);
+  --color-flotante-2: var(--color-stone-700);
+  /* Texto e íconos, del principal al apagado. */
+  --color-tinta: var(--color-stone-900); --color-tinta-2: var(--color-stone-700);
+  --color-tinta-3: var(--color-stone-600); --color-tinta-suave: var(--color-stone-500);
+  --color-tinta-tenue: var(--color-stone-400); --color-tinta-apagada: var(--color-stone-300);
+  /* Bordes: separador (el de siempre), más suaves, más marcados y el de los campos de formulario. */
+  --color-borde: var(--color-stone-300); --color-borde-suave: var(--color-stone-200);
+  --color-borde-tenue: var(--color-stone-100); --color-borde-medio: var(--color-stone-400);
+  --color-borde-fuerte: var(--color-stone-500); --color-borde-control: var(--color-stone-300);
+  /* Fondo lleno con texto blanco (botones, caja activa, contadores). El -2 y el -3 son hover, toque o más énfasis. */
+  --color-marca-solido: var(--color-marca-700); --color-marca-solido-2: var(--color-marca-800);
+  --color-marca-solido-3: var(--color-marca-900); --color-ferreteria-solido: var(--color-ferreteria-700);
+  --color-copias-solido: var(--color-copias-700); --color-listo-solido: var(--color-listo-700);
+  --color-rojo-solido: var(--color-red-600); --color-rojo-solido-2: var(--color-red-700);
+  /* Círculo con la cuenta sobre un fondo lleno. */
+  --color-contador: rgb(255 255 255 / 0.25);
+  /* Rojo: error, agotado, vencido (fondos suaves, bordes y texto). */
+  --color-rojo-50: var(--color-red-50); --color-rojo-100: var(--color-red-100);
+  --color-rojo-200: var(--color-red-200); --color-rojo-300: var(--color-red-300);
+  --color-rojo-500: var(--color-red-500); --color-rojo-600: var(--color-red-600);
+  --color-rojo-700: var(--color-red-700); --color-rojo-800: var(--color-red-800);
+  --color-rojo-900: var(--color-red-900);
+  /* Botones de WhatsApp. */
+  --color-whatsapp-fondo: var(--color-green-50); --color-whatsapp-borde: var(--color-green-700);
+  --color-whatsapp-texto: var(--color-green-900);
+  /* Tipos de la Agenda: punto y texto. */
+  --color-agenda-servicio: var(--color-fuchsia-500); --color-agenda-servicio-texto: var(--color-fuchsia-700);
+  --color-agenda-pedido: var(--color-sky-600); --color-agenda-pedido-texto: var(--color-sky-700);
+  --color-agenda-pago: var(--color-purple-800); --color-agenda-pago-texto: var(--color-purple-800);
+  --color-agenda-mantenimiento: var(--color-stone-900);
 }
 
-/* Tokens de shadcn/ui con la marca y neutros stone. */
+/* Tokens de shadcn/ui con la marca y los roles. */
 :root {
-  --background: var(--color-white);
-  --foreground: var(--color-stone-900);
+  --background: var(--color-elevada);
+  --foreground: var(--color-tinta);
   --primary: var(--color-marca-700);
   --primary-foreground: var(--color-white);
-  --muted: var(--color-stone-300);
-  --muted-foreground: var(--color-stone-500);
-  --border: var(--color-stone-200);
+  --muted: var(--color-marcador);
+  --muted-foreground: var(--color-tinta-suave);
+  --border: var(--color-borde-suave);
   --ring: var(--color-marca-900);
-  --destructive: var(--color-red-600);
+  --destructive: var(--color-rojo-600);
   --radius: 0.5rem;
 }
 
@@ -48,6 +90,60 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+}
+
+/*
+ * Tema Oscuro (<html data-theme="dark">, ver lib/tema). Solo en pantalla: al imprimir valen siempre los colores de Claro.
+ * Los números de cada color son el mismo trabajo que en Claro: 50-200 fondos suaves, 300-600 bordes, 700-900 texto.
+ * Contraste mínimo: 4.5:1 en texto y 3:1 en íconos, bordes de campos y foco.
+ */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-fondo: #191614; --color-tarjeta: #24201d; --color-elevada: #2f2a26; --color-elegida: #514942;
+    --color-relleno-suave: #2a2622; --color-relleno: #36302b; --color-relleno-fuerte: #423b35;
+    --color-marcador: #7d736a; --color-barra: #a39a90; --color-flotante: #4a423b; --color-flotante-2: #5f564d;
+    --color-tinta: #f5f2ee; --color-tinta-2: #ddd7d0; --color-tinta-3: #cfc8c0; --color-tinta-suave: #c2bab1;
+    --color-tinta-tenue: #a69e94; --color-tinta-apagada: #857b71;
+    --color-borde: #453e37; --color-borde-suave: #3b352f; --color-borde-tenue: #36302b;
+    --color-borde-medio: #7d736a; --color-borde-fuerte: #91877c; --color-borde-control: #91877c;
+    --color-marca-solido: #0f766e; --color-marca-solido-2: #115e59; --color-marca-solido-3: #134e4a;
+    --color-ferreteria-solido: #b45309; --color-copias-solido: #4f46e5; --color-listo-solido: #4d7c0f;
+    --color-rojo-solido: #dc2626; --color-rojo-solido-2: #b91c1c;
+    --color-contador: rgb(0 0 0 / 0.3);
+    --color-rojo-50: #35201d; --color-rojo-100: #4a2522; --color-rojo-200: #6a302b; --color-rojo-300: #a4483f;
+    --color-rojo-500: #f0645a; --color-rojo-600: #f88379; --color-rojo-700: #fb958c; --color-rojo-800: #fcaaa2;
+    --color-rojo-900: #fec5bf;
+    --color-whatsapp-fondo: #16301f; --color-whatsapp-borde: #2f9e57; --color-whatsapp-texto: #a5ecbd;
+    --color-agenda-servicio: #e879f9; --color-agenda-servicio-texto: #f0a5fb; --color-agenda-pedido: #38bdf8;
+    --color-agenda-pedido-texto: #7dd3fc; --color-agenda-pago: #a78bfa; --color-agenda-pago-texto: #c4b5fd;
+    --color-agenda-mantenimiento: #f5f2ee;
+    --color-marca-50: #1b2c2a; --color-marca-100: #1f3a37; --color-marca-200: #28504b;
+    --color-marca-300: #2f6862; --color-marca-400: #3c8a82; --color-marca-500: #4fa9a0;
+    --color-marca-600: #5dbcb2; --color-marca-700: #6ccabf; --color-marca-800: #86d9cf;
+    --color-marca-900: #b0ebe3;
+    --color-ferreteria-50: #2f2118; --color-ferreteria-100: #43291a; --color-ferreteria-200: #5a3520;
+    --color-ferreteria-300: #7c4a26; --color-ferreteria-600: #e08a3c; --color-ferreteria-700: #f0994a;
+    --color-ferreteria-800: #fbb071; --color-ferreteria-900: #fdc08c;
+    --color-copias-50: #232542; --color-copias-100: #2c2f58; --color-copias-200: #3a3e75;
+    --color-copias-300: #5357a0; --color-copias-600: #8d93f5; --color-copias-700: #a0a6fa;
+    --color-copias-800: #b9befc;
+    --color-aviso-50: #2c2a14; --color-aviso-100: #45400f; --color-aviso-600: #d9b90f;
+    --color-aviso-900: #fdf08a;
+    --color-listo-50: #232b16; --color-listo-100: #2d3a18; --color-listo-200: #40541d;
+    --color-listo-300: #5c7a24; --color-listo-700: #a8d94a; --color-listo-800: #bbe466;
+    --color-listo-900: #d3f090;
+  }
+  [data-theme="dark"] body { background: var(--color-fondo); color: var(--color-tinta); }
+  /* Avisos flotantes (Sonner): los colores de la app; los suyos en oscuro son casi negros y se pierden. */
+  [data-theme="dark"] [data-sonner-toaster][data-sonner-theme="dark"] {
+    --normal-bg: var(--color-elevada); --normal-border: var(--color-borde-control); --normal-text: var(--color-tinta);
+    --success-bg: var(--color-listo-100); --success-border: var(--color-listo-300); --success-text: var(--color-listo-900);
+    --warning-bg: var(--color-aviso-100); --warning-border: var(--color-aviso-600); --warning-text: var(--color-aviso-900);
+    --error-bg: var(--color-rojo-100); --error-border: var(--color-rojo-300); --error-text: var(--color-rojo-900);
+  }
+  /* Hoja de papel (cotización, nota de venta, orden de compra): blanca con texto oscuro también en Oscuro. */
+  .papel { color: black; color-scheme: light; }
 }
 
 /* Bordes seguros (notch, barra de gestos). Requiere viewport-fit=cover en index.html. */
@@ -77,7 +173,11 @@
    * Bordes grises por defecto: Tailwind 4 los deja del color del texto (casi negros). Solo en pantalla: al imprimir
    * siguen oscuros, porque la ticketera es térmica y el gris sale punteado.
    */
-  @media screen { *, ::before, ::after { border-color: var(--color-stone-300); } }
+  @media screen {
+    *, ::before, ::after { border-color: var(--color-borde); }
+    input, select, textarea { border-color: var(--color-borde-control); }
+    .papel, .papel * { border-color: var(--color-stone-300); }
+  }
   /* Sin el retraso de doble toque para zoom en botones y enlaces. */
   a, button, input, select, textarea, label { touch-action: manipulation; }
   /* Tailwind 4 dejó los botones con el cursor de flecha: la manito indica en la PC que se puede presionar. */

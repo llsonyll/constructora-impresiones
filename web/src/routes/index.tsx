@@ -36,9 +36,9 @@ import type { ReactNode } from 'react'
 function NotFound() {
   return (
     <div className="flex flex-col items-center gap-4 p-10 text-center">
-      <p className="font-semibold text-stone-700">Página no encontrada.</p>
-      <p className="text-sm text-stone-500">La dirección que ingresaste no existe.</p>
-      <Link to="/" className="rounded-lg bg-marca-800 px-4 py-2 text-sm font-medium text-white">
+      <p className="font-semibold text-tinta-2">Página no encontrada.</p>
+      <p className="text-sm text-tinta-suave">La dirección que ingresaste no existe.</p>
+      <Link to="/" className="rounded-lg bg-marca-solido-2 px-4 py-2 text-sm font-medium text-white">
         Ir al inicio
       </Link>
     </div>
@@ -49,12 +49,12 @@ function NotFound() {
 function PendingApproval() {
   const { session, signOut } = useAuth()
   return (
-    <div className="grid min-h-dvh place-items-center bg-stone-50 p-4">
-      <div className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6 text-center shadow">
+    <div className="grid min-h-dvh place-items-center bg-fondo p-4">
+      <div className="w-full max-w-sm space-y-3 rounded-xl bg-tarjeta p-6 text-center shadow">
         <h1 className="text-xl font-semibold">La Constructora</h1>
-        <p className="text-stone-700">Tu cuenta está pendiente de aprobación por un administrador.</p>
-        <p className="text-sm text-stone-500">{session?.user.email}</p>
-        <button onClick={() => void signOut()} className="min-h-12 w-full rounded-lg border font-medium text-stone-700">
+        <p className="text-tinta-2">Tu cuenta está pendiente de aprobación por un administrador.</p>
+        <p className="text-sm text-tinta-suave">{session?.user.email}</p>
+        <button onClick={() => void signOut()} className="min-h-12 w-full rounded-lg border font-medium text-tinta-2">
           Cerrar sesión
         </button>
       </div>

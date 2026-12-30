@@ -14,10 +14,10 @@ export default function TicketeraAviso({ className }: { className?: string }) {
   if (!activa || !estado) return null
   if (estado.conError > 0) {
     return (
-      <div role="alert" className={cn('rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-900', className)}>
+      <div role="alert" className={cn('rounded-lg border border-rojo-200 bg-rojo-50 p-2 text-sm text-rojo-900', className)}>
         <p className="font-medium">⚠️ La ticketera no responde{estado.pendientes > 1 ? ` (${estado.pendientes} tickets en espera)` : ''}.</p>
         <p>Se reintenta sola cada pocos segundos. Revise que esté encendida, con papel y conectada.</p>
-        {estado.ultimoError && <p className="mt-1 text-xs text-red-700">{estado.ultimoError.mensaje}</p>}
+        {estado.ultimoError && <p className="mt-1 text-xs text-rojo-700">{estado.ultimoError.mensaje}</p>}
         {profile?.role === 'admin' && <Link to="/ticketera" className="mt-1 inline-block text-xs font-medium underline">Ver la cola</Link>}
       </div>
     )

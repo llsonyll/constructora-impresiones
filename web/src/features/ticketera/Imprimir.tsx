@@ -9,10 +9,10 @@ const FORMATOS: FormatoImpresion[] = ['80mm', 'a4']
 export function FormatoToggle({ className }: { className?: string }) {
   const { formato, setFormato } = useTicketera()
   return (
-    <div role="group" aria-label="Formato de impresión" className={cn('inline-grid grid-cols-2 gap-1 rounded-lg bg-stone-200 p-1 text-sm', className)}>
+    <div role="group" aria-label="Formato de impresión" className={cn('inline-grid grid-cols-2 gap-1 rounded-lg bg-relleno-fuerte p-1 text-sm', className)}>
       {FORMATOS.map(f => (
         <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)}
-                className={cn('min-h-9 whitespace-nowrap rounded-md px-3', formato === f ? 'bg-white font-medium text-stone-900 shadow-sm' : segmentIdle)}>
+                className={cn('min-h-9 whitespace-nowrap rounded-md px-3', formato === f ? 'bg-elegida font-medium text-tinta shadow-sm' : segmentIdle)}>
           {FORMATO_LABEL[f]}
         </button>
       ))}
@@ -34,7 +34,7 @@ export default function Imprimir({ impresion, className }: { impresion: () => Im
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       <FormatoToggle />
       <button type="button" onClick={() => void imprimir(impresion())}
-              className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm">
+              className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-tarjeta px-3 text-sm">
         <Printer className="size-4" />{etiqueta}
       </button>
     </div>

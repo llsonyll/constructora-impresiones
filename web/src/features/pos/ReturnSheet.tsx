@@ -84,33 +84,33 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
       {!sale && online && (
         <>
           <label className="flex items-center gap-2 rounded-lg border px-3">
-            <Search className="size-5 shrink-0 text-stone-400" />
+            <Search className="size-5 shrink-0 text-tinta-tenue" />
             <input value={query} onChange={e => setQuery(e.target.value)} autoFocus={saleNumber == null}
                    placeholder="N° de venta o producto (1234, codo pvc)" aria-label="Buscar venta"
                    autoCorrect="off" autoCapitalize="none" spellCheck={false}
                    className="min-h-12 min-w-0 flex-1 text-base outline-none" />
           </label>
-          <p className="text-xs text-stone-500">Ventas de los últimos {RETURN_WINDOW_DAYS} días que todavía tienen algo por devolver.</p>
-          {results.isLoading && <p className="text-sm text-stone-500">Buscando…</p>}
-          {results.error && <p className="text-sm text-red-600">No se pudo buscar: {(results.error as Error).message}</p>}
+          <p className="text-xs text-tinta-suave">Ventas de los últimos {RETURN_WINDOW_DAYS} días que todavía tienen algo por devolver.</p>
+          {results.isLoading && <p className="text-sm text-tinta-suave">Buscando…</p>}
+          {results.error && <p className="text-sm text-rojo-600">No se pudo buscar: {(results.error as Error).message}</p>}
           <ul className="max-h-[55vh] divide-y overflow-y-auto rounded-lg border">
             {results.data?.map(s => (
               <li key={s.id}>
-                <button onClick={() => open(s)} className="w-full p-3 text-left hover:bg-stone-100">
+                <button onClick={() => open(s)} className="w-full p-3 text-left hover:bg-relleno">
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono font-semibold">#{s.number}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm text-stone-500">
+                    <span className="min-w-0 flex-1 truncate text-sm text-tinta-suave">
                       {when(s.sold_at)} · <CajaIcon caja={s.caja} /> {CAJA_LABEL[s.caja]}{s.cashier_name && ` · ${s.cashier_name}`}
                     </span>
                     <span className="shrink-0 font-semibold tabular-nums">{money(s.total)}</span>
                   </div>
                   <div className="truncate text-sm">{s.items.map(i => `${qtyText(i.qty)}× ${i.description}`).join(', ')}</div>
-                  {s.customer_name && <div className="truncate text-xs text-stone-500">{s.customer_name}</div>}
+                  {s.customer_name && <div className="truncate text-xs text-tinta-suave">{s.customer_name}</div>}
                 </button>
               </li>
             ))}
             {results.data && !results.data.length && (
-              <li className="p-4 text-center text-sm text-stone-500">
+              <li className="p-4 text-center text-sm text-tinta-suave">
                 {search ? 'Ninguna venta de los últimos 7 días coincide (o ya se devolvió todo).' : 'No hay ventas recientes por devolver.'}
               </li>
             )}
@@ -120,10 +120,10 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
 
       {sale && (
         <>
-          <div className="text-sm text-stone-600">
+          <div className="text-sm text-tinta-3">
             Venta <b className="font-mono">#{sale.number}</b> · {when(sale.sold_at)} · <CajaIcon caja={sale.caja} /> {CAJA_LABEL[sale.caja]} · {money(sale.total)}
           </div>
-          <p className="text-sm text-stone-500">¿Qué devuelve el cliente? Se descuenta al precio que pagó.</p>
+          <p className="text-sm text-tinta-suave">¿Qué devuelve el cliente? Se descuenta al precio que pagó.</p>
           <ul className="divide-y rounded-lg border">
             {sale.items.map(i => {
               const max = remaining(i)
@@ -132,7 +132,7 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
                 <li key={i.id} className={`flex items-center gap-2 py-1 pl-3 ${max ? '' : 'opacity-50'}`}>
                   <button onClick={() => bump(i.id, Math.min(1, max - n), max)} disabled={!max || n >= max} className="min-h-11 min-w-0 flex-1 py-1 text-left">
                     <span className="block text-sm font-medium">{i.description}</span>
-                    <span className="text-xs tabular-nums text-stone-500">
+                    <span className="text-xs tabular-nums text-tinta-suave">
                       {qtyText(i.qty)} × {money(i.unit_price)}{i.returned_qty > 0 && ` · ya devuelto ${qtyText(i.returned_qty)}`}{!max && ' · nada por devolver'}
                     </span>
                   </button>
@@ -147,11 +147,11 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
               )
             })}
           </ul>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-tinta-suave">
             Luego agrega lo que se lleva y cobra la diferencia. Si no se lleva nada, es una devolución de dinero (solo administrador).
           </p>
           <button onClick={() => onAdd(sale, lines)} disabled={!lines.length && !current.some(l => l.returns_item_id != null)}
-                  className="flex min-h-12 w-full items-center justify-between rounded-lg bg-red-700 px-4 font-medium text-white disabled:opacity-40">
+                  className="flex min-h-12 w-full items-center justify-between rounded-lg bg-rojo-solido-2 px-4 font-medium text-white disabled:opacity-40">
             <span>{lines.length ? 'Pasar al ticket' : 'Quitar lo devuelto del ticket'}</span>
             {lines.length > 0 && <span className="tabular-nums">−{money(value)}</span>}
           </button>

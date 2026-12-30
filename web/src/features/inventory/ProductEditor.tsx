@@ -54,7 +54,7 @@ function parsePresentations(rows: PresRow[]): { list: Presentation[]; error: str
 }
 
 function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
-  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-stone-500">{label}</span>{children}</label>
+  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-tinta-suave">{label}</span>{children}</label>
 }
 const input = 'min-h-11 w-full rounded border px-2 py-2 text-base sm:text-sm'
 
@@ -143,11 +143,11 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
     <div className="fixed inset-0 z-30 flex justify-end bg-black/30"
          onMouseDown={e => { downOnBackdrop.current = e.target === e.currentTarget }}
          onClick={e => { if (downOnBackdrop.current && e.target === e.currentTarget) requestClose() }}>
-      <div className="h-full w-full max-w-xl overflow-y-auto overscroll-contain bg-white px-safe-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-safe-4 shadow-xl sm:px-5">
+      <div className="h-full w-full max-w-xl overflow-y-auto overscroll-contain bg-tarjeta px-safe-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-safe-4 shadow-xl sm:px-5">
         <div className="mb-4 flex items-center">
           <h2 className="flex-1 text-lg font-semibold">
             {product ? 'Editar producto' : 'Nuevo producto'}
-            {dirty && <span className="ml-2 align-middle text-xs font-medium text-stone-700">● sin guardar</span>}
+            {dirty && <span className="ml-2 align-middle text-xs font-medium text-tinta-2">● sin guardar</span>}
           </h2>
           {product && (
             // A la lista de etiquetas de precio (se imprime en Inventario → Etiquetas, con el precio guardado).
@@ -181,18 +181,18 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
           </Field>
           {cost != null && !Number.isNaN(cost) && cost > 0 && (
             <div className="col-span-2 text-xs">
-              <span className="text-stone-500">Sugerir precio (recargo sobre costo):</span>
+              <span className="text-tinta-suave">Sugerir precio (recargo sobre costo):</span>
               <div className="mt-1 grid grid-cols-4 gap-1">
                 {MARKUPS.map(mk => (
                   <button type="button" key={mk} onClick={() => setPrice(suggestPrice(cost, mk).toFixed(2))}
-                          className="min-h-11 rounded border px-1 py-1 hover:bg-stone-100">
+                          className="min-h-11 rounded border px-1 py-1 hover:bg-relleno">
                     +{mk * 100}%<br /><b>{money(suggestPrice(cost, mk))}</b>
                   </button>
                 ))}
               </div>
             </div>
           )}
-          <p className={`col-span-2 text-sm ${m != null && m < 0.15 ? 'text-red-600' : 'text-stone-600'}`}>
+          <p className={`col-span-2 text-sm ${m != null && m < 0.15 ? 'text-rojo-600' : 'text-tinta-3'}`}>
             Margen: {m != null ? `${Math.round(m * 100)}% (${money(price! - cost!)} por ${f.unit})` : '—'}
           </p>
 
@@ -253,11 +253,11 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
           </Field>
 
           {/* Fija al pie de la hoja: guardar sin bajar hasta el final del formulario. Aquí mismo, por qué no se guardó. */}
-          <div className="sticky bottom-0 z-10 col-span-2 -mx-3 flex flex-wrap justify-end gap-2 border-t bg-white px-3 py-3 sm:-mx-5 sm:px-5">
-            {saveError && <p role="alert" className="w-full text-sm text-red-600">{saveError}</p>}
-            {pres.error && <p className="w-full text-sm text-red-600">{pres.error}</p>}
+          <div className="sticky bottom-0 z-10 col-span-2 -mx-3 flex flex-wrap justify-end gap-2 border-t bg-tarjeta px-3 py-3 sm:-mx-5 sm:px-5">
+            {saveError && <p role="alert" className="w-full text-sm text-rojo-600">{saveError}</p>}
+            {pres.error && <p className="w-full text-sm text-rojo-600">{pres.error}</p>}
             <button type="button" onClick={requestClose} className="min-h-12 rounded-lg border px-4 max-sm:flex-1">Cancelar</button>
-            <button disabled={save.isPending || !!pres.error} className="min-h-12 rounded-lg bg-marca-700 px-6 font-medium text-white disabled:opacity-50 max-sm:flex-[2]">
+            <button disabled={save.isPending || !!pres.error} className="min-h-12 rounded-lg bg-marca-solido px-6 font-medium text-white disabled:opacity-50 max-sm:flex-[2]">
               {save.isPending ? 'Guardando…' : 'Guardar'}
             </button>
           </div>
@@ -285,9 +285,9 @@ function PresentationFields({ rows, unit, basePrice, onChange }: {
   return (
     <details className="col-span-2 rounded border p-3 text-sm" open={rows.length > 0}>
       <summary className="min-h-11 cursor-pointer content-center font-medium">
-        Presentaciones (docena, ciento, bolsa…){rows.length > 0 && <span className="ml-1 font-normal text-stone-500">· {rows.length}</span>}
+        Presentaciones (docena, ciento, bolsa…){rows.length > 0 && <span className="ml-1 font-normal text-tinta-suave">· {rows.length}</span>}
       </summary>
-      <p className="mb-2 text-xs text-stone-500">
+      <p className="mb-2 text-xs text-tinta-suave">
         Se vende por <b>{unit}</b> al precio de venta y, además, por estas presentaciones. La cantidad va en {unit}: el stock baja eso al venderla.
       </p>
       <ul className="space-y-2">
@@ -300,12 +300,12 @@ function PresentationFields({ rows, unit, basePrice, onChange }: {
               <Field label={`Cant. (${unit})`}><input className={input} inputMode="decimal" value={r.qty} onChange={e => setRow(i, { qty: e.target.value })} aria-label={`Cantidad de ${r.name || 'la presentación'}`} /></Field>
               <Field label="Precio"><input className={input} inputMode="decimal" value={r.price} onChange={e => setRow(i, { price: e.target.value })} aria-label={`Precio de ${r.name || 'la presentación'}`} /></Field>
               <button type="button" onClick={() => onChange(rows.filter((_, n) => n !== i))} aria-label={`Quitar ${r.name || 'presentación'}`}
-                      className="grid size-11 place-items-center text-stone-500">✕</button>
+                      className="grid size-11 place-items-center text-tinta-suave">✕</button>
               {per != null && (
-                <p className="col-span-4 -mt-1 text-xs text-stone-500">
+                <p className="col-span-4 -mt-1 text-xs text-tinta-suave">
                   = {money(per)} por {unit}
                   {basePrice != null && basePrice > 0 && per < basePrice && ` (${Math.round((1 - per / basePrice) * 100)}% menos que suelto)`}
-                  {basePrice != null && per > basePrice && <span className="font-medium text-stone-700"> · más caro que suelto</span>}
+                  {basePrice != null && per > basePrice && <span className="font-medium text-tinta-2"> · más caro que suelto</span>}
                 </p>
               )}
             </li>
@@ -335,7 +335,7 @@ function JobFields<F extends JobForm>({ f, set }: { f: F; set: <K extends keyof 
   return (
     <details className="col-span-2 rounded border p-3 text-sm" open={f.job_sources.length > 0}>
       <summary className="min-h-11 cursor-pointer content-center font-medium">Trabajos detectados (impresiones y copias)</summary>
-      <p className="mb-2 text-xs text-stone-500">Se ofrece en el panel de impresiones del POS al asignar las hojas de un trabajo del agente.</p>
+      <p className="mb-2 text-xs text-tinta-suave">Se ofrece en el panel de impresiones del POS al asignar las hojas de un trabajo del agente.</p>
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 flex flex-wrap gap-4">
           {SOURCES.map(s => (
@@ -380,7 +380,7 @@ export function PhotoSection({ product, className = 'mt-6 border-t pt-4' }: { pr
     <section className={className}>
       <h3 className="mb-2 font-semibold">Foto</h3>
       <PhotoInput file={uploading} busy={!!uploading} currentUrl={imageUrl(product.image_path)} onChange={onPhoto} />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-rojo-600">{error}</p>}
     </section>
   )
 }
@@ -409,18 +409,18 @@ function StockSection({ product }: { product: InventoryProduct }) {
         <Field label="Motivo" className="min-w-0 flex-1"><input className={input} value={note} onChange={e => setNote(e.target.value)} placeholder="Conteo, merma, rotura…" /></Field>
         <button disabled={!counted || adjust.isPending} className="min-h-11 rounded border px-3 text-sm disabled:opacity-50">Ajustar</button>
       </form>
-      {adjustError && <p className="mt-1 text-sm text-red-600">{adjustError}</p>}
+      {adjustError && <p className="mt-1 text-sm text-rojo-600">{adjustError}</p>}
 
-      <h4 className="mt-4 mb-1 text-sm font-medium text-stone-600">Movimientos recientes</h4>
+      <h4 className="mt-4 mb-1 text-sm font-medium text-tinta-3">Movimientos recientes</h4>
       <ul className="divide-y text-sm">
         {movements.map(mv => (
           <li key={mv.id} className="flex gap-2 py-1.5">
-            <span className="w-24 shrink-0 text-xs text-stone-500">{new Date(mv.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-            <span className="flex-1">{REASONS[mv.reason]}{mv.note && <span className="text-stone-500"> · {mv.note}</span>}</span>
-            <span className={`tabular-nums ${mv.qty < 0 ? 'text-red-600' : 'text-listo-700'}`}>{mv.qty > 0 ? '+' : ''}{mv.qty}</span>
+            <span className="w-24 shrink-0 text-xs text-tinta-suave">{new Date(mv.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="flex-1">{REASONS[mv.reason]}{mv.note && <span className="text-tinta-suave"> · {mv.note}</span>}</span>
+            <span className={`tabular-nums ${mv.qty < 0 ? 'text-rojo-600' : 'text-listo-700'}`}>{mv.qty > 0 ? '+' : ''}{mv.qty}</span>
           </li>
         ))}
-        {!movements.length && <li className="py-2 text-stone-500">Sin movimientos todavía.</li>}
+        {!movements.length && <li className="py-2 text-tinta-suave">Sin movimientos todavía.</li>}
       </ul>
     </section>
   )
@@ -436,17 +436,17 @@ function CostHistorySection({ product }: { product: InventoryProduct }) {
     <section className="mt-6 border-t pt-4">
       <h3 className="mb-1 font-semibold">Historial de costos</h3>
       {purchases.length > 1 && (
-        <p className="mb-2 text-xs text-stone-500">
+        <p className="mb-2 text-xs text-tinta-suave">
           {purchases.length} compras · mín. {money(Math.min(...purchases))} · máx. {money(Math.max(...purchases))}
         </p>
       )}
       <ul className="divide-y text-sm">
         {history.map(h => (
           <li key={h.id} className="flex gap-2 py-1.5">
-            <span className="w-24 shrink-0 text-xs text-stone-500">{new Date(h.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: '2-digit' })}</span>
+            <span className="w-24 shrink-0 text-xs text-tinta-suave">{new Date(h.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: '2-digit' })}</span>
             <span className="min-w-0 flex-1">
               {COST_SOURCE[h.source]}
-              <span className="text-stone-500">
+              <span className="text-tinta-suave">
                 {h.po_number != null && ` · OC-${String(h.po_number).padStart(4, '0')}`}
                 {h.provider_name && ` · ${h.provider_name}`}
                 {h.qty != null && ` · ${Number(h.qty)} ${product.unit}`}
@@ -455,7 +455,7 @@ function CostHistorySection({ product }: { product: InventoryProduct }) {
             <span className="tabular-nums">{money(h.cost)}</span>
           </li>
         ))}
-        {!isLoading && !history.length && <li className="py-2 text-stone-500">Sin costos registrados.</li>}
+        {!isLoading && !history.length && <li className="py-2 text-tinta-suave">Sin costos registrados.</li>}
       </ul>
     </section>
   )

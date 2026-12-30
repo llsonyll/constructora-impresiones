@@ -13,15 +13,15 @@
 const TONE = {
   marca: {
     on: 'border-marca-700 bg-marca-100 font-medium text-marca-800 active:bg-marca-200',
-    off: 'bg-white hover:border-marca-600 hover:bg-marca-50 active:bg-marca-100',
+    off: 'bg-tarjeta hover:border-marca-600 hover:bg-marca-50 active:bg-marca-100',
   },
   ferreteria: {
     on: 'border-ferreteria-700 bg-ferreteria-100 font-medium text-ferreteria-900 active:bg-ferreteria-200',
-    off: 'bg-white hover:border-ferreteria-600 hover:bg-ferreteria-50 active:bg-ferreteria-100',
+    off: 'bg-tarjeta hover:border-ferreteria-600 hover:bg-ferreteria-50 active:bg-ferreteria-100',
   },
   copias: {
     on: 'border-copias-700 bg-copias-100 font-medium text-copias-800 active:bg-copias-200',
-    off: 'bg-white hover:border-copias-600 hover:bg-copias-50 active:bg-copias-100',
+    off: 'bg-tarjeta hover:border-copias-600 hover:bg-copias-50 active:bg-copias-100',
   },
 } as const
 
@@ -34,10 +34,10 @@ export const chipColors = (on: boolean, tone: ChipTone = 'marca') => TONE[tone][
 export const chip = (on: boolean, tone: ChipTone = 'marca') => `min-h-11 rounded-full border px-4 text-sm ${chipColors(on, tone)}`
 
 /** Desplegable con forma de chip, junto a los chips de filtro. */
-export const chipSelect = 'min-h-11 rounded-full border bg-white px-3 text-sm hover:border-marca-600 hover:bg-marca-50'
+export const chipSelect = 'min-h-11 rounded-full border bg-tarjeta px-3 text-sm hover:border-marca-600 hover:bg-marca-50'
 
-/** Pestaña segmentada no elegida, sobre el fondo gris del grupo (`bg-stone-200`): se aclara al pasar el mouse. */
-export const segmentIdle = 'text-stone-600 hover:bg-white/60 hover:text-stone-900 active:bg-white'
+/** Pestaña segmentada no elegida, sobre el fondo gris del grupo (`bg-relleno-fuerte`): se aclara al pasar el mouse. */
+export const segmentIdle = 'text-tinta-3 hover:bg-elegida/60 hover:text-tinta active:bg-elegida'
 
 /** Chip o botón neutro (blanco, sin color de marca): sugerencias, opciones sin elegir. */
-export const neutralIdle = 'bg-white hover:bg-stone-50 active:bg-stone-100'
+export const neutralIdle = 'bg-tarjeta hover:bg-relleno-suave active:bg-relleno'

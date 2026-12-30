@@ -19,7 +19,7 @@ function MoneyField({ value, label, title, className, suffix = '', onChange, chi
   }
 
   if (edit) return (
-    <label className="flex items-center gap-1 text-xs text-stone-600">
+    <label className="flex items-center gap-1 text-xs text-tinta-3">
       S/
       <input autoFocus value={edit.text} inputMode="decimal" aria-label={label}
              className="min-h-11 w-20 rounded border px-2 text-right text-base tabular-nums md:text-sm"
@@ -69,7 +69,7 @@ export default function LinePriceInput({ price, list, description, onChange }: {
                 className="min-h-11 px-1 text-marca-700 underline">Lista {money(list)} · Volver</button>
       )}
       <MoneyField value={price} label={`Precio por unidad de ${description}`} title="Cambiar el precio solo para esta venta"
-                  suffix="c/u" className={changed ? 'font-medium text-marca-800' : 'text-stone-500'} onChange={onChange}>
+                  suffix="c/u" className={changed ? 'font-medium text-marca-800' : 'text-tinta-suave'} onChange={onChange}>
         {money(price)} c/u
       </MoneyField>
     </div>

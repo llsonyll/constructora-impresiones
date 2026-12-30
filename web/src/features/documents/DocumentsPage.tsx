@@ -33,51 +33,51 @@ export default function DocumentsPage() {
       <PageHeader title="Documentos">
         {profile?.role === 'admin' && (
           <button onClick={() => setBizOpen(true)} aria-label="Datos del negocio" title="Datos del negocio"
-                  className="grid size-11 place-items-center rounded-lg border bg-white text-stone-600"><Building2 className="size-5" /></button>
+                  className="grid size-11 place-items-center rounded-lg border bg-tarjeta text-tinta-3"><Building2 className="size-5" /></button>
         )}
-        <Link to="/documentos/cotizacion/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-700 px-3 text-sm text-white">+ Cotización</Link>
+        <Link to="/documentos/cotizacion/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-solido px-3 text-sm text-white">+ Cotización</Link>
       </PageHeader>
 
-      <div role="tablist" aria-label="Tipo de documento" className="grid grid-cols-2 gap-1 rounded-xl bg-stone-200 p-1">
+      <div role="tablist" aria-label="Tipo de documento" className="grid grid-cols-2 gap-1 rounded-xl bg-relleno-fuerte p-1">
         {TABS.map(t => (
           <button key={t.id} role="tab" aria-selected={type === t.id} onClick={() => setParams(t.id === 'cotizacion' ? {} : { tipo: t.id }, { replace: true })}
-                  className={`min-h-11 rounded-lg text-sm font-medium ${type === t.id ? 'bg-white shadow' : segmentIdle}`}>{t.label}</button>
+                  className={`min-h-11 rounded-lg text-sm font-medium ${type === t.id ? 'bg-elegida shadow' : segmentIdle}`}>{t.label}</button>
         ))}
       </div>
 
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por cliente, DNI/RUC o número…"
-             aria-label="Buscar documentos" className="min-h-11 w-full rounded-lg border bg-white px-3 text-base" />
+             aria-label="Buscar documentos" className="min-h-11 w-full rounded-lg border bg-tarjeta px-3 text-base" />
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">No se pudieron cargar: {friendlyDocError(error)}</p>}
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">No se pudieron cargar: {friendlyDocError(error)}</p>}
 
-      <ul className="divide-y rounded-lg bg-white shadow">
+      <ul className="divide-y rounded-lg bg-tarjeta shadow">
         {docs.map(d => {
           const st = docStatus(d)
           return (
             <li key={d.id}>
-              <Link to={`/documentos/${d.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-100">
+              <Link to={`/documentos/${d.id}`} className="flex items-center gap-3 p-3 hover:bg-relleno">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-medium">{docNumber(d)}</span>
                     <span className={`rounded-full px-2 text-xs ${STATUS_STYLE[st]}`}>{st}</span>
                   </div>
-                  <div className={`truncate text-sm ${d.customer_name ? '' : 'text-stone-400'}`}>{d.customer_name || 'Sin cliente'}{d.customer_doc && <span className="text-stone-500"> · {d.customer_doc}</span>}</div>
-                  <div className="text-xs text-stone-500">
+                  <div className={`truncate text-sm ${d.customer_name ? '' : 'text-tinta-tenue'}`}>{d.customer_name || 'Sin cliente'}{d.customer_doc && <span className="text-tinta-suave"> · {d.customer_doc}</span>}</div>
+                  <div className="text-xs text-tinta-suave">
                     {dateLabel(d.created_at)} · {d.payload.items.length} ítem{d.payload.items.length === 1 ? '' : 's'}
                     {d.type === 'cotizacion' && st === 'vigente' && d.valid_until && ` · vence ${dateLabel(d.valid_until)}`}
                   </div>
                 </div>
-                <span className={`shrink-0 font-semibold tabular-nums ${st === 'anulada' ? 'text-stone-400 line-through' : ''}`}>{money(d.total)}</span>
+                <span className={`shrink-0 font-semibold tabular-nums ${st === 'anulada' ? 'text-tinta-tenue line-through' : ''}`}>{money(d.total)}</span>
               </Link>
             </li>
           )
         })}
         {!isLoading && !docs.length && (
-          <li className="p-6 text-center text-sm text-stone-500">{debounced.trim() ? `Ningún ${DOC_LABEL[type].toLowerCase()} coincide con la búsqueda.` : tab.empty}</li>
+          <li className="p-6 text-center text-sm text-tinta-suave">{debounced.trim() ? `Ningún ${DOC_LABEL[type].toLowerCase()} coincide con la búsqueda.` : tab.empty}</li>
         )}
       </ul>
-      {docs.length === 100 && <p className="text-center text-xs text-stone-500">Se muestran los 100 más recientes: busca para encontrar uno anterior.</p>}
+      {docs.length === 100 && <p className="text-center text-xs text-tinta-suave">Se muestran los 100 más recientes: busca para encontrar uno anterior.</p>}
 
       {bizOpen && <BusinessSheet onClose={() => setBizOpen(false)} />}
     </div>
@@ -108,20 +108,20 @@ function BusinessSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet onClose={onClose} label="Datos del negocio" className="space-y-3 sm:max-w-md">
       <h2 className="text-lg font-semibold">Datos del negocio</h2>
-      <p className="text-xs text-stone-500">Aparecen en el encabezado y al pie de las cotizaciones y notas de venta.</p>
-      {!form ? <p className="text-stone-500">Cargando…</p> : (
+      <p className="text-xs text-tinta-suave">Aparecen en el encabezado y al pie de las cotizaciones y notas de venta.</p>
+      {!form ? <p className="text-tinta-suave">Cargando…</p> : (
         <form onSubmit={onSubmit} className="space-y-2">
-          <label className="block text-xs text-stone-500">Nombre comercial<input className={input} value={form.name} onChange={set('name')} required /></label>
-          <label className="block text-xs text-stone-500">RUC<input className={input} inputMode="numeric" value={form.ruc ?? ''} onChange={set('ruc')} /></label>
-          <label className="block text-xs text-stone-500">Dirección<input className={input} value={form.address ?? ''} onChange={set('address')} /></label>
-          <label className="block text-xs text-stone-500">Teléfono / celular<input className={input} inputMode="tel" value={form.phone ?? ''} onChange={set('phone')} /></label>
-          <label className="block text-xs text-stone-500">Pie de página (cuentas, Yape, horario…)
+          <label className="block text-xs text-tinta-suave">Nombre comercial<input className={input} value={form.name} onChange={set('name')} required /></label>
+          <label className="block text-xs text-tinta-suave">RUC<input className={input} inputMode="numeric" value={form.ruc ?? ''} onChange={set('ruc')} /></label>
+          <label className="block text-xs text-tinta-suave">Dirección<input className={input} value={form.address ?? ''} onChange={set('address')} /></label>
+          <label className="block text-xs text-tinta-suave">Teléfono / celular<input className={input} inputMode="tel" value={form.phone ?? ''} onChange={set('phone')} /></label>
+          <label className="block text-xs text-tinta-suave">Pie de página (cuentas, Yape, horario…)
             <textarea className={`${input} py-2`} rows={3} value={form.footer ?? ''} onChange={set('footer')} />
           </label>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-rojo-600">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-            <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
+            <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-solido px-5 text-sm text-white disabled:opacity-50">
               {save.isPending ? 'Guardando…' : 'Guardar'}
             </button>
           </div>

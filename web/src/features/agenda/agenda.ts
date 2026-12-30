@@ -61,23 +61,23 @@ export const KIND: Record<AgendaKind, {
   suggestions: string[]
 }> = {
   servicio: {
-    label: 'Servicios (luz, agua…)', short: 'Servicio', icon: Zap, dot: 'bg-fuchsia-500', text: 'text-fuchsia-700',
+    label: 'Servicios (luz, agua…)', short: 'Servicio', icon: Zap, dot: 'bg-agenda-servicio', text: 'text-agenda-servicio-texto',
     repeat: 'month:1', suggestions: ['Luz (electricidad)', 'Agua', 'Internet', 'Teléfono', 'Alquiler del local', 'Arbitrios'],
   },
   pedido: {
-    label: 'Pedidos y materiales', short: 'Pedido', icon: Truck, dot: 'bg-sky-600', text: 'text-sky-700',
+    label: 'Pedidos y materiales', short: 'Pedido', icon: Truck, dot: 'bg-agenda-pedido', text: 'text-agenda-pedido-texto',
     repeat: '', suggestions: ['Recepción de pedido', 'Llegada de materiales', 'Recoger pedido'],
   },
   pago: {
-    label: 'Cuotas y facturas', short: 'Pago', icon: Receipt, dot: 'bg-purple-800', text: 'text-purple-800',
+    label: 'Cuotas y facturas', short: 'Pago', icon: Receipt, dot: 'bg-agenda-pago', text: 'text-agenda-pago-texto',
     repeat: 'month:1', suggestions: ['Cuota del préstamo', 'Factura de proveedor', 'Letra', 'Impuestos SUNAT'],
   },
   mantenimiento: {
-    label: 'Mantenimiento (copiadora e impresora)', short: 'Mantenimiento', icon: Wrench, dot: 'bg-stone-900', text: 'text-stone-900',
+    label: 'Mantenimiento (copiadora e impresora)', short: 'Mantenimiento', icon: Wrench, dot: 'bg-agenda-mantenimiento', text: 'text-tinta',
     repeat: '', suggestions: ['Mantenimiento de la fotocopiadora', 'Mantenimiento de la impresora', 'Cambio de tóner', 'Visita del técnico'],
   },
   otro: {
-    label: 'Otro', short: 'Otro', icon: StickyNote, dot: 'border border-stone-500 bg-white', text: 'text-stone-600',
+    label: 'Otro', short: 'Otro', icon: StickyNote, dot: 'border border-borde-fuerte bg-tarjeta', text: 'text-tinta-3',
     repeat: '', suggestions: [],
   },
 }

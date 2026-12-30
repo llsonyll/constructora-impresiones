@@ -29,15 +29,15 @@ export default function SaleNoteSheet({ sale, onClose }: {
   return (
     <Sheet onClose={onClose} label="Nota de venta" className="space-y-3 sm:max-w-md">
       <h2 className="text-lg font-semibold">Nota de venta</h2>
-      <p className="text-sm text-stone-500">Venta #{sale.number} · {money(sale.total)}. Los datos del cliente son opcionales.</p>
+      <p className="text-sm text-tinta-suave">Venta #{sale.number} · {money(sale.total)}. Los datos del cliente son opcionales.</p>
       <form onSubmit={onSubmit} className="space-y-2">
-        <label className="block text-xs text-stone-500">Cliente (nombre o razón social)<input className={input} value={name} onChange={e => setName(e.target.value)} autoFocus /></label>
-        <label className="block text-xs text-stone-500">DNI / RUC<input className={input} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} /></label>
-        <label className="block text-xs text-stone-500">Dirección<input className={input} value={address} onChange={e => setAddress(e.target.value)} /></label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <label className="block text-xs text-tinta-suave">Cliente (nombre o razón social)<input className={input} value={name} onChange={e => setName(e.target.value)} autoFocus /></label>
+        <label className="block text-xs text-tinta-suave">DNI / RUC<input className={input} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} /></label>
+        <label className="block text-xs text-tinta-suave">Dirección<input className={input} value={address} onChange={e => setAddress(e.target.value)} /></label>
+        {error && <p className="text-sm text-rojo-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-          <button disabled={create.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={create.isPending} className="min-h-11 rounded-lg bg-marca-solido px-5 text-sm text-white disabled:opacity-50">
             {create.isPending ? 'Emitiendo…' : 'Emitir nota'}
           </button>
         </div>

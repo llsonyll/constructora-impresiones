@@ -37,14 +37,14 @@ function CopyTile({ label, value, onClick, copiado = false, siguiente = false, g
             className={cn('group flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left active:bg-marca-100',
               siguiente ? 'border-marca-500 bg-marca-50 ring-2 ring-marca-500/30'
                 : copiado ? 'border-listo-300 bg-listo-50/60 hover:border-marca-600'
-                : 'border-stone-300 bg-white hover:border-marca-600 hover:bg-marca-50', className)}>
+                : 'border-borde bg-tarjeta hover:border-marca-600 hover:bg-marca-50', className)}>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs text-stone-500">{label}</span>
-        <span className={cn('block break-words text-stone-900', mono && 'font-mono', grande ? 'text-xl font-semibold tabular-nums' : 'text-base')}>{value}</span>
+        <span className="block text-xs text-tinta-suave">{label}</span>
+        <span className={cn('block break-words text-tinta', mono && 'font-mono', grande ? 'text-xl font-semibold tabular-nums' : 'text-base')}>{value}</span>
       </span>
       {copiado
         ? <Check className="size-5 shrink-0 text-listo-700" aria-label="Copiado" />
-        : <Copy className={cn('size-5 shrink-0', siguiente ? 'text-marca-700' : 'text-stone-400 group-hover:text-marca-700')} />}
+        : <Copy className={cn('size-5 shrink-0', siguiente ? 'text-marca-700' : 'text-tinta-tenue group-hover:text-marca-700')} />}
     </button>
   )
 }
@@ -56,18 +56,18 @@ function Seccion({ n, titulo, resumen, listo, abierto, onToggle, children }: {
   n: number; titulo: string; resumen?: ReactNode; listo: boolean; abierto: boolean; onToggle: () => void; children: ReactNode
 }) {
   return (
-    <section className={cn('rounded-xl border border-stone-300', abierto ? 'bg-stone-50' : 'bg-white')}>
+    <section className={cn('rounded-xl border border-borde', abierto ? 'bg-relleno-suave' : 'bg-tarjeta')}>
       <button type="button" onClick={onToggle} aria-expanded={abierto}
-              className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-stone-100">
+              className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-relleno">
         <span className={cn('grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold',
-          listo ? 'bg-listo-700 text-white' : abierto ? 'bg-marca-700 text-white' : 'bg-stone-200 text-stone-700')}>
+          listo ? 'bg-listo-solido text-white' : abierto ? 'bg-marca-solido text-white' : 'bg-relleno-fuerte text-tinta-2')}>
           {listo ? <Check className="size-4" /> : n}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{titulo}</span>
-          {!abierto && resumen && <span className="block truncate text-xs text-stone-500">{resumen}</span>}
+          {!abierto && resumen && <span className="block truncate text-xs text-tinta-suave">{resumen}</span>}
         </span>
-        <ChevronDown className={cn('size-5 shrink-0 text-stone-400 transition-transform', abierto && 'rotate-180')} />
+        <ChevronDown className={cn('size-5 shrink-0 text-tinta-tenue transition-transform', abierto && 'rotate-180')} />
       </button>
       {abierto && <div className="space-y-3 px-3 pt-1 pb-3">{children}</div>}
     </section>
@@ -82,7 +82,7 @@ function Recibido({ t, sale, varias }: { t: Tomado; sale: DaySale; varias: boole
   return (
     <div className="space-y-1 rounded-lg border border-marca-200 bg-marca-50 px-3 py-2 text-sm">
       <p className="font-medium text-marca-900">🏛️ {etiquetaComprobante(c)} recibida de Descargas</p>
-      <p className="text-xs text-stone-600">{money(c.total)} · {c.lineas.length} ítem(s) · {etiquetaComparacion(cmp)}</p>
+      <p className="text-xs text-tinta-3">{money(c.total)} · {c.lineas.length} ítem(s) · {etiquetaComparacion(cmp)}</p>
       {!totalOk && <Aviso>El total del comprobante ({money(c.total)}) no es el de {varias ? 'las ventas' : 'la venta'} ({money(sale.total)}): revise antes de registrar{!varias && c.total > sale.total ? ', o incluya arriba la otra venta que cubre' : ''}.</Aviso>}
       {totalOk && !cmp.coinciden && <Aviso>Los ítems no se parecen a los de la venta: revise antes de registrar.</Aviso>}
     </div>
@@ -108,28 +108,28 @@ function IncluirVenta({ sale, incluidas, ayuda, ocupado = false, onIncluir }: {
   })
   const opciones = ventasParaIncluir(data ?? [], sale, incluidas)
   return (
-    <div className="rounded-xl border border-dashed border-stone-300 text-sm">
+    <div className="rounded-xl border border-dashed border-borde text-sm">
       <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
-              className="flex min-h-11 w-full items-center gap-1.5 rounded-xl px-3 text-left text-stone-700 hover:bg-stone-100">
+              className="flex min-h-11 w-full items-center gap-1.5 rounded-xl px-3 text-left text-tinta-2 hover:bg-relleno">
         <Plus className="size-4 shrink-0" /><span className="flex-1">Incluir otra venta</span>
-        <ChevronDown className={cn('size-4 text-stone-400 transition-transform', abierto && 'rotate-180')} />
+        <ChevronDown className={cn('size-4 text-tinta-tenue transition-transform', abierto && 'rotate-180')} />
       </button>
       {abierto && (
         <div className="space-y-2 px-3 pb-3">
-          <p className="text-xs text-stone-500">{ayuda}</p>
-          {isLoading ? <p className="text-stone-500">Cargando ventas…</p>
-            : isError ? <p className="text-red-600">No se pudieron cargar las ventas del día. Revise el internet.</p>
-            : !opciones.length ? <p className="text-stone-500">No hay otra venta de ese día sin comprobante.</p>
+          <p className="text-xs text-tinta-suave">{ayuda}</p>
+          {isLoading ? <p className="text-tinta-suave">Cargando ventas…</p>
+            : isError ? <p className="text-rojo-600">No se pudieron cargar las ventas del día. Revise el internet.</p>
+            : !opciones.length ? <p className="text-tinta-suave">No hay otra venta de ese día sin comprobante.</p>
             : (
               <ul className="max-h-60 space-y-1 overflow-y-auto">
                 {opciones.map(v => (
                   <li key={v.id}>
                     <button type="button" disabled={ocupado} onClick={() => { setAbierto(false); onIncluir(v) }}
-                            className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left hover:bg-stone-100 disabled:opacity-50">
+                            className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-tarjeta px-3 py-2 text-left hover:bg-relleno disabled:opacity-50">
                       <span className="min-w-0">
                         <span className="font-medium">Venta #{v.number} · {new Date(v.sold_at).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
-                        {v.customer_name && <span className="text-stone-500"> · {v.customer_name}</span>}
-                        <span className="block truncate text-xs text-stone-500">{v.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
+                        {v.customer_name && <span className="text-tinta-suave"> · {v.customer_name}</span>}
+                        <span className="block truncate text-xs text-tinta-suave">{v.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
                       </span>
                       <span className="shrink-0 font-medium tabular-nums">{money(v.total)}</span>
                     </button>
@@ -258,7 +258,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   useEffect(() => {
     if (etapa === 'items' && cur) itemRefs.current[cur.item]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [etapa, cur?.item])
-  const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base text-stone-900'
+  const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base text-tinta'
 
   const doc = docNum.replace(/\s/g, '')
   const { base: opGravada, igv: igvMonto } = igvBreakdown(venta.total)
@@ -469,23 +469,23 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
       <h2 className="text-lg font-semibold">{RECEIPT_LABEL[receipt.type]} {receiptNumber(receipt)}</h2>
       {apiResult ? (
         <div className="space-y-2">
-          <p className="text-sm text-stone-500">{cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida electrónicamente y enviada a SUNAT.</p>
+          <p className="text-sm text-tinta-suave">{cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida electrónicamente y enviada a SUNAT.</p>
           {apiResult.sunat_codigo && (
-            <p className="text-xs text-stone-400">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
+            <p className="text-xs text-tinta-tenue">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void openPdf(receipt.id, 'ticket80')}
-                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-stone-50">
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-relleno-suave">
               <Printer className="size-4" />Voucher (80 mm)
             </button>
             <button type="button" onClick={() => void openPdf(receipt.id, 'a4')}
-                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-stone-50">
+                    className="flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm hover:bg-relleno-suave">
               Ver PDF (A4)
             </button>
           </div>
         </div>
       ) : (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-tinta-suave">
           {cubiertas.charAt(0).toUpperCase() + cubiertas.slice(1)} · {money(receipt.total)}. Emitida en el portal SOL de SUNAT: para imprimirla, reenviarla o anularla, entra a SOL.
         </p>
       )}
@@ -494,20 +494,20 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
           ? <IncluirVenta sale={sale} incluidas={receipt.sales.map(v => v.id)} onIncluir={v => void sumarRegistrada(v)} ocupado={register.isPending}
                           ayuda="Solo si este comprobante ya incluye en SOL los productos de esa venta. Esto solo la anota aquí; no cambia SUNAT." />
           : <button type="button" onClick={() => setMostrarIncluir(true)}
-                    className="text-xs text-stone-400 underline hover:text-stone-700">
+                    className="text-xs text-tinta-tenue underline hover:text-tinta-2">
               ¿Este comprobante cubre otra venta del mismo cliente?
             </button>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-rojo-600">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-1">
         {profile?.role === 'admin' && (
-          <button onClick={onRemove} disabled={voidDoc.isPending} className="mr-auto min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700 disabled:opacity-50">
+          <button onClick={onRemove} disabled={voidDoc.isPending} className="mr-auto min-h-11 rounded-lg border border-rojo-300 px-3 text-sm text-rojo-700 disabled:opacity-50">
             Quitar registro
           </button>
         )}
         {receipt?.id && (
           <button type="button" onClick={() => void openPdf(receipt.id, 'ticket80')}
-                  className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm text-stone-700 hover:bg-stone-50">
+                  className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm text-tinta-2 hover:bg-relleno-suave">
             <Printer className="size-4" />Voucher
           </button>
         )}
@@ -526,27 +526,27 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
     : [doc ? `DNI ${doc}` : 'Sin cliente', name.trim()].filter(Boolean).join(' · ')
   const toggle = (e: Etapa) => setEtapa(a => (a === e ? null : e))
   const sigEtapa: Etapa = itemsListos || n === 0 || etapa === 'items' ? 'registro' : 'items'
-  const primario = 'flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white hover:bg-marca-800 active:bg-marca-900 disabled:opacity-50'
-  const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-white text-stone-500 hover:border-marca-600 hover:bg-marca-50 hover:text-marca-700 active:bg-marca-100 disabled:opacity-40'
+  const primario = 'flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-marca-solido px-4 text-sm font-medium text-white hover:bg-marca-solido-2 active:bg-marca-solido-3 disabled:opacity-50'
+  const copyBtn = 'grid size-11 shrink-0 place-items-center rounded-lg border bg-tarjeta text-tinta-suave hover:border-marca-600 hover:bg-marca-50 hover:text-marca-700 active:bg-marca-100 disabled:opacity-40'
 
   return (
     <Sheet onClose={() => { if (!emitir.isPending) onClose() }} label={mode === 'api' ? `${RECEIPT_LABEL[type]} electrónica` : `${RECEIPT_LABEL[type]} de SOL`} className="space-y-3 sm:max-w-md" dismissible={!emitir.isPending}>
       <div onDragOver={e => { if (descargas.disponible && mode === 'sol') { e.preventDefault(); setArrastrando(true) } }} onDragLeave={() => setArrastrando(false)} onDrop={onDrop}
            className={`space-y-3 rounded-lg ${arrastrando ? 'outline-2 outline-dashed outline-marca-600' : ''}`}>
       {/* Cabecera fija: qué venta es y cuánto falta. */}
-      <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-stone-200 bg-background px-4 pb-3 sm:-top-4 sm:-mt-4 sm:pt-4">
+      <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-borde-suave bg-background px-4 pb-3 sm:-top-4 sm:-mt-4 sm:pt-4">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold">{mode === 'api' ? `${RECEIPT_LABEL[type]} electrónica` : `${RECEIPT_LABEL[type]} de SOL`}</h2>
-          <button type="button" onClick={() => pickType(otro)} disabled={emitir.isPending} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900 disabled:opacity-40">
+          <button type="button" onClick={() => pickType(otro)} disabled={emitir.isPending} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-tinta-3 underline hover:text-tinta disabled:opacity-40">
             Cambiar a {RECEIPT_LABEL[otro].toLowerCase()}
           </button>
         </div>
-        <p className="text-sm text-stone-500">{etiquetaTodas.charAt(0).toUpperCase() + etiquetaTodas.slice(1)} · {money(venta.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
+        <p className="text-sm text-tinta-suave">{etiquetaTodas.charAt(0).toUpperCase() + etiquetaTodas.slice(1)} · {money(venta.total)} · {n} {n === 1 ? 'ítem' : 'ítems'}</p>
         {/* Selector de modo: Portal SOL (manual) vs API electrónica (automático) */}
-        <div className="flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-sm">
+        <div className="flex rounded-lg border border-borde-suave bg-relleno p-0.5 text-sm">
           <button type="button" onClick={() => { setMode('sol'); setError('') }} disabled={emitir.isPending}
                   className={cn('flex-1 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
-                    mode === 'sol' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
+                    mode === 'sol' ? 'bg-elegida text-tinta shadow-sm' : 'text-tinta-suave hover:text-tinta-2')}>
             Portal SOL
           </button>
           <button type="button" onClick={() => { setMode('api'); setError('') }}
@@ -557,23 +557,23 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                       : 'Servicio no disponible'
                     : undefined}
                   className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-40',
-                    mode === 'api' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700')}>
+                    mode === 'api' ? 'bg-elegida text-tinta shadow-sm' : 'text-tinta-suave hover:text-tinta-2')}>
             <Zap className="size-3.5" />API
             <span className={cn('size-1.5 rounded-full shrink-0',
-              apiStatusLoading ? 'animate-pulse bg-stone-400'
-              : apiActivo ? 'bg-listo-700'
-              : 'bg-red-500')} />
+              apiStatusLoading ? 'animate-pulse bg-tinta-tenue'
+              : apiActivo ? 'bg-listo-solido'
+              : 'bg-rojo-500')} />
           </button>
         </div>
         {mode === 'sol' && n > 0 && (
           <div>
             <div className="flex justify-between text-xs">
-              <span className="text-stone-600">Ítems registrados en SOL</span>
+              <span className="text-tinta-3">Ítems registrados en SOL</span>
               <span className={cn('font-semibold tabular-nums', itemsListos && 'text-listo-700')}>{hechosN} de {n}</span>
             </div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-label="Ítems registrados en SOL"
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-relleno-fuerte" role="progressbar" aria-label="Ítems registrados en SOL"
                  aria-valuemin={0} aria-valuemax={n} aria-valuenow={hechosN}>
-              <div className={cn('h-full rounded-full transition-[width]', itemsListos ? 'bg-listo-700' : 'bg-marca-700')}
+              <div className={cn('h-full rounded-full transition-[width]', itemsListos ? 'bg-listo-solido' : 'bg-marca-solido')}
                    style={{ width: `${(hechosN / n) * 100}%` }} />
             </div>
           </div>
@@ -586,12 +586,12 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         </p>
       )}
       {mode === 'sol' && otras.length > 0 && (
-        <ul className="divide-y rounded-xl border border-stone-300 bg-white text-sm" aria-label="Otras ventas en este comprobante">
+        <ul className="divide-y rounded-xl border border-borde bg-tarjeta text-sm" aria-label="Otras ventas en este comprobante">
           {otras.map(v => (
             <li key={v.id} className="flex min-h-11 items-center gap-2 pl-3">
               <span className="min-w-0 flex-1 truncate">＋ Venta #{v.number} · {v.items.map(i => `${i.qty} × ${i.description}`).join(', ')}</span>
               <span className="shrink-0 tabular-nums">{money(v.total)}</span>
-              <button type="button" onClick={() => quitar(v)} aria-label={`Quitar la venta #${v.number}`} className="grid size-11 shrink-0 place-items-center text-stone-500 hover:text-red-700">
+              <button type="button" onClick={() => quitar(v)} aria-label={`Quitar la venta #${v.number}`} className="grid size-11 shrink-0 place-items-center text-tinta-suave hover:text-rojo-700">
                 <X className="size-4" />
               </button>
             </li>
@@ -612,17 +612,17 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                 <p className="font-semibold text-listo-900">{apiResult.numero_completo} emitida</p>
                 <p className="text-sm text-listo-700">{money(sale.total)} · enviada a SUNAT</p>
                 {apiResult.sunat_codigo && (
-                  <p className="mt-1 text-xs text-stone-500">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
+                  <p className="mt-1 text-xs text-tinta-suave">SUNAT {apiResult.sunat_codigo}: {apiResult.sunat_desc}</p>
                 )}
               </div>
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => void openPdf(apiResult.document_id, 'ticket80')}
-                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-white px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-tarjeta px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
                 <Printer className="size-4" />Imprimir voucher
               </button>
               <button type="button" onClick={() => void openPdf(apiResult.document_id, 'a4')}
-                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-white px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
+                      className="flex flex-1 min-h-10 items-center justify-center gap-2 rounded-lg border border-listo-300 bg-tarjeta px-4 text-sm font-medium text-listo-800 hover:bg-listo-50">
                 Ver PDF
               </button>
             </div>
@@ -630,38 +630,38 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         )}
         {mode === 'api' && !apiResult && (
           !apiActivo && !apiStatusLoading ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="rounded-lg border border-rojo-200 bg-rojo-50 px-3 py-2 text-sm text-rojo-700">
               {apiStatus?.estado === 'no_autorizado'
                 ? 'El acceso al servicio de facturación no está habilitado para esta cuenta.'
                 : 'El servicio de facturación electrónica no está disponible. Usa el Portal SOL por ahora.'}
             </p>
           ) : (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-tinta-3">
               Emite el comprobante directamente a SUNAT sin abrir el portal SOL. Los ítems se toman de la venta automáticamente.
             </p>
           )
         )}
         <Seccion n={1} titulo={type === 'factura' ? 'Cliente (obligatorio)' : 'Cliente (opcional)'} listo={clienteListo}
-                 resumen={type === 'factura' && !clienteListo ? <span className="font-medium text-stone-700">{resumenCliente}</span> : resumenCliente}
+                 resumen={type === 'factura' && !clienteListo ? <span className="font-medium text-tinta-2">{resumenCliente}</span> : resumenCliente}
                  abierto={etapa === 'cliente'} onToggle={() => toggle('cliente')}>
           {mode === 'sol' && (
-            <p className="text-xs text-stone-600">
+            <p className="text-xs text-tinta-3">
               {type === 'factura'
                 ? 'En SOL, ingrese primero el RUC: la razón social se completa sola; verifique que sea la misma de aquí.'
                 : `La boleta puede ir sin cliente. Desde ${money(BOLETA_DOC_DESDE)} debe llevar el DNI.`}
             </p>
           )}
           <div className="flex items-end gap-2">
-            <label className="block min-w-0 flex-1 text-xs text-stone-500">{docLabel}{type === 'boleta' && ' (opcional)'}
-              <input className={`${input} bg-white font-mono`} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} />
+            <label className="block min-w-0 flex-1 text-xs text-tinta-suave">{docLabel}{type === 'boleta' && ' (opcional)'}
+              <input className={`${input} bg-tarjeta font-mono`} inputMode="numeric" value={docNum} onChange={e => setDocNum(e.target.value)} />
             </label>
             <button type="button" disabled={!doc} onClick={() => void copiarSimple(docLabel, doc)} title={`Copiar ${docLabel}`} className={copyBtn}>
               <Copy className="size-5" />
             </button>
           </div>
           <div className="flex items-end gap-2">
-            <label className="block min-w-0 flex-1 text-xs text-stone-500">{type === 'factura' ? 'Razón social' : 'Cliente (opcional)'}
-              <input className={`${input} bg-white`} value={name} onChange={e => setName(e.target.value)} />
+            <label className="block min-w-0 flex-1 text-xs text-tinta-suave">{type === 'factura' ? 'Razón social' : 'Cliente (opcional)'}
+              <input className={`${input} bg-tarjeta`} value={name} onChange={e => setName(e.target.value)} />
             </label>
             <button type="button" disabled={!name.trim()} onClick={() => void copiarSimple(type === 'factura' ? 'Razón social' : 'Cliente', name.trim())}
                     title="Copiar nombre" className={copyBtn}>
@@ -672,7 +672,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
         </Seccion>
 
         {mode === 'sol' && <Seccion n={2} titulo="Ítems en SOL" resumen={`${hechosN} de ${n} registrados`} listo={itemsListos} abierto={etapa === 'items'} onToggle={() => toggle('items')}>
-          <p className="text-xs text-stone-600">
+          <p className="text-xs text-tinta-3">
             Agregue cada ítem en SOL: cantidad, descripción y valor unitario. Al copiar el valor unitario, el ítem queda marcado como registrado.
           </p>
           <ol className="space-y-2">
@@ -686,34 +686,34 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               return (
                 <li key={i} ref={el => { itemRefs.current[i] = el }}
                     className={cn('scroll-mt-32 scroll-mb-24 rounded-xl border-2',
-                      hecho ? 'border-listo-700 bg-listo-50' : esCur ? 'border-marca-500 bg-white shadow-md' : 'border-stone-200 bg-white')}>
+                      hecho ? 'border-listo-700 bg-listo-50' : esCur ? 'border-marca-500 bg-tarjeta shadow-md' : 'border-borde-suave bg-tarjeta')}>
                   {hecho && !expandidos.includes(i) ? (
                     <button type="button" onClick={() => setExpandidos(e => [...e, i])}
                             className="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-listo-100">
                       <CircleCheck className="size-5 shrink-0 text-listo-700" aria-label="Registrado" />
                       <span className="shrink-0 font-semibold text-listo-800">{i + 1}.</span>
-                      <span className="min-w-0 flex-1 truncate text-stone-700">{it.description}</span>
-                      <span className="shrink-0 font-mono text-xs text-stone-600">{it.qty} × {valorUnit(i)}</span>
+                      <span className="min-w-0 flex-1 truncate text-tinta-2">{it.description}</span>
+                      <span className="shrink-0 font-mono text-xs text-tinta-3">{it.qty} × {valorUnit(i)}</span>
                     </button>
                   ) : (
                     <div className="space-y-2 p-3">
                       <div className="flex items-center gap-2 text-sm">
                         <span className={cn('grid size-7 shrink-0 place-items-center rounded-full font-semibold',
-                          hecho ? 'bg-listo-700 text-white' : esCur ? 'bg-marca-700 text-white' : 'bg-stone-200 text-stone-700')}>{i + 1}</span>
-                        <span className={cn('flex-1 font-medium', hecho ? 'text-listo-800' : esCur ? 'text-marca-800' : 'text-stone-500')}>
+                          hecho ? 'bg-listo-solido text-white' : esCur ? 'bg-marca-solido text-white' : 'bg-relleno-fuerte text-tinta-2')}>{i + 1}</span>
+                        <span className={cn('flex-1 font-medium', hecho ? 'text-listo-800' : esCur ? 'text-marca-800' : 'text-tinta-suave')}>
                           {hecho ? 'Registrado en SOL' : esCur ? 'Siguiente' : 'Pendiente'}
                         </span>
                         {hecho ? (
                           <>
-                            <button type="button" onClick={() => marcarItem(i, false)} className="min-h-9 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900">
+                            <button type="button" onClick={() => marcarItem(i, false)} className="min-h-9 rounded-lg px-2 text-xs text-tinta-3 underline hover:text-tinta">
                               Volver a pendiente
                             </button>
-                            <button type="button" onClick={() => setExpandidos(e => e.filter(x => x !== i))} className="min-h-9 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900">
+                            <button type="button" onClick={() => setExpandidos(e => e.filter(x => x !== i))} className="min-h-9 rounded-lg px-2 text-xs text-tinta-3 underline hover:text-tinta">
                               Ocultar
                             </button>
                           </>
                         ) : (
-                          <button type="button" onClick={() => marcarItem(i, true)} className="min-h-9 rounded-lg px-2 text-xs text-stone-600 underline hover:text-stone-900">
+                          <button type="button" onClick={() => marcarItem(i, true)} className="min-h-9 rounded-lg px-2 text-xs text-tinta-3 underline hover:text-tinta">
                             Marcar registrado
                           </button>
                         )}
@@ -723,9 +723,9 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                         {tile('desc', { mono: false })}
                       </div>
                       {tile('valor', { grande: true })}
-                      <p className="flex flex-wrap justify-between gap-x-3 text-xs text-stone-500">
+                      <p className="flex flex-wrap justify-between gap-x-3 text-xs text-tinta-suave">
                         <span>Precio con IGV {money(it.unit_price)}</span>
-                        <span>Importe con IGV <b className="font-semibold text-stone-700">{money(it.subtotal)}</b></span>
+                        <span>Importe con IGV <b className="font-semibold text-tinta-2">{money(it.subtotal)}</b></span>
                       </p>
                     </div>
                   )}
@@ -733,8 +733,8 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
               )
             })}
           </ol>
-          <div className="space-y-2 rounded-xl border border-stone-300 bg-white p-3">
-            <p className="text-sm font-medium">Totales <span className="font-normal text-stone-500">· compárelos con SOL antes de emitir</span></p>
+          <div className="space-y-2 rounded-xl border border-borde bg-tarjeta p-3">
+            <p className="text-sm font-medium">Totales <span className="font-normal text-tinta-suave">· compárelos con SOL antes de emitir</span></p>
             <div className="grid grid-cols-3 gap-2">
               <CopyTile label="Op. gravada" value={plain(opGravada)} onClick={() => void copiarSimple('Op. gravada', plain(opGravada))} />
               <CopyTile label="IGV (18%)" value={plain(igvMonto)} onClick={() => void copiarSimple('IGV', plain(igvMonto))} />
@@ -749,28 +749,28 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                    : descargas.activo ? '⏳ Esperando la descarga…' : 'Anote la serie y el número del comprobante'}
                  abierto={etapa === 'registro'} onToggle={() => toggle('registro')}>
           {descargas.disponible ? (
-            <ol className="space-y-0.5 text-sm text-stone-600">
+            <ol className="space-y-0.5 text-sm text-tinta-3">
               <li>1) Emita el comprobante en SOL.</li>
               <li>2) {descargas.activo ? 'Descárguelo: aparece aquí solo.' : 'Descárguelo y arrástrelo aquí (o elíjalo abajo).'}</li>
               <li>3) Se registra en {otras.length ? `las ${etiquetaTodas}` : 'la venta'} y se imprime al momento.</li>
             </ol>
           ) : (
-            <p className="text-sm text-stone-600">Emita el comprobante en el portal SOL de SUNAT y anote aquí su serie y número.</p>
+            <p className="text-sm text-tinta-3">Emita el comprobante en el portal SOL de SUNAT y anote aquí su serie y número.</p>
           )}
           {recibido ? <Recibido t={recibido} sale={venta} varias={otras.length > 0} /> : descargas.activo && (
-            <p className="rounded-lg border border-dashed bg-white px-3 py-2 text-sm text-stone-500">⏳ Esperando la descarga…</p>
+            <p className="rounded-lg border border-dashed bg-tarjeta px-3 py-2 text-sm text-tinta-suave">⏳ Esperando la descarga…</p>
           )}
           {!recibido && descargas.sinVenta.length > 0 && (
             <div className="space-y-1 text-sm">
-              <p className="text-xs text-stone-500">Bajados de SOL y aún sin venta:</p>
+              <p className="text-xs text-tinta-suave">Bajados de SOL y aún sin venta:</p>
               {[...descargas.sinVenta]
                 .sort((a, b) => Number(mismoImporte(b.total, venta.total)) - Number(mismoImporte(a.total, venta.total)) || a.edadMs - b.edadMs)
                 .slice(0, 5)
                 .map(c => (
                   <button key={c.token} type="button" onClick={() => void usar(c.token)}
-                          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left">
+                          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-tarjeta px-3 text-left">
                     <span>{etiquetaComprobante(c)} · {c.fecha.split('-').reverse().slice(0, 2).join('/')}</span>
-                    <span className={mismoImporte(c.total, venta.total) ? 'font-medium text-listo-700' : 'text-stone-500'}>{money(c.total)} · Usar</span>
+                    <span className={mismoImporte(c.total, venta.total) ? 'font-medium text-listo-700' : 'text-tinta-suave'}>{money(c.total)} · Usar</span>
                   </button>
                 ))}
             </div>
@@ -779,30 +779,30 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             <>
               <input ref={archivoRef} type="file" accept=".zip,.xml" className="hidden" onChange={e => { void subirArchivo(e.target.files?.[0]); e.target.value = '' }} />
               <button type="button" onClick={() => archivoRef.current?.click()} disabled={subiendo}
-                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed bg-white px-3 text-sm text-stone-600 disabled:opacity-50">
+                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed bg-tarjeta px-3 text-sm text-tinta-3 disabled:opacity-50">
                 <FileUp className="size-4" />{subiendo ? 'Leyendo…' : 'Elegir el .zip o .xml de SOL (o arrastrarlo aquí)'}
               </button>
             </>
           )}
           <div className="flex gap-2">
-            <label className="block w-28 text-xs text-stone-500">Serie
-              <input className={`${input} bg-white font-mono uppercase`} value={series} maxLength={4} required
+            <label className="block w-28 text-xs text-tinta-suave">Serie
+              <input className={`${input} bg-tarjeta font-mono uppercase`} value={series} maxLength={4} required
                      onChange={e => setSeries(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
             </label>
-            <label className="block flex-1 text-xs text-stone-500">Número
-              <input className={`${input} bg-white font-mono`} inputMode="numeric" value={number} required maxLength={8}
+            <label className="block flex-1 text-xs text-tinta-suave">Número
+              <input className={`${input} bg-tarjeta font-mono`} inputMode="numeric" value={number} required maxLength={8}
                      placeholder={last != null ? `siguiente: ${last + 1}` : ''}
                      onChange={e => setNumber(e.target.value.replace(/\D/g, ''))} />
             </label>
           </div>
-          <button type="button" onClick={copy} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-stone-600">
+          <button type="button" onClick={copy} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border bg-tarjeta px-3 text-sm text-tinta-3">
             <Copy className="size-4" />Copiar todos los datos como texto
           </button>
         </Seccion>}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-rojo-600">{error}</p>}
         {/* Pie fijo: la acción que sigue siempre a la mano. */}
-        <div className={cn('sticky z-10 -mx-4 flex gap-2 border-t border-stone-200 bg-background px-4 pt-3',
+        <div className={cn('sticky z-10 -mx-4 flex gap-2 border-t border-borde-suave bg-background px-4 pt-3',
           // Pegado al borde inferior, por encima del relleno de la hoja (si no, el contenido se ve por debajo).
           '-bottom-[calc(1rem+env(safe-area-inset-bottom))] -mb-[calc(1rem+env(safe-area-inset-bottom))] pb-[calc(1.75rem+env(safe-area-inset-bottom))]',
           'sm:-bottom-4 sm:-mb-4 sm:pb-7')}>

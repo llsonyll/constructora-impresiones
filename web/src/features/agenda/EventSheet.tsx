@@ -11,9 +11,9 @@ import { friendlyAgendaError, useDeleteEvent, useSaveEvent } from './api'
 import { neutralIdle, segmentIdle } from '@/lib/chip'
 
 function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
-  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-stone-500">{label}</span>{children}</label>
+  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-tinta-suave">{label}</span>{children}</label>
 }
-const input = 'min-h-11 w-full rounded-lg border bg-white px-2 py-2 text-base sm:text-sm'
+const input = 'min-h-11 w-full rounded-lg border bg-tarjeta px-2 py-2 text-base sm:text-sm'
 
 type Ends = 'nunca' | 'veces' | 'fecha'
 
@@ -110,7 +110,7 @@ export default function EventSheet({ event, defaults, onClose }: Props) {
       </div>
       <form onSubmit={onSubmit} className="space-y-3 pb-2">
         <fieldset>
-          <legend className="mb-1 text-xs text-stone-500">Tipo</legend>
+          <legend className="mb-1 text-xs text-tinta-suave">Tipo</legend>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {KINDS.map(k => {
               const K = KIND[k]
@@ -149,19 +149,19 @@ export default function EventSheet({ event, defaults, onClose }: Props) {
         </div>
 
         {unit && (
-          <div className="space-y-2 rounded-lg bg-stone-50 p-2">
-            <div className="text-xs text-stone-500">Termina</div>
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-stone-200 p-1 text-sm">
+          <div className="space-y-2 rounded-lg bg-relleno-suave p-2">
+            <div className="text-xs text-tinta-suave">Termina</div>
+            <div className="grid grid-cols-3 gap-1 rounded-lg bg-relleno-fuerte p-1 text-sm">
               {([['nunca', 'Nunca'], ['veces', f.kind === 'pago' ? 'N° de cuotas' : 'N° de veces'], ['fecha', 'En fecha']] as [Ends, string][]).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => set('ends', v)} aria-pressed={f.ends === v}
-                        className={cn('min-h-10 rounded-md px-1', f.ends === v ? 'bg-white font-medium shadow' : segmentIdle)}>{l}</button>
+                        className={cn('min-h-10 rounded-md px-1', f.ends === v ? 'bg-elegida font-medium shadow' : segmentIdle)}>{l}</button>
               ))}
             </div>
             {f.ends === 'veces' && (
               <div className="flex items-center gap-2">
                 <input className={cn(input, 'w-24')} value={f.times} onChange={e => set('times', e.target.value.replace(/\D/g, '').slice(0, 3))}
                        inputMode="numeric" placeholder="12" aria-label={f.kind === 'pago' ? 'Número de cuotas' : 'Número de veces'} />
-                <span className="text-sm text-stone-600">{until ? `la última el ${shortDate(until, true)}` : f.kind === 'pago' ? 'cuotas' : 'veces'}</span>
+                <span className="text-sm text-tinta-3">{until ? `la última el ${shortDate(until, true)}` : f.kind === 'pago' ? 'cuotas' : 'veces'}</span>
               </div>
             )}
             {f.ends === 'fecha' && (
@@ -182,12 +182,12 @@ export default function EventSheet({ event, defaults, onClose }: Props) {
           <textarea className={input} rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} />
         </Field>
 
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rojo-600">{error}</p>}
         <div className="flex gap-2">
           {canDelete && (
-            <button type="button" onClick={onDelete} disabled={del.isPending} className="min-h-12 rounded-lg border px-4 text-red-700">Eliminar</button>
+            <button type="button" onClick={onDelete} disabled={del.isPending} className="min-h-12 rounded-lg border px-4 text-rojo-700">Eliminar</button>
           )}
-          <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-marca-700 font-medium text-white disabled:opacity-60">
+          <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-marca-solido font-medium text-white disabled:opacity-60">
             {save.isPending ? 'Guardando…' : event ? 'Guardar cambios' : 'Agregar a la agenda'}
           </button>
         </div>

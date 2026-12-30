@@ -68,10 +68,10 @@ export default function BoardPage() {
   const current = open?.card ? cards.find(c => c.id === open.card!.id) ?? open.card : null
 
   const column = (s: CardStatus) => (
-    <section key={s} className="min-w-0 space-y-2 rounded-lg bg-stone-200/50 p-2">
+    <section key={s} className="min-w-0 space-y-2 rounded-lg bg-relleno-fuerte/50 p-2">
       {desktop && (
-        <h2 className="flex items-baseline gap-2 px-1 text-sm font-semibold text-stone-700">
-          {STATUS_LABEL[s]}<span className="text-xs font-normal text-stone-500">{cols[s].length}</span>
+        <h2 className="flex items-baseline gap-2 px-1 text-sm font-semibold text-tinta-2">
+          {STATUS_LABEL[s]}<span className="text-xs font-normal text-tinta-suave">{cols[s].length}</span>
         </h2>
       )}
       <ul className="space-y-2">
@@ -81,14 +81,14 @@ export default function BoardPage() {
         ))}
       </ul>
       {!isLoading && !cols[s].length && (
-        <p className="px-1 py-3 text-center text-sm text-stone-500">
+        <p className="px-1 py-3 text-center text-sm text-tinta-suave">
           {s === 'hecho' ? `Nada hecho en los últimos ${DONE_DAYS} días.` : s === 'en_curso' ? 'Nadie está en algo ahora.'
             : filtered ? 'Nada pendiente con estos filtros.' : 'Nada pendiente. Toca «Anotar» para agregar una tarea o un aviso.'}
         </p>
       )}
       {s === 'pendiente' && (
         <button onClick={() => setOpen({ card: null })}
-                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-stone-400 text-sm text-marca-800">
+                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-borde-medio text-sm text-marca-800">
           <Plus className="size-4" />Anotar
         </button>
       )}
@@ -99,12 +99,12 @@ export default function BoardPage() {
     <div className="mx-auto max-w-6xl space-y-3 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Tablero">
         <button onClick={() => setOpen({ card: null })}
-                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-700 px-3 text-sm font-medium text-white">
+                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-solido px-3 text-sm font-medium text-white">
           <Plus className="size-4" />Anotar
         </button>
       </PageHeader>
 
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">No se pudo cargar el tablero: {friendlyBoardError(error)}</p>}
+      {error && <p className="rounded-lg bg-rojo-50 p-3 text-sm text-rojo-700">No se pudo cargar el tablero: {friendlyBoardError(error)}</p>}
 
       {/* Atajos: anotar de un toque lo más frecuente. */}
       <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 md:mx-0 md:flex-wrap md:px-0">
@@ -130,20 +130,20 @@ export default function BoardPage() {
           <option value="">Todos los tipos</option>
           {KINDS.map(k => <option key={k} value={k}>{KIND[k].label}</option>)}
         </select>
-        {filtered && <button onClick={() => changeFilters(DEFAULT_FILTERS)} className="min-h-11 rounded-full border bg-white px-3 text-sm">Quitar filtros</button>}
+        {filtered && <button onClick={() => changeFilters(DEFAULT_FILTERS)} className="min-h-11 rounded-full border bg-tarjeta px-3 text-sm">Quitar filtros</button>}
       </div>
 
-      {isLoading && <p className="text-sm text-stone-500">Cargando…</p>}
+      {isLoading && <p className="text-sm text-tinta-suave">Cargando…</p>}
 
       {desktop ? (
         <div className="grid grid-cols-3 items-start gap-3">{STATUSES.map(column)}</div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-stone-200 p-1" role="tablist" aria-label="Estado">
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-relleno-fuerte p-1" role="tablist" aria-label="Estado">
             {STATUSES.map(s => (
               <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)}
-                      className={cn('min-h-11 rounded-md text-sm font-medium', tab === s ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
-                {STATUS_LABEL[s]} <span className="text-xs font-normal text-stone-500">{cols[s].length}</span>
+                      className={cn('min-h-11 rounded-md text-sm font-medium', tab === s ? 'bg-elegida text-marca-800 shadow' : segmentIdle)}>
+                {STATUS_LABEL[s]} <span className="text-xs font-normal text-tinta-suave">{cols[s].length}</span>
               </button>
             ))}
           </div>
@@ -192,34 +192,34 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
   }
 
   return (
-    <li className={cn('flex items-stretch rounded-lg border bg-white shadow-sm', c.urgent && !done ? 'border-red-300' : 'border-stone-200', done && 'opacity-70')}>
+    <li className={cn('flex items-stretch rounded-lg border bg-tarjeta shadow-sm', c.urgent && !done ? 'border-rojo-300' : 'border-borde-suave', done && 'opacity-70')}>
       <button onClick={onOpen} className="flex min-h-16 min-w-0 flex-1 gap-2.5 p-2.5 text-left">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700" title={K.label}>
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-relleno text-tinta-2" title={K.label}>
           <K.icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1 space-y-0.5">
           <span className={cn('line-clamp-2 text-sm font-medium', done && 'line-through')}>
-            {c.urgent && !done && <Flag className="mr-1 inline size-3.5 fill-red-600 text-red-600" aria-label="Urgente" />}
-            {c.visibility === 'personal' && <Lock className="mr-1 inline size-3.5 text-stone-500" aria-label="Personal" />}
+            {c.urgent && !done && <Flag className="mr-1 inline size-3.5 fill-rojo-600 text-rojo-600" aria-label="Urgente" />}
+            {c.visibility === 'personal' && <Lock className="mr-1 inline size-3.5 text-tinta-suave" aria-label="Personal" />}
             {c.title}
           </span>
-          <span className="line-clamp-2 text-xs text-stone-500">{sub}</span>
+          <span className="line-clamp-2 text-xs text-tinta-suave">{sub}</span>
           <span className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
-            <span className={cn('rounded-full px-2 py-0.5', assignee ? 'bg-stone-100 text-stone-700' : 'bg-stone-50 text-stone-500')}>
+            <span className={cn('rounded-full px-2 py-0.5', assignee ? 'bg-relleno text-tinta-2' : 'bg-relleno-suave text-tinta-suave')}>
               {assignee ?? 'Cualquiera'}
             </span>
             {c.due_date && !done && (
-              <span className={cn('rounded-full px-2 py-0.5', overdue ? 'bg-red-100 font-medium text-red-700' : c.due_date === today ? 'bg-stone-200 font-semibold text-stone-900' : 'bg-stone-100 text-stone-600')}>
+              <span className={cn('rounded-full px-2 py-0.5', overdue ? 'bg-rojo-100 font-medium text-rojo-700' : c.due_date === today ? 'bg-relleno-fuerte font-semibold text-tinta' : 'bg-relleno text-tinta-3')}>
                 {overdue ? `Vencida · ${shortDate(c.due_date)}` : relativeDay(c.due_date, today)}
               </span>
             )}
-            {done && c.done_at && <span className="text-stone-500">{K.done} · {relativeDay(dayKey(new Date(c.done_at)), today).toLowerCase()}</span>}
+            {done && c.done_at && <span className="text-tinta-suave">{K.done} · {relativeDay(dayKey(new Date(c.done_at)), today).toLowerCase()}</span>}
           </span>
         </span>
       </button>
       {!done && (
         <button onClick={markDone} disabled={patch.isPending} aria-label={`${K.doneAction}: ${c.title}`} title={K.doneAction}
-                className="grid w-12 shrink-0 place-items-center rounded-r-lg border-l border-stone-200 text-stone-500 hover:bg-listo-50 hover:text-listo-700 active:bg-listo-100">
+                className="grid w-12 shrink-0 place-items-center rounded-r-lg border-l border-borde-suave text-tinta-suave hover:bg-listo-50 hover:text-listo-700 active:bg-listo-100">
           <Check className="size-5" />
         </button>
       )}

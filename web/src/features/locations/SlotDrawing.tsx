@@ -27,20 +27,20 @@ export default function SlotDrawing({ codes, locations }: { codes: string[]; loc
         })}
       </div>
       {d && (
-        <div className="max-w-xs rounded-lg bg-stone-50 p-2">
+        <div className="max-w-xs rounded-lg bg-relleno-suave p-2">
           <p className="text-sm font-medium">
             {FURNITURE_LABEL[d.target.furniture_type]} {d.target.furniture}{d.target.body && ` · cuerpo ${d.target.body}`}
           </p>
-          {d.target.description && <p className="text-xs text-stone-500">{d.target.description}</p>}
+          {d.target.description && <p className="text-xs text-tinta-suave">{d.target.description}</p>}
           {type !== 'deposito' && (
             <div aria-hidden className="mt-1.5 space-y-0.5">
               {d.rows.map(({ level, cells }) => (
                 <div key={level} className="flex gap-1">
-                  {!isSingleLevel(type) && <span className="w-6 shrink-0 text-xs leading-5 text-stone-500">N{level}</span>}
+                  {!isSingleLevel(type) && <span className="w-6 shrink-0 text-xs leading-5 text-tinta-suave">N{level}</span>}
                   <div className="grid flex-1 gap-0.5" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
                     {cells.map(c => (
-                      <span key={c.code} className={`grid h-5 place-items-center rounded-sm border ${c.code === code ? 'border-marca-700 bg-marca-700 text-white'
-                        : codes.includes(c.code) ? 'border-marca-400 bg-marca-200' : 'border-stone-300 bg-white'}`}>
+                      <span key={c.code} className={`grid h-5 place-items-center rounded-sm border ${c.code === code ? 'border-marca-700 bg-marca-solido text-white'
+                        : codes.includes(c.code) ? 'border-marca-400 bg-marca-200' : 'border-borde bg-tarjeta'}`}>
                         {c.code === code && <MapPin className="size-3.5" />}
                       </span>
                     ))}
@@ -49,7 +49,7 @@ export default function SlotDrawing({ codes, locations }: { codes: string[]; loc
               ))}
             </div>
           )}
-          {d.text && <p className="mt-1.5 text-xs text-stone-600">{d.text}</p>}
+          {d.text && <p className="mt-1.5 text-xs text-tinta-3">{d.text}</p>}
         </div>
       )}
     </div>

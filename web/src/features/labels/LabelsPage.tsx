@@ -113,7 +113,7 @@ export default function LabelsPage() {
       <div className="space-y-3 print:hidden">
         <PageHeader title="Etiquetas de precio" back="/inventario" backLabel="Inventario">
           <button onClick={() => window.print()} disabled={!total}
-                  className="flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white disabled:opacity-50">
+                  className="flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-solido px-4 text-sm font-medium text-white disabled:opacity-50">
             <Printer className="size-4" />Imprimir / PDF
           </button>
         </PageHeader>
@@ -122,15 +122,15 @@ export default function LabelsPage() {
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-listo-200 bg-listo-50 p-3 text-sm text-listo-900">
             <span className="mr-auto">¿Salieron bien? Vacía la lista para empezar la próxima tanda.</span>
             <button onClick={() => setPrinted(false)} className="min-h-11 rounded-lg px-3 underline">Seguir con la lista</button>
-            <button onClick={clearAll} className="min-h-11 rounded-lg bg-listo-700 px-4 font-medium text-white">Vaciar lista</button>
+            <button onClick={clearAll} className="min-h-11 rounded-lg bg-listo-solido px-4 font-medium text-white">Vaciar lista</button>
           </div>
         )}
 
         {/* Buscar o escanear para agregar */}
-        <section className="space-y-2 rounded-lg bg-white p-3 shadow">
+        <section className="space-y-2 rounded-lg bg-tarjeta p-3 shadow">
           <div className="flex gap-2">
             <div className="relative min-w-0 flex-1">
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-tinta-tenue"><Search className="size-5" /></span>
               <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Agregar: nombre, código o ubicación"
                      onKeyDown={e => {
                        if (e.key !== 'Enter') return
@@ -139,10 +139,10 @@ export default function LabelsPage() {
                        if (exact) { add(exact); setQuery('') }
                      }}
                      enterKeyHint="search" aria-label="Buscar producto para agregar"
-                     className="min-h-12 w-full rounded-lg border bg-white pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
-              {query && <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-stone-500" aria-label="Limpiar búsqueda">✕</button>}
+                     className="min-h-12 w-full rounded-lg border bg-tarjeta pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
+              {query && <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-tinta-suave" aria-label="Limpiar búsqueda">✕</button>}
             </div>
-            <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg border bg-white text-marca-700" aria-label="Escanear código de barras">
+            <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg border bg-tarjeta text-marca-700" aria-label="Escanear código de barras">
               <ScanBarcode className="size-6" />
             </button>
           </div>
@@ -154,15 +154,15 @@ export default function LabelsPage() {
                   const queued = queue.some(q => q.id === p.id)
                   return (
                     <li key={p.id}>
-                      <button onClick={() => add(p)} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left active:bg-stone-100 md:hover:bg-stone-100">
+                      <button onClick={() => add(p)} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left active:bg-relleno md:hover:bg-relleno">
                         <div className="min-w-0 flex-1">
                           <div className="line-clamp-2 text-sm font-medium break-words">{p.name}</div>
-                          <div className="text-xs text-stone-500">
+                          <div className="text-xs text-tinta-suave">
                             {p.sku}{p.locations[0] && <> · <span className="font-mono">{p.locations[0].code}</span></>}
                             {!p.active && <> · inactivo</>}
                           </div>
                         </div>
-                        <span className="shrink-0 text-sm tabular-nums">{p.price != null ? money(p.price) : <span className="text-stone-400">sin precio</span>}</span>
+                        <span className="shrink-0 text-sm tabular-nums">{p.price != null ? money(p.price) : <span className="text-tinta-tenue">sin precio</span>}</span>
                         {queued
                           ? <span className="shrink-0 rounded bg-listo-100 px-1.5 text-xs text-listo-800">✓ en la lista</span>
                           : <Plus aria-label="Agregar" className="size-5 shrink-0 text-marca-700" />}
@@ -170,7 +170,7 @@ export default function LabelsPage() {
                     </li>
                   )
                 })}
-                {!results.length && <li className="p-3 text-center text-sm text-stone-500">{isLoading ? 'Cargando…' : `Sin resultados para «${query.trim()}».`}</li>}
+                {!results.length && <li className="p-3 text-center text-sm text-tinta-suave">{isLoading ? 'Cargando…' : `Sin resultados para «${query.trim()}».`}</li>}
               </ul>
               {notQueued.length > 1 && notQueued.length <= MAX_BULK && (
                 <button onClick={addAll} className="min-h-11 w-full rounded-lg border border-dashed text-sm text-marca-800">
@@ -178,7 +178,7 @@ export default function LabelsPage() {
                 </button>
               )}
               {results.length > RESULTS && notQueued.length > MAX_BULK && (
-                <p className="text-center text-xs text-stone-500">{results.length} resultados: afina la búsqueda para agregarlos de una vez.</p>
+                <p className="text-center text-xs text-tinta-suave">{results.length} resultados: afina la búsqueda para agregarlos de una vez.</p>
               )}
             </>
           )}
@@ -188,19 +188,19 @@ export default function LabelsPage() {
         <section className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="mr-auto font-semibold">
-              Lista <span className="font-normal text-stone-500">· {total} etiqueta{total === 1 ? '' : 's'} · {pages.length} hoja{pages.length === 1 ? '' : 's'}</span>
+              Lista <span className="font-normal text-tinta-suave">· {total} etiqueta{total === 1 ? '' : 's'} · {pages.length} hoja{pages.length === 1 ? '' : 's'}</span>
             </h2>
             {queue.length > 0 && (
-              <button onClick={clearAll} className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-red-700"><Trash2 className="size-4" />Vaciar</button>
+              <button onClick={clearAll} className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-rojo-700"><Trash2 className="size-4" />Vaciar</button>
             )}
           </div>
           {!queue.length && (
-            <p className="rounded-lg bg-white p-6 text-center text-sm text-stone-500 shadow">
+            <p className="rounded-lg bg-tarjeta p-6 text-center text-sm text-tinta-suave shadow">
               Busca o escanea productos para agregarlos. También desde el inventario: botón <b>Etiqueta</b> en la ficha del producto.
             </p>
           )}
           {queue.length > 0 && (
-            <ul className="divide-y overflow-hidden rounded-lg bg-white shadow">
+            <ul className="divide-y overflow-hidden rounded-lg bg-tarjeta shadow">
               {lines.map(l => {
                 const p = l.product
                 return (
@@ -208,12 +208,12 @@ export default function LabelsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="line-clamp-2 text-sm font-medium break-words">{p?.name ?? 'Producto eliminado'}</div>
                       {p && (
-                        <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
-                          <span className={p.price == null ? 'rounded bg-stone-200 px-1 text-stone-700' : 'tabular-nums text-stone-700'}>
+                        <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-tinta-suave">
+                          <span className={p.price == null ? 'rounded bg-relleno-fuerte px-1 text-tinta-2' : 'tabular-nums text-tinta-2'}>
                             {p.price != null ? `${money(p.price)} ${unitText(p.unit)}` : 'sin precio: sale en blanco'}
                           </span>
                           {p.locations[0] && <span className="font-mono"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0].code}</span>}
-                          {!p.active && <span className="rounded bg-stone-200 px-1">inactivo</span>}
+                          {!p.active && <span className="rounded bg-relleno-fuerte px-1">inactivo</span>}
                         </div>
                       )}
                     </div>
@@ -224,14 +224,14 @@ export default function LabelsPage() {
                         <button onClick={() => bump(l.id, 1)} disabled={l.copies >= MAX_COPIES} aria-label="Una copia más" className="grid size-11 place-items-center disabled:opacity-30"><Plus className="size-4" /></button>
                       </div>
                     )}
-                    <button onClick={() => remove(l.id)} aria-label={`Quitar ${p?.name ?? 'producto'}`} className="grid size-11 shrink-0 place-items-center text-stone-500"><X className="size-5" /></button>
+                    <button onClick={() => remove(l.id)} aria-label={`Quitar ${p?.name ?? 'producto'}`} className="grid size-11 shrink-0 place-items-center text-tinta-suave"><X className="size-5" /></button>
                   </li>
                 )
               })}
             </ul>
           )}
           {noPrice > 0 && (
-            <p className="text-xs text-stone-600">{noPrice} sin precio: su etiqueta sale con el precio en blanco para escribirlo a mano.</p>
+            <p className="text-xs text-tinta-3">{noPrice} sin precio: su etiqueta sale con el precio en blanco para escribirlo a mano.</p>
           )}
         </section>
 
@@ -241,11 +241,11 @@ export default function LabelsPage() {
               <h2 className="mr-auto font-semibold">Vista previa</h2>
               {(Object.keys(FORMATS) as LabelFormat[]).map(f => (
                 <button key={f} onClick={() => setFormat(f)} className={chip(format === f)} aria-pressed={format === f}>
-                  {FORMATS[f].label} <span className={format === f ? 'opacity-80' : 'text-stone-500'}>· {FORMATS[f].size}</span>
+                  {FORMATS[f].label} <span className={format === f ? 'opacity-80' : 'text-tinta-suave'}>· {FORMATS[f].size}</span>
                 </button>
               ))}
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-tinta-suave">
               {size} por hoja A4{free > 0 ? `; en la última quedan ${free} libres` : ''}. En el diálogo de impresión elige «Guardar como PDF»
               o la impresora, con escala al 100 %. Las líneas punteadas son para cortar.
             </p>

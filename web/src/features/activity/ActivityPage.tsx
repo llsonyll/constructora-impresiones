@@ -98,17 +98,17 @@ export default function ActivityPage() {
       <PageHeader title="Actividad" />
 
       <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar producto, OC-0012, venta #…"
-             aria-label="Buscar en la actividad" className="min-h-11 w-full rounded-lg border bg-white px-3 text-base" />
+             aria-label="Buscar en la actividad" className="min-h-11 w-full rounded-lg border bg-tarjeta px-3 text-base" />
 
       <FilterBar summary={filterSummary} onReset={filterSummary ? resetFilters : undefined}>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs text-stone-500">Desde
+          <label className="text-xs text-tinta-suave">Desde
             <input type="date" value={from} max={today} onChange={e => e.target.value && setFrom(e.target.value)}
-                   className="mt-1 block min-h-11 rounded border bg-white px-2 text-base text-stone-900" />
+                   className="mt-1 block min-h-11 rounded border bg-tarjeta px-2 text-base text-tinta" />
           </label>
-          <label className="text-xs text-stone-500">Hasta
+          <label className="text-xs text-tinta-suave">Hasta
             <input type="date" value={to} max={today} onChange={e => e.target.value && setTo(e.target.value)}
-                   className="mt-1 block min-h-11 rounded border bg-white px-2 text-base text-stone-900" />
+                   className="mt-1 block min-h-11 rounded border bg-tarjeta px-2 text-base text-tinta" />
           </label>
           {ranges.map(r => (
             <button key={r.id} onClick={() => { setFrom(r.from); setTo(r.to) }} className={chip(activePreset === r.id)}>{r.label}</button>
@@ -126,17 +126,17 @@ export default function ActivityPage() {
         </div>
       </FilterBar>
 
-      {badRange && <p className="text-red-600">La fecha “desde” es posterior a “hasta”.</p>}
-      {isLoading && !badRange && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">No se pudo cargar la actividad: {(error as Error).message}</p>}
+      {badRange && <p className="text-rojo-600">La fecha “desde” es posterior a “hasta”.</p>}
+      {isLoading && !badRange && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">No se pudo cargar la actividad: {(error as Error).message}</p>}
       {!isLoading && !error && !badRange && !rows.length && (
-        <p className="rounded-lg bg-white p-6 text-center text-stone-500 shadow">No hay actividad con estos filtros.</p>
+        <p className="rounded-lg bg-tarjeta p-6 text-center text-tinta-suave shadow">No hay actividad con estos filtros.</p>
       )}
 
       <div className={`space-y-3 ${isFetching && !isFetchingNextPage && !isLoading ? 'opacity-60' : ''}`}>
         {byDay.map(([day, list]) => (
-          <section key={day} className="rounded-lg bg-white shadow">
-            <h2 className="border-b px-3 py-2 text-xs font-medium text-stone-500 first-letter:uppercase">{dayLabel(day)}</h2>
+          <section key={day} className="rounded-lg bg-tarjeta shadow">
+            <h2 className="border-b px-3 py-2 text-xs font-medium text-tinta-suave first-letter:uppercase">{dayLabel(day)}</h2>
             <ul className="divide-y">
               {list.map(r => (
                 <ActivityItem key={r.id} row={r} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} />
@@ -148,7 +148,7 @@ export default function ActivityPage() {
 
       {hasNextPage && (
         <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage}
-                className="min-h-12 w-full rounded-lg border bg-white text-sm disabled:opacity-60">
+                className="min-h-12 w-full rounded-lg border bg-tarjeta text-sm disabled:opacity-60">
           {isFetchingNextPage ? 'Cargando…' : 'Cargar más'}
         </button>
       )}
@@ -164,17 +164,17 @@ function ActivityItem({ row: r, open, onToggle }: { row: ActivityRow; open: bool
   return (
     <li>
       <button onClick={hasDetail ? onToggle : undefined} aria-expanded={hasDetail ? open : undefined}
-              className={`flex w-full items-start gap-3 px-3 py-2 text-left ${hasDetail ? 'active:bg-stone-50' : 'cursor-default'}`}>
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700"><Icon className="size-4" /></span>
+              className={`flex w-full items-start gap-3 px-3 py-2 text-left ${hasDetail ? 'active:bg-relleno-suave' : 'cursor-default'}`}>
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-relleno text-tinta-2"><Icon className="size-4" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm">{r.summary}</span>
-          <span className="flex flex-wrap items-center gap-x-2 text-xs text-stone-500">
+          <span className="flex flex-wrap items-center gap-x-2 text-xs text-tinta-suave">
             <span className="tabular-nums">{timeOf(r.created_at)}</span>
             <span>{r.actor_name ?? 'Sistema'}</span>
-            {r.via === 'claude' && <span className="inline-flex items-center gap-0.5 rounded bg-stone-100 px-1"><Bot className="size-3" />vía Claude</span>}
+            {r.via === 'claude' && <span className="inline-flex items-center gap-0.5 rounded bg-relleno px-1"><Bot className="size-3" />vía Claude</span>}
           </span>
         </span>
-        {hasDetail && <ChevronDown className={`mt-1.5 size-4 shrink-0 text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`} />}
+        {hasDetail && <ChevronDown className={`mt-1.5 size-4 shrink-0 text-tinta-tenue transition-transform ${open ? 'rotate-180' : ''}`} />}
       </button>
       {open && hasDetail && <div className="px-3 pb-3 pl-14 text-sm"><Detail row={r} /></div>}
     </li>
@@ -189,9 +189,9 @@ function Detail({ row: r }: { row: ActivityRow }) {
         <dl className="space-y-1">
           {Object.entries(d.changes).map(([k, c]: [string, ActivityChange]) => (
             <div key={k}>
-              <dt className="text-xs text-stone-500">{FIELD_LABEL[k] ?? k}</dt>
+              <dt className="text-xs text-tinta-suave">{FIELD_LABEL[k] ?? k}</dt>
               <dd className="break-words">
-                <span className="text-stone-500 line-through decoration-stone-300">{fieldValue(k, c.antes)}</span>
+                <span className="text-tinta-suave line-through decoration-tinta-apagada">{fieldValue(k, c.antes)}</span>
                 {' → '}<span className="font-medium">{fieldValue(k, c.despues)}</span>
               </dd>
             </div>
@@ -202,17 +202,17 @@ function Detail({ row: r }: { row: ActivityRow }) {
         <ul className="divide-y rounded border">
           {(d.items as StockLine[]).map(i => (
             <li key={i.product_id} className="flex gap-2 px-2 py-1">
-              <span className="min-w-0 flex-1">{i.name} <span className="text-xs text-stone-500">{i.sku}</span></span>
-              <span className={`tabular-nums ${i.qty < 0 ? 'text-red-700' : 'text-listo-700'}`}>{signed(i.qty)}</span>
-              <span className="w-24 text-right tabular-nums text-stone-500">queda {Number(i.stock.toFixed(3))} {i.unit}</span>
+              <span className="min-w-0 flex-1">{i.name} <span className="text-xs text-tinta-suave">{i.sku}</span></span>
+              <span className={`tabular-nums ${i.qty < 0 ? 'text-rojo-700' : 'text-listo-700'}`}>{signed(i.qty)}</span>
+              <span className="w-24 text-right tabular-nums text-tinta-suave">queda {Number(i.stock.toFixed(3))} {i.unit}</span>
             </li>
           ))}
         </ul>
       )}
-      {noteOf(r) && <p className="text-stone-600">Nota: {noteOf(r)}</p>}
-      {d.customer_name && <p className="text-stone-600">Cliente: {d.customer_name}</p>}
+      {noteOf(r) && <p className="text-tinta-3">Nota: {noteOf(r)}</p>}
+      {d.customer_name && <p className="text-tinta-3">Cliente: {d.customer_name}</p>}
       {syncedLate(r) && (
-        <p className="text-stone-600">Cobrada sin conexión el {new Date(d.sold_at!).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}; se registró al sincronizar.</p>
+        <p className="text-tinta-3">Cobrada sin conexión el {new Date(d.sold_at!).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}; se registró al sincronizar.</p>
       )}
     </div>
   )

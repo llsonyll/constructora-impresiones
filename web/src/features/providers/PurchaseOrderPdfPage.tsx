@@ -30,8 +30,8 @@ export default function PurchaseOrderPdfPage() {
   const { data: providers = [] } = useProviderList()
   const { data: biz } = useBusinessInfo()
 
-  if (isLoading) return <p className="p-6 text-stone-500">Cargando…</p>
-  if (error || !order) return <p className="p-6 text-red-600">No se pudo abrir la orden{error ? `: ${(error as Error).message}` : ''}.</p>
+  if (isLoading) return <p className="p-6 text-tinta-suave">Cargando…</p>
+  if (error || !order) return <p className="p-6 text-rojo-600">No se pudo abrir la orden{error ? `: ${(error as Error).message}` : ''}.</p>
 
   const anyMissing = order.items.some(i => i.unit_cost == null)
   const anyPriced = order.items.some(i => i.unit_cost != null)
@@ -62,11 +62,11 @@ export default function PurchaseOrderPdfPage() {
             Incluir la nota de la orden
           </label>
           <button onClick={() => window.print()}
-                  className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white">
+                  className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-solido px-4 text-sm font-medium text-white">
             <Printer className="size-4" />Imprimir / PDF
           </button>
         </div>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-tinta-suave">
           {mode === 'solicitud'
             ? 'Sin precios: el proveedor llena precio unitario y total. Para enviar antes de comprar.'
             : `Con los costos de la orden${anyMissing ? '; los que no tienen costo salen en blanco' : ''}.`}
@@ -95,7 +95,7 @@ export function PoSheet({ order, mode, biz, provider, lines, note }: {
   const td = dense ? 'py-1 print:py-px' : 'py-1.5'
 
   return (
-    <article className={`space-y-4 rounded-lg bg-white p-4 text-sm shadow sm:p-6 print:rounded-none print:p-0 print:shadow-none ${dense ? 'print:space-y-2 print:text-[10.5px] print:leading-tight' : ''}`}>
+    <article className={`papel space-y-4 rounded-lg bg-white p-4 text-sm shadow sm:p-6 print:rounded-none print:p-0 print:shadow-none ${dense ? 'print:space-y-2 print:text-[10.5px] print:leading-tight' : ''}`}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
         <div>
           <div className="text-xl font-bold">{biz?.name ?? 'La Constructora'}</div>

@@ -46,26 +46,26 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
 
       <div>
         <h2 className="font-semibold leading-snug">{p.name}</h2>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-tinta-suave">
           {p.sku}{p.brand && ` · ${p.brand}`}{category && ` · ${category}`}
           {p.barcode && <span className="ml-1 whitespace-nowrap font-mono"><Barcode className="mr-0.5 inline size-3.5 align-[-0.15em]" />{p.barcode}</span>}
         </p>
         <p className="mt-1 text-2xl font-semibold tabular-nums">
-          {money(p.price)}<span className="ml-1 text-sm font-normal text-stone-500">/ {p.unit}</span>
+          {money(p.price)}<span className="ml-1 text-sm font-normal text-tinta-suave">/ {p.unit}</span>
         </p>
-        {!!p.aliases?.length && <p className="text-xs text-stone-500">También: {p.aliases.join(', ')}</p>}
+        {!!p.aliases?.length && <p className="text-xs text-tinta-suave">También: {p.aliases.join(', ')}</p>}
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg bg-stone-50 p-2">
-          <dt className="text-xs text-stone-500">Stock</dt>
+        <div className="rounded-lg bg-relleno-suave p-2">
+          <dt className="text-xs text-tinta-suave">Stock</dt>
           <dd className="text-lg font-semibold tabular-nums">
             {service ? 'Servicio' : <StockLabel product={p} />}
-            {!service && p.min_stock > 0 && <span className="ml-1 text-xs font-normal text-stone-500">mín. {p.min_stock}</span>}
+            {!service && p.min_stock > 0 && <span className="ml-1 text-xs font-normal text-tinta-suave">mín. {p.min_stock}</span>}
           </dd>
         </div>
-        <div className="rounded-lg bg-stone-50 p-2">
-          <dt className="text-xs text-stone-500">En el ticket</dt>
+        <div className="rounded-lg bg-relleno-suave p-2">
+          <dt className="text-xs text-tinta-suave">En el ticket</dt>
           <dd className="text-lg font-semibold tabular-nums">{inTicket > 0 ? `${inTicket} ${p.unit}` : '—'}</dd>
         </div>
       </dl>
@@ -77,7 +77,7 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
           <div role="radiogroup" aria-label="Presentación" className="flex flex-wrap gap-1.5">
             {options.map(o => (
               <button key={o.key} type="button" role="radio" aria-checked={o.key === opt.key} onClick={() => setOptKey(o.key)}
-                      className={`min-h-11 rounded-lg border px-3 text-left text-sm ${o.key === opt.key ? `${accent} border-transparent text-white` : 'bg-white'}`}>
+                      className={`min-h-11 rounded-lg border px-3 text-left text-sm ${o.key === opt.key ? `${accent} border-transparent text-white` : 'bg-tarjeta'}`}>
                 <span className="block font-medium">{o.factor === 1 ? `Suelto (${o.label})` : o.label}{o.detail && <span className="ml-1 text-xs font-normal opacity-75">({o.detail})</span>}</span>
                 <span className="text-xs tabular-nums opacity-80">{money(o.price)}</span>
               </button>
@@ -92,13 +92,13 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
                    className="min-h-11 w-16 border-x text-center text-base tabular-nums" />
             <button type="button" onClick={() => step(1)} className="grid size-11 place-items-center text-lg" aria-label="Más">+</button>
           </div>
-          <span className="min-w-0 flex-1 text-sm text-stone-600">
+          <span className="min-w-0 flex-1 text-sm text-tinta-3">
             {opt.factor === 1 ? p.unit : `${opt.label}${valid ? ` = ${units} ${p.unit}` : ''}`}
           </span>
         </div>
         {overStock && <Aviso>Supera el stock ({p.stock} {p.unit}{inTicket > 0 && `, ya hay ${inTicket} en el ticket`})</Aviso>}
         <div className="flex gap-2">
-          <button type="button" onClick={onClose} className="min-h-12 rounded-lg border px-4 font-medium text-stone-700">Cerrar</button>
+          <button type="button" onClick={onClose} className="min-h-12 rounded-lg border px-4 font-medium text-tinta-2">Cerrar</button>
           <button type="button" onClick={add} disabled={!valid}
                   className={`flex min-h-12 flex-1 items-center justify-between gap-2 rounded-lg px-4 font-medium text-white disabled:opacity-40 ${accent}`}>
             <span>Agregar al ticket</span>

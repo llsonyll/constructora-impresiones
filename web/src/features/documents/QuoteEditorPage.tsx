@@ -22,7 +22,7 @@ type Line = DocItem & { key: string }
 export interface QuoteFromTicket { lines: (Omit<CartLine, 'key'> & { unit: string })[]; caja: Caja }
 
 const VALIDITY = [3, 7, 15, 30]
-const input = 'min-h-11 w-full min-w-0 rounded-lg border bg-white px-3 text-base'
+const input = 'min-h-11 w-full min-w-0 rounded-lg border bg-tarjeta px-3 text-base'
 const num = (s: string) => Number(s.replace(',', '.'))
 
 /** Crear o editar una cotización: cliente, productos del catálogo (o ítems libres) con precio editable y vigencia. */
@@ -113,38 +113,38 @@ export default function QuoteEditorPage() {
   const title = id ? (existing.data ? `Editar ${docNumber(existing.data)}` : 'Editar cotización') : 'Nueva cotización a cliente'
   const locked = existing.data && (existing.data.sale_id || existing.data.voided_at)
 
-  if (id && existing.error) return <p className="p-6 text-red-600">No se pudo abrir la cotización: {friendlyDocError(existing.error)}</p>
-  if (locked) return <p className="p-6 text-stone-600">Esta cotización ya se vendió o está anulada: no se puede editar.</p>
+  if (id && existing.error) return <p className="p-6 text-rojo-600">No se pudo abrir la cotización: {friendlyDocError(existing.error)}</p>
+  if (locked) return <p className="p-6 text-tinta-3">Esta cotización ya se vendió o está anulada: no se puede editar.</p>
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(7rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title={title} back={back} backLabel={fromTicket ? 'Ventas' : 'Documentos'} />
-      {!ready && <p className="text-stone-500">Cargando…</p>}
+      {!ready && <p className="text-tinta-suave">Cargando…</p>}
       {fromTicket && <p className="rounded-lg bg-marca-50 p-2 text-sm text-marca-900">Con los productos del ticket. Al guardar, el ticket se vacía para atender a otro cliente.</p>}
 
-      <section className="grid gap-2 rounded-lg bg-white p-3 shadow sm:grid-cols-2">
-        <label className="text-xs text-stone-500 sm:col-span-2">Cliente (nombre o razón social)
+      <section className="grid gap-2 rounded-lg bg-tarjeta p-3 shadow sm:grid-cols-2">
+        <label className="text-xs text-tinta-suave sm:col-span-2">Cliente (nombre o razón social)
           <input className={`${input} mt-1`} value={name} onChange={e => { setName(e.target.value); setDirty(true) }} placeholder="Opcional" />
         </label>
-        <label className="text-xs text-stone-500">DNI / RUC
+        <label className="text-xs text-tinta-suave">DNI / RUC
           <input className={`${input} mt-1`} inputMode="numeric" value={docNum} onChange={e => { setDocNum(e.target.value); setDirty(true) }} />
         </label>
-        <label className="text-xs text-stone-500">Celular (para enviar por WhatsApp)
+        <label className="text-xs text-tinta-suave">Celular (para enviar por WhatsApp)
           <input className={`${input} mt-1`} inputMode="tel" value={phone} onChange={e => { setPhone(e.target.value); setDirty(true) }} />
         </label>
       </section>
 
-      <section className="space-y-2 rounded-lg bg-white p-3 shadow">
+      <section className="space-y-2 rounded-lg bg-tarjeta p-3 shadow">
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Agregar producto: buscar por nombre, código o marca…"
                aria-label="Buscar producto" className={input} />
         {matches.length > 0 && (
           <ul className="divide-y rounded-lg border">
             {matches.map(p => (
               <li key={p.id}>
-                <button onClick={() => addProduct(p)} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-stone-100">
+                <button onClick={() => addProduct(p)} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-relleno">
                   <span className="min-w-0 flex-1">{p.name}
-                    {p.locations?.[0] && <span className="ml-1 font-mono text-xs text-stone-500"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0]}</span>}
-                    <span className="block text-xs text-stone-500">{p.track_stock ? `stock ${p.stock} ${p.unit}` : `por ${p.unit}`}</span>
+                    {p.locations?.[0] && <span className="ml-1 font-mono text-xs text-tinta-suave"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0]}</span>}
+                    <span className="block text-xs text-tinta-suave">{p.track_stock ? `stock ${p.stock} ${p.unit}` : `por ${p.unit}`}</span>
                   </span>
                   <span className="shrink-0 tabular-nums">{money(p.price)}</span>
                   <span className="shrink-0 text-marca-800">+</span>
@@ -152,8 +152,8 @@ export default function QuoteEditorPage() {
                 {!!p.presentations?.length && (
                   <div className="flex flex-wrap gap-1.5 px-3 pb-2">
                     {p.presentations.map(pr => (
-                      <button key={pr.name} onClick={() => addProduct(p, pr)} className="min-h-11 rounded-full border px-3 text-sm active:bg-stone-100">
-                        + {pr.name} <span className="text-xs text-stone-500">({pr.qty} {p.unit})</span> <span className="tabular-nums">{money(pr.price)}</span>
+                      <button key={pr.name} onClick={() => addProduct(p, pr)} className="min-h-11 rounded-full border px-3 text-sm active:bg-relleno">
+                        + {pr.name} <span className="text-xs text-tinta-suave">({pr.qty} {p.unit})</span> <span className="tabular-nums">{money(pr.price)}</span>
                       </button>
                     ))}
                   </div>
@@ -162,7 +162,7 @@ export default function QuoteEditorPage() {
             ))}
           </ul>
         )}
-        {query.trim().length >= 2 && !matches.length && <p className="text-sm text-stone-500">No está en el catálogo: agrégalo como ítem libre abajo.</p>}
+        {query.trim().length >= 2 && !matches.length && <p className="text-sm text-tinta-suave">No está en el catálogo: agrégalo como ítem libre abajo.</p>}
 
         <ul className="divide-y">
           {lines.map(l => (
@@ -172,26 +172,26 @@ export default function QuoteEditorPage() {
                 : <input value={l.description} onChange={e => setLine(l.key, { description: e.target.value })} aria-label="Descripción"
                          className="min-h-11 min-w-0 rounded border px-2 text-base sm:text-sm" />}
               <button onClick={() => edit(ls => ls.filter(x => x.key !== l.key))} aria-label={`Quitar ${l.description}`}
-                      className="grid size-11 place-items-center text-stone-500 sm:order-last">✕</button>
+                      className="grid size-11 place-items-center text-tinta-suave sm:order-last">✕</button>
               <div className="col-span-2 flex items-center gap-2 sm:col-span-3 sm:contents">
-                <label className="flex items-center gap-1 text-xs text-stone-500 sm:block">
+                <label className="flex items-center gap-1 text-xs text-tinta-suave sm:block">
                   <span className="sm:sr-only">Cant.</span>
                   <input type="number" min={0} step="any" inputMode="decimal" value={l.qty} aria-label={`Cantidad de ${l.description}`}
                          onChange={e => setLine(l.key, { qty: Number(e.target.value) })}
-                         className="min-h-11 w-20 rounded border px-2 text-right text-base text-stone-900 sm:w-full sm:text-sm" />
+                         className="min-h-11 w-20 rounded border px-2 text-right text-base text-tinta sm:w-full sm:text-sm" />
                 </label>
-                <label className="flex items-center gap-1 text-xs text-stone-500 sm:block">
+                <label className="flex items-center gap-1 text-xs text-tinta-suave sm:block">
                   <span className="sm:sr-only">P. unit.</span>
                   {/* No controlado: al escribir "2." un input controlado volvería a "2". */}
                   <input defaultValue={l.unit_price} inputMode="decimal" aria-label={`Precio unitario de ${l.description}`}
                          onChange={e => { const v = num(e.target.value); if (v >= 0) setLine(l.key, { unit_price: round2(v) }) }}
-                         className="min-h-11 w-24 rounded border px-2 text-right text-base text-stone-900 sm:w-full sm:text-sm" />
+                         className="min-h-11 w-24 rounded border px-2 text-right text-base text-tinta sm:w-full sm:text-sm" />
                 </label>
                 <span className="ml-auto text-right font-medium tabular-nums">{money(lineTotal(l))}</span>
               </div>
             </li>
           ))}
-          {ready && !lines.length && <li className="py-4 text-center text-sm text-stone-500">Busca productos para agregarlos.</li>}
+          {ready && !lines.length && <li className="py-4 text-center text-sm text-tinta-suave">Busca productos para agregarlos.</li>}
         </ul>
 
         <form onSubmit={addFree} className="flex gap-1">
@@ -201,26 +201,26 @@ export default function QuoteEditorPage() {
         </form>
       </section>
 
-      <section className="grid gap-2 rounded-lg bg-white p-3 shadow sm:grid-cols-2">
-        <label className="text-xs text-stone-500">Válida por
+      <section className="grid gap-2 rounded-lg bg-tarjeta p-3 shadow sm:grid-cols-2">
+        <label className="text-xs text-tinta-suave">Válida por
           <select className={`${input} mt-1`} value={days} onChange={e => { setDays(Number(e.target.value)); setDirty(true) }}>
             {[...new Set([...VALIDITY, days])].sort((a, b) => a - b).map(d => <option key={d} value={d}>{d} días</option>)}
           </select>
         </label>
-        <label className="text-xs text-stone-500">Nota (opcional)
+        <label className="text-xs text-tinta-suave">Nota (opcional)
           <input className={`${input} mt-1`} value={note} onChange={e => { setNote(e.target.value); setDirty(true) }} placeholder="Entrega, forma de pago…" />
         </label>
       </section>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-rojo-600">{error}</p>}
 
-      <div className="fixed inset-x-3 bottom-safe-3 z-20 flex items-center gap-3 rounded-xl bg-white p-3 shadow-lg ring-1 ring-stone-200 md:static md:inset-auto md:shadow">
+      <div className="fixed inset-x-3 bottom-safe-3 z-20 flex items-center gap-3 rounded-xl bg-tarjeta p-3 shadow-lg ring-1 ring-borde-suave md:static md:inset-auto md:shadow">
         <div className="min-w-0 flex-1 text-sm">
           <div className="text-lg font-semibold tabular-nums">{money(total)}</div>
-          <div className="text-xs text-stone-500">Incluye IGV {money(igvBreakdown(total).igv)} · {lines.length} ítem{lines.length === 1 ? '' : 's'}</div>
+          <div className="text-xs text-tinta-suave">Incluye IGV {money(igvBreakdown(total).igv)} · {lines.length} ítem{lines.length === 1 ? '' : 's'}</div>
         </div>
         <button onClick={onSave} disabled={!valid || save.isPending || !ready}
-                className="min-h-12 rounded-lg bg-marca-700 px-5 font-medium text-white disabled:opacity-40">
+                className="min-h-12 rounded-lg bg-marca-solido px-5 font-medium text-white disabled:opacity-40">
           {save.isPending ? 'Guardando…' : 'Guardar cotización'}
         </button>
       </div>

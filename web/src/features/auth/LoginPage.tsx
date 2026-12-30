@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Toaster } from 'sonner'
+import { useTema } from '@/lib/tema'
 import { authLink, authRedirectUrl, supabase } from '@/lib/supabase'
 import PasswordInput from './PasswordInput'
 import { MIN_PASSWORD, authErrorMessage, newPasswordError } from './messages'
@@ -15,6 +16,7 @@ const TITLES: Record<Mode, string> = {
 const inputCls = 'min-h-12 w-full rounded-lg border px-3 text-base'
 
 export default function LoginPage() {
+  const tema = useTema()
   const [mode, setMode] = useState<Mode>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -87,16 +89,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-stone-50 p-4">
-      <Toaster position="bottom-center" richColors toastOptions={{ duration: 4000 }} />
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6 shadow">
+    <div className="grid min-h-dvh place-items-center bg-fondo p-4">
+      <Toaster theme={tema === 'oscuro' ? 'dark' : 'light'} position="bottom-center" richColors toastOptions={{ duration: 4000 }} />
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-3 rounded-xl bg-tarjeta p-6 shadow">
         <div>
           <h1 className="text-xl font-semibold">La Constructora</h1>
-          {mode !== 'login' && <p className="text-sm text-stone-600">{TITLES[mode]}</p>}
+          {mode !== 'login' && <p className="text-sm text-tinta-3">{TITLES[mode]}</p>}
         </div>
 
         {mode === 'forgot' && (
-          <p className="text-sm text-stone-600">Escribe tu correo y te enviaremos un enlace para poner una contraseña nueva.</p>
+          <p className="text-sm text-tinta-3">Escribe tu correo y te enviaremos un enlace para poner una contraseña nueva.</p>
         )}
 
         {mode === 'signup' && (
@@ -122,10 +124,10 @@ export default function LoginPage() {
                          aria-label="Repite la contraseña" onChange={e => setConfirm(e.target.value)} required />
         </>)}
 
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rojo-600">{error}</p>}
         {notice && <p role="status" className="rounded-lg bg-listo-50 p-3 text-sm text-listo-800">{notice}</p>}
 
-        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="min-h-12 w-full rounded-lg bg-marca-solido font-medium text-white disabled:opacity-60">
           {busy ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'signup' ? 'Crear cuenta' : 'Enviar enlace'}
         </button>
 

@@ -68,8 +68,8 @@ export const STATUS_LABEL: Record<PoStatus, string> = {
   recibida: 'Recibida', cancelada: 'Cancelada',
 }
 export const STATUS_STYLE: Record<PoStatus, string> = {
-  borrador: 'bg-stone-200 text-stone-700', solicitada: 'bg-marca-100 text-marca-800', cotizada: 'bg-marca-100 text-marca-800',
-  enviada: 'bg-marca-100 text-marca-800', recibida: 'bg-listo-100 text-listo-800', cancelada: 'bg-red-100 text-red-700',
+  borrador: 'bg-relleno-fuerte text-tinta-2', solicitada: 'bg-marca-100 text-marca-800', cotizada: 'bg-marca-100 text-marca-800',
+  enviada: 'bg-marca-100 text-marca-800', recibida: 'bg-listo-100 text-listo-800', cancelada: 'bg-rojo-100 text-rojo-700',
 }
 
 export const providerKeys = {

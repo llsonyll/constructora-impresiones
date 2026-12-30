@@ -33,19 +33,45 @@ lugar de repetir los colores.
 | `marca-*` | petróleo | botones generales, sección activa, enlaces, foco y lo elegido fuera de una caja |
 | `ferreteria-*` / `copias-*` | ámbar / índigo | la caja en la que se está cobrando (vía `CAJA_THEME`) |
 | `aviso-*` | amarillo | **solo** advertencias que hay que atender (sin internet, sin stock suficiente…), con `components/Aviso` |
-| `red-*` | rojo | error, agotado o negativo, vencido, falta dinero, anular, eliminar, devolver |
+| `rojo-*` | rojo | error, agotado o negativo, vencido, falta dinero, anular, eliminar, devolver |
 | `listo-*` | verde lima | guardado, hecho, cuadra |
-| `stone-*` | gris | todo lo demás: textos, etiquetas de estado sin urgencia (*por sincronizar*, *revisar*), tipos |
+| `whatsapp-*`, `agenda-*` | verde, varios | los botones de WhatsApp y los tipos de la Agenda |
+| grises por rol (abajo) | gris | todo lo demás: textos, etiquetas de estado sin urgencia (*por sincronizar*, *revisar*), tipos |
 
 El amarillo no se usa para nada de todos los días: si está siempre a la vista, el ojo se acostumbra y el aviso pierde
 fuerza. El color **lleno** se reserva para la caja activa y el botón principal; un filtro elegido va en el tono suave
-con borde. El verde de los botones de WhatsApp es el de WhatsApp. El **stock** se muestra con `components/StockLabel`:
-bajo (en el mínimo o debajo) en negrita con ↓; agotado o negativo en rojo con ⊗.
+con borde. El **stock** se muestra con `components/StockLabel`: bajo (en el mínimo o debajo) en negrita con ↓; agotado o
+negativo en rojo con ⊗.
+
+**Tema Claro y Oscuro** (`lib/tema.ts`, `components/TemaToggle`): se elige en el menú de la cuenta (escritorio) o en
+*Más* (celular), con cualquier rol, y se guarda **en ese equipo** (`localStorage`, `pos.tema`). Sin elegir es Claro: no
+sigue al sistema operativo. Un script en `index.html` pone `<html data-theme="dark">` antes del primer dibujo, así no
+hay destello blanco; funciona sin internet y en las pantallas de ingreso y contraseña nueva.
+
+Los dos temas son las mismas clases con otros valores (`src/index.css`): **no se usan clases `dark:`** ni `bg-white`,
+`stone-*` o `red-*` en las pantallas. Cada clase nombra un rol:
+
+| Clases | Rol |
+|---|---|
+| `bg-fondo` → `bg-tarjeta` → `bg-elevada` | página → tarjeta o campo → hoja, diálogo o menú (en Oscuro, cada capa es más clara) |
+| `bg-elegida` sobre `bg-relleno-fuerte` | pestaña elegida sobre su riel |
+| `bg-relleno-suave`, `bg-relleno`, `bg-relleno-fuerte` | fondo suave, miniatura, etiqueta |
+| `text-tinta`, `-2`, `-3`, `-suave`, `-tenue`, `-apagada` | texto e íconos, del principal al apagado |
+| `border` (solo) y `border-borde-*` | separadores; los campos de formulario toman solos `borde-control`, más marcado en Oscuro |
+| `bg-<color>-solido` | fondo lleno con texto blanco (botón, caja activa, contador) |
+| `<color>-50…200`, `-300…600`, `-700…900` | fondo suave, borde, texto o ícono de ese color |
+
+`marca-700` es texto o borde y se aclara en Oscuro: un botón lleno va con `bg-marca-solido`. `npm test` revisa el
+contraste de Oscuro (4.5:1 en texto, 3:1 en íconos, bordes de campos y foco); un par nuevo se agrega en `tema.test.ts`.
+
+**Lo que no cambia con el tema**: lo impreso o en PDF (la paleta oscura solo vale en pantalla), sus vistas previas (las
+hojas llevan la clase `papel` y usan `white` y `stone-*` fijos), las imágenes para WhatsApp, las fotos, y las pantallas
+siempre oscuras (escáner e *Inventariar*). Ahí sí van los colores fijos de Tailwind.
 
 **Navegación** (`components/Layout.tsx`): en el celular, pestañas abajo (las de todos los días de cada rol + *Más*);
-en el escritorio, barra lateral con todas las secciones, sus avisos y *Salir* (en tablet solo íconos, desde 1024 px
-con nombres). Una barra fija de ancho completo usa `inset-x-main` (no `inset-x-0`) para no quedar debajo de la barra
-lateral.
+en el escritorio, barra lateral con todas las secciones, sus avisos y, abajo, el **menú de la cuenta** (rol, tema y
+*Salir*; las opciones nuevas van ahí). En tablet solo íconos, desde 1024 px con nombres. Una barra fija de ancho
+completo usa `inset-x-main` (no `inset-x-0`) para no quedar debajo de la barra lateral.
 
 ## Puesta en marcha
 

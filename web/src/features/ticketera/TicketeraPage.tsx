@@ -13,11 +13,11 @@ import { ticketPrueba } from './tickets'
 const MODOS: Modo[] = ['ninguna', 'com', 'windows', 'red', 'archivo']
 const SOLO_WINDOWS: Modo[] = ['com', 'windows']
 const ESTADO_STYLE: Record<TrabajoTicketera['estado'], string> = {
-  pendiente: 'bg-marca-100 text-marca-800', error: 'bg-red-100 text-red-700', impreso: 'bg-listo-100 text-listo-800', cancelado: 'bg-stone-200 text-stone-600',
+  pendiente: 'bg-marca-100 text-marca-800', error: 'bg-rojo-100 text-rojo-700', impreso: 'bg-listo-100 text-listo-800', cancelado: 'bg-relleno-fuerte text-tinta-3',
 }
 const hora = (iso: string) => new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-const input = 'mt-1 min-h-11 w-full rounded-lg border bg-white px-3 text-base'
-const label = 'block text-xs text-stone-500'
+const input = 'mt-1 min-h-11 w-full rounded-lg border bg-tarjeta px-3 text-base'
+const label = 'block text-xs text-tinta-suave'
 
 /**
  * Ticketera térmica de ESTA PC (admin): cómo está conectada, ancho y acentos, cuándo imprime, ticket de prueba y la
@@ -64,17 +64,17 @@ export default function TicketeraPage() {
     return (
       <div className="mx-auto max-w-2xl space-y-3 p-3 md:p-4">
         <PageHeader title="Ticketera" />
-        <section className="space-y-2 rounded-lg bg-white p-4 text-sm shadow">
-          {tk.conexion === 'buscando' && <p className="text-stone-500">Buscando el agente de esta PC…</p>}
+        <section className="space-y-2 rounded-lg bg-tarjeta p-4 text-sm shadow">
+          {tk.conexion === 'buscando' && <p className="text-tinta-suave">Buscando el agente de esta PC…</p>}
           {tk.conexion === 'sin-agente' && <>
             <p className="font-medium">Esta PC no tiene el agente de la tienda.</p>
-            <p className="text-stone-600">La ticketera se configura en la PC donde está conectada, con el agente
+            <p className="text-tinta-3">La ticketera se configura en la PC donde está conectada, con el agente
               (servicio <i>FerreteriaCollector</i>) corriendo. Abre esta pantalla en esa PC. En los demás equipos los
               tickets salen en PDF.</p>
           </>}
           {tk.conexion === 'agente-viejo' && <>
             <p className="font-medium">El agente de esta PC es de una versión sin ticketera.</p>
-            <p className="text-stone-600">Copia la versión nueva de <code>collector-agent</code> y reinicia el servicio
+            <p className="text-tinta-3">Copia la versión nueva de <code>collector-agent</code> y reinicia el servicio
               <i> FerreteriaCollector</i> (ver su README).</p>
           </>}
           <button onClick={() => void tk.refrescar()} className="min-h-11 rounded-lg border px-4">Volver a buscar</button>
@@ -88,15 +88,15 @@ export default function TicketeraPage() {
       <PageHeader title="Ticketera"><TicketeraAviso /></PageHeader>
       {tk.estado && tk.estado.conError > 0 && <TicketeraAviso />}
 
-      <form onSubmit={onGuardar} className="space-y-4 rounded-lg bg-white p-3 text-sm shadow">
+      <form onSubmit={onGuardar} className="space-y-4 rounded-lg bg-tarjeta p-3 text-sm shadow">
         <fieldset className="space-y-1">
-          <legend className="mb-1 text-xs text-stone-500">Conexión</legend>
+          <legend className="mb-1 text-xs text-tinta-suave">Conexión</legend>
           {MODOS.map(m => {
             const bloqueado = SOLO_WINDOWS.includes(m) && !enWindows
             return (
               <label key={m} className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3', form.modo === m && 'border-marca-700 bg-marca-50', bloqueado && 'opacity-50')}>
                 <input type="radio" name="modo" checked={form.modo === m} disabled={bloqueado} onChange={() => set('modo', m)} />
-                {MODO_LABEL[m]}{bloqueado && <span className="text-xs text-stone-500">(solo con el agente en Windows)</span>}
+                {MODO_LABEL[m]}{bloqueado && <span className="text-xs text-tinta-suave">(solo con el agente en Windows)</span>}
               </label>
             )
           })}
@@ -110,7 +110,7 @@ export default function TicketeraPage() {
                 {[9600, 19200, 38400, 57600, 115200].map(b => <option key={b} value={b}>{b}</option>)}
               </select>
             </label>
-            <p className="col-span-2 text-xs text-stone-500">Bluetooth: empareja la ticketera en Windows; aparece como «Standard Serial over Bluetooth link (COMn)». Si hay dos, suele servir el de salida.</p>
+            <p className="col-span-2 text-xs text-tinta-suave">Bluetooth: empareja la ticketera en Windows; aparece como «Standard Serial over Bluetooth link (COMn)». Si hay dos, suele servir el de salida.</p>
           </div>
         )}
         {form.modo === 'windows' && (
@@ -124,7 +124,7 @@ export default function TicketeraPage() {
             <label className={label}>Puerto<input className={input} inputMode="numeric" value={form.puerto} onChange={e => set('puerto', Number(e.target.value) || 0)} /></label>
           </div>
         )}
-        {form.modo === 'archivo' && <p className="text-xs text-stone-500">Cada ticket se guarda como .bin en <code>state/ticketera/impresiones</code> del agente. Solo para probar.</p>}
+        {form.modo === 'archivo' && <p className="text-xs text-tinta-suave">Cada ticket se guarda como .bin en <code>state/ticketera/impresiones</code> del agente. Solo para probar.</p>}
 
         {(form.modo === 'com' || form.modo === 'windows') && enWindows && (
           <div className="space-y-2">
@@ -138,7 +138,7 @@ export default function TicketeraPage() {
             )}
             {disp && form.modo === 'windows' && (
               <Lista vacio="No hay impresoras instaladas.">
-                {disp.impresoras.map(p => <Opcion key={p.nombre} activa={form.impresora === p.nombre} onClick={() => set('impresora', p.nombre)}>{p.nombre} <span className="text-xs text-stone-500">({p.puerto})</span></Opcion>)}
+                {disp.impresoras.map(p => <Opcion key={p.nombre} activa={form.impresora === p.nombre} onClick={() => set('impresora', p.nombre)}>{p.nombre} <span className="text-xs text-tinta-suave">({p.puerto})</span></Opcion>)}
               </Lista>
             )}
           </div>
@@ -157,7 +157,7 @@ export default function TicketeraPage() {
               </select>
             </label>
           </div>
-          <Casilla checked={form.cortar} onChange={v => set('cortar', v)}>Corta el papel <span className="text-xs text-stone-500">(desmarcar si no tiene cortador: solo avanza para arrancarlo)</span></Casilla>
+          <Casilla checked={form.cortar} onChange={v => set('cortar', v)}>Corta el papel <span className="text-xs text-tinta-suave">(desmarcar si no tiene cortador: solo avanza para arrancarlo)</span></Casilla>
           <Casilla checked={form.alCobrar} onChange={v => set('alCobrar', v)}>Imprimir el ticket al cobrar en Ventas</Casilla>
           <label className={label}>Copias del ticket de venta
             <select className={input} value={form.copiasVenta} onChange={e => set('copiasVenta', Number(e.target.value))}>
@@ -166,9 +166,9 @@ export default function TicketeraPage() {
           </label>
         </>}
 
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p className="text-rojo-600">{error}</p>}
         <div className="flex flex-wrap gap-2">
-          <button disabled={!cambios || guardando} className="min-h-11 rounded-lg bg-marca-700 px-5 font-medium text-white disabled:opacity-40">
+          <button disabled={!cambios || guardando} className="min-h-11 rounded-lg bg-marca-solido px-5 font-medium text-white disabled:opacity-40">
             {guardando ? 'Guardando…' : 'Guardar'}
           </button>
           {cambios && <button type="button" onClick={() => { setForm(tk.ajustes); setError('') }} className="min-h-11 rounded-lg border px-4">Descartar cambios</button>}
@@ -178,7 +178,7 @@ export default function TicketeraPage() {
           </button>
           <button type="button" onClick={() => tk.verPdf(prueba())} className="min-h-11 rounded-lg border px-4">Prueba en PDF</button>
         </div>
-        <p className="text-xs text-stone-500">Antes de dar por terminada la instalación, imprime la prueba y revisa el ancho (la regla debe llenar
+        <p className="text-xs text-tinta-suave">Antes de dar por terminada la instalación, imprime la prueba y revisa el ancho (la regla debe llenar
           una línea), los acentos y el corte.</p>
       </form>
 
@@ -203,26 +203,26 @@ function Cola() {
     try { await f(); setLista(await leerTrabajos()); void refrescar() } catch (e) { toast.error((e as Error).message, { id: 'ticketera' }) }
   }
   return (
-    <section className="rounded-lg bg-white p-3 text-sm shadow">
-      <h2 className="mb-1 text-xs text-stone-500">Cola de impresión (los impresos y cancelados se borran a los 7 días)</h2>
+    <section className="rounded-lg bg-tarjeta p-3 text-sm shadow">
+      <h2 className="mb-1 text-xs text-tinta-suave">Cola de impresión (los impresos y cancelados se borran a los 7 días)</h2>
       <ul className="divide-y">
         {lista.map(t => (
           <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
             <span className="min-w-0 flex-1">
               {t.titulo}
-              <span className="block text-xs text-stone-500">#{t.id} · {hora(t.creado_en)}{t.intentos > 0 && ` · ${t.intentos} intento${t.intentos === 1 ? '' : 's'}`}</span>
-              {t.error && t.estado === 'error' && <span className="block text-xs text-red-700">{t.error}</span>}
+              <span className="block text-xs text-tinta-suave">#{t.id} · {hora(t.creado_en)}{t.intentos > 0 && ` · ${t.intentos} intento${t.intentos === 1 ? '' : 's'}`}</span>
+              {t.error && t.estado === 'error' && <span className="block text-xs text-rojo-700">{t.error}</span>}
             </span>
             <span className={`rounded-full px-2 py-0.5 text-xs ${ESTADO_STYLE[t.estado]}`}>{t.imprimiendo ? 'imprimiendo' : t.estado}</span>
             {(t.estado === 'error' || t.estado === 'cancelado') && (
               <button onClick={() => void accion(() => reintentar(t.id))} className="min-h-11 rounded-lg border px-3">Reintentar</button>
             )}
             {(t.estado === 'error' || t.estado === 'pendiente') && !t.imprimiendo && (
-              <button onClick={() => void accion(() => cancelar(t.id))} className="min-h-11 rounded-lg border border-red-300 px-3 text-red-700">Cancelar</button>
+              <button onClick={() => void accion(() => cancelar(t.id))} className="min-h-11 rounded-lg border border-rojo-300 px-3 text-rojo-700">Cancelar</button>
             )}
           </li>
         ))}
-        {!lista.length && <li className="py-3 text-center text-stone-500">Todavía no se imprimió nada.</li>}
+        {!lista.length && <li className="py-3 text-center text-tinta-suave">Todavía no se imprimió nada.</li>}
       </ul>
     </section>
   )
@@ -238,7 +238,7 @@ function Casilla({ checked, onChange, children }: { checked: boolean; onChange: 
 }
 
 function Lista({ vacio, children }: { vacio: string; children: ReactNode[] }) {
-  return children.length ? <ul className="space-y-1">{children}</ul> : <p className="text-xs text-stone-500">{vacio}</p>
+  return children.length ? <ul className="space-y-1">{children}</ul> : <p className="text-xs text-tinta-suave">{vacio}</p>
 }
 
 function Opcion({ activa, onClick, children }: { activa: boolean; onClick: () => void; children: ReactNode }) {

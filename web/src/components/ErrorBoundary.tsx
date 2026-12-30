@@ -32,9 +32,9 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.props.fallback) return this.props.fallback(error, this.reset)
 
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-stone-50 p-6 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-fondo p-6 text-center">
         <h1 className="text-lg font-semibold">Algo salió mal</h1>
-        <p className="max-w-sm text-sm text-stone-500">
+        <p className="max-w-sm text-sm text-tinta-suave">
           Ocurrió un error inesperado. Podés recargar la página o volver al inicio.
         </p>
         {import.meta.env.DEV && (
@@ -48,7 +48,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           </a>
           <button
             onClick={() => window.location.reload()}
-            className="rounded-lg bg-marca-800 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-lg bg-marca-solido-2 px-4 py-2 text-sm font-medium text-white"
           >
             Recargar página
           </button>

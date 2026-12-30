@@ -32,25 +32,25 @@ export default function DocumentPage() {
   const etiqueta = useEtiquetaImprimir()
   const ticket = useMemo(() => doc && doc.payload.source !== 'sol' && doc.payload.source !== 'api' ? impresionDocumento(doc, ticketera.negocio) : null, [doc, ticketera.negocio])
 
-  if (isLoading) return <p className="p-6 text-stone-500">Cargando…</p>
-  if (error || !doc) return <p className="p-6 text-red-600">No se pudo abrir el documento{error ? `: ${friendlyDocError(error)}` : ''}.</p>
+  if (isLoading) return <p className="p-6 text-tinta-suave">Cargando…</p>
+  if (error || !doc) return <p className="p-6 text-rojo-600">No se pudo abrir el documento{error ? `: ${friendlyDocError(error)}` : ''}.</p>
   // Boleta/factura de SOL: aquí solo está el registro; el comprobante (PDF) está en SOL.
   if (doc.payload.source === 'sol') return (
-    <p className="p-6 text-stone-600">Comprobante {doc.series}-{doc.number} emitido en el portal SOL de SUNAT: se ve e imprime desde SOL.</p>
+    <p className="p-6 text-tinta-3">Comprobante {doc.series}-{doc.number} emitido en el portal SOL de SUNAT: se ve e imprime desde SOL.</p>
   )
   // Boleta/factura emitida via API de facturación electrónica: el PDF está en el servicio externo.
   if (doc.payload.source === 'api') return (
     <div className="space-y-3 p-6">
-      <p className="text-stone-700">
+      <p className="text-tinta-2">
         {doc.series.startsWith('B') ? 'Boleta' : 'Factura'} {doc.series}-{doc.number} emitida electrónicamente y enviada a SUNAT.
       </p>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => void abrirPdfComprobante(doc.id, 'ticket80').catch(e => alert(friendlyDocError(e)))}
-                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-relleno-suave">
           Imprimir voucher (80 mm)
         </button>
         <button onClick={() => void abrirPdfComprobante(doc.id, 'a4').catch(e => alert(friendlyDocError(e)))}
-                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-relleno-suave">
           Ver PDF (A4)
         </button>
       </div>
@@ -93,7 +93,7 @@ export default function DocumentPage() {
     try { await voidDoc.mutateAsync(doc!.id); toast.success('Documento anulado') } catch (e) { toast.error(friendlyDocError(e)) }
   }
 
-  const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm'
+  const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-tarjeta px-3 text-sm'
   const a4 = ticketera.formato === 'a4'
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4 print:max-w-none print:p-0">
@@ -103,7 +103,7 @@ export default function DocumentPage() {
         </PageHeader>
         <div className="flex flex-wrap gap-2">
           {open && (
-            <button onClick={() => void toSale(doc)} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white">
+            <button onClick={() => void toSale(doc)} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-marca-solido px-4 text-sm font-medium text-white">
               <ShoppingCart className="size-4" />Pasar a venta
             </button>
           )}
@@ -117,7 +117,7 @@ export default function DocumentPage() {
           </a>
           {open && <button onClick={() => navigate(`/documentos/${doc.id}/editar`)} className={btn}><Pencil className="size-4" />Editar</button>}
           {canVoid && (
-            <button onClick={onVoid} disabled={voidDoc.isPending} className="ml-auto min-h-11 rounded-lg border border-red-300 bg-white px-3 text-sm text-red-700">Anular</button>
+            <button onClick={onVoid} disabled={voidDoc.isPending} className="ml-auto min-h-11 rounded-lg border border-rojo-300 bg-tarjeta px-3 text-sm text-rojo-700">Anular</button>
           )}
         </div>
         {status === 'vendida' && <p className="rounded-lg bg-marca-50 p-2 text-sm text-marca-900">Se vendió: la venta quedó registrada con esta cotización.</p>}
@@ -136,7 +136,7 @@ function DocSheet({ doc, biz }: { doc: Doc; biz?: BusinessInfo }) {
   const { base, igv } = igvBreakdown(doc.total)
   const voided = !!doc.voided_at
   return (
-    <article className="relative space-y-4 rounded-lg bg-white p-4 text-sm shadow sm:p-6 print:rounded-none print:p-0 print:shadow-none">
+    <article className="papel relative space-y-4 rounded-lg bg-white p-4 text-sm shadow sm:p-6 print:rounded-none print:p-0 print:shadow-none">
       {voided && <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center text-6xl font-bold text-red-600/15 -rotate-12">ANULADO</div>}
       <header className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
         <div>

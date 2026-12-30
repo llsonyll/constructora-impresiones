@@ -55,7 +55,7 @@ export default function LevelSheet({ furniture, body, level, locations, productC
     <Sheet onClose={onClose} label={title} className="space-y-3 sm:max-w-md">
       <div>
         <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-tinta-suave">
           {inLevel.length > 1 ? `${inLevel.length} secciones` : 'Nivel entero'} · {products} producto{products === 1 ? '' : 's'} · N1 es la repisa más alta
         </p>
       </div>
@@ -70,7 +70,7 @@ export default function LevelSheet({ furniture, body, level, locations, productC
           <button className={action} disabled={level >= maxLevel} onClick={() => setOp({ kind: 'swap', a: level, b: level + 1 })}>
             <ArrowDown className="size-5" />Bajar (cambia de lugar con N{level + 1})
           </button>
-          <p className="text-xs text-stone-500">Los productos se mueven con su nivel: no hay que pasarlos uno por uno.</p>
+          <p className="text-xs text-tinta-suave">Los productos se mueven con su nivel: no hay que pasarlos uno por uno.</p>
         </div>
       )}
 
@@ -78,16 +78,16 @@ export default function LevelSheet({ furniture, body, level, locations, productC
         <div className="space-y-3">
           {op.kind === 'insert' && (
             <div className="grid grid-cols-2 gap-2">
-              <label className="text-xs text-stone-500">Secciones
+              <label className="text-xs text-tinta-suave">Secciones
                 <select className={`${input} mt-1`} value={slots} onChange={e => setSlots(e.target.value)}>
                   <option value="0">Ninguna (nivel entero)</option>
                   {[2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n} (A–{LETTERS[n - 1]})</option>)}
                 </select>
               </label>
-              <label className="text-xs text-stone-500">Descripción (opcional)
+              <label className="text-xs text-tinta-suave">Descripción (opcional)
                 <input className={`${input} mt-1`} value={description} onChange={e => setDescription(e.target.value)} placeholder="p. ej. Tubos" />
               </label>
-              <p className="col-span-2 rounded-lg bg-stone-100 p-2 text-sm">Nuevo: <span className="font-mono">{created.join(', ')}</span></p>
+              <p className="col-span-2 rounded-lg bg-relleno p-2 text-sm">Nuevo: <span className="font-mono">{created.join(', ')}</span></p>
             </div>
           )}
 
@@ -100,10 +100,10 @@ export default function LevelSheet({ furniture, body, level, locations, productC
             </Aviso>
           ) : <p className="rounded-lg bg-listo-50 p-2 text-sm text-listo-800">Ningún código existente cambia.</p>}
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-rojo-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <button onClick={() => { setOp(null); setError('') }} disabled={pending} className="min-h-11 rounded-lg border px-4 text-sm">Atrás</button>
-            <button onClick={() => void confirm()} disabled={pending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
+            <button onClick={() => void confirm()} disabled={pending} className="min-h-11 rounded-lg bg-marca-solido px-5 text-sm text-white disabled:opacity-50">
               {pending ? 'Guardando…' : 'Confirmar'}
             </button>
           </div>

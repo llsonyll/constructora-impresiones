@@ -3,7 +3,7 @@ import Sheet from '@/components/Sheet'
 import { friendlyPoError, type Provider, useSaveProvider, whatsappUrl } from './api'
 
 function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
-  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-stone-500">{label}</span>{children}</label>
+  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-tinta-suave">{label}</span>{children}</label>
 }
 const input = 'min-h-11 w-full rounded border px-2 py-2 text-base sm:text-sm'
 
@@ -65,10 +65,10 @@ export default function ProviderSheet({ provider, onClose, onSaved }: Props) {
           <input type="checkbox" className="size-5" checked={f.active} onChange={e => set('active', e.target.checked)} />
           Activo (aparece al crear órdenes y en el inventario)
         </label>
-        {error && <p className="col-span-2 text-sm text-red-600">{error}</p>}
+        {error && <p className="col-span-2 text-sm text-rojo-600">{error}</p>}
         <div className="col-span-2 flex justify-end gap-2">
           <button type="button" onClick={requestClose} className="min-h-11 rounded border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-solido px-4 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>
