@@ -34,12 +34,18 @@ export default function StockCountPage() {
     } catch { /* modo privado */ }
   }, [counts, times])
 
+  // «Solo sin contar» oculta lo que ya estaba contado al marcarlo o al cambiar la búsqueda o la categoría, no lo que se
+  // está escribiendo: si la fila se fuera con la primera cifra, «15» quedaría contado como 1.
+  const [countedBefore, setCountedBefore] = useState<Set<string>>(() => new Set())
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setCountedBefore(new Set(Object.keys(counts))) }, [onlyPending, category, query])
+
   const textScore = useProductMatcher(query)
   const rows = useMemo(() => {
     const list = products.filter(p => p.track_stock && (category === '' || p.category_id === category)
-      && (!onlyPending || !(p.id in counts)))
+      && (!onlyPending || !(countedBefore.has(p.id) && p.id in counts)))
     return query.trim() ? rankBy(list, withCode(query, textScore)) : list
-  }, [products, category, query, onlyPending, counts, textScore])
+  }, [products, category, query, onlyPending, counts, countedBefore, textScore])
 
   const entered = useMemo(() => Object.entries(counts)
     .map(([id, v]) => ({ id, v: Number(v.replace(',', '.')) }))
