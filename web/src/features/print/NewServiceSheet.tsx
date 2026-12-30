@@ -72,7 +72,7 @@ export default function NewServiceSheet({ prefill = {}, onCreated, onClose }: {
             <button type="button" key={k.id} role="radio" aria-checked={kind === k.id} onClick={() => pickKind(k.id)}
                     className={`min-h-14 rounded-lg border px-2 text-sm leading-tight ${kind === k.id ? 'border-copias-700 bg-copias-100 font-medium text-copias-800' : 'bg-tarjeta'}`}>
               <span className="block font-medium">{k.label}</span>
-              <span className={`block text-xs ${kind === k.id ? 'text-white/80' : 'text-tinta-suave'}`}>{k.hint}</span>
+              <span className={`block text-xs ${kind === k.id ? '' : 'text-tinta-suave'}`}>{k.hint}</span>
             </button>
           ))}
         </div>

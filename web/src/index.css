@@ -18,13 +18,14 @@
   --color-copias-50: #eef2ff;  --color-copias-100: #e0e7ff; --color-copias-200: #c7d2fe; --color-copias-300: #a5b4fc;
   --color-copias-600: #4f46e5; --color-copias-700: #4338ca; --color-copias-800: #3730a3;
   /* Aviso (amarillo): SOLO advertencias que hay que atender. Úsalo con components/Aviso. */
-  --color-aviso-50: #fefce8; --color-aviso-100: #fef08a; --color-aviso-600: #ca8a04; --color-aviso-900: #713f12;
+  --color-aviso-50: #fefce8; --color-aviso-100: #fef08a; --color-aviso-600: #ab7503; --color-aviso-900: #713f12;
   /* Listo (verde lima): guardado, hecho, cuadra. */
   --color-listo-50: #f7fee7;  --color-listo-100: #ecfccb; --color-listo-200: #d9f99d; --color-listo-300: #bef264;
   --color-listo-700: #4d7c0f; --color-listo-800: #3f6212; --color-listo-900: #365314;
 
   /*
    * Roles: lo que cambia entre Claro y Oscuro. Las pantallas usan estos nombres y no white, stone-* ni red-*.
+   * Contraste mínimo en los dos temas: 4.5:1 en texto y 3:1 en íconos, bordes de campos y foco (lib/tema.test.ts).
    * La paleta de Tailwind sin nombre de rol queda para lo que NO cambia: documentos impresos y pantallas siempre oscuras.
    */
   /* Superficies, de atrás hacia adelante: página, tarjeta o campo, hoja o diálogo, pestaña elegida. */
@@ -37,23 +38,23 @@
   --color-flotante-2: var(--color-stone-700);
   /* Texto e íconos, del principal al apagado. */
   --color-tinta: var(--color-stone-900); --color-tinta-2: var(--color-stone-700);
-  --color-tinta-3: var(--color-stone-600); --color-tinta-suave: var(--color-stone-500);
-  --color-tinta-tenue: var(--color-stone-400); --color-tinta-apagada: var(--color-stone-300);
+  --color-tinta-3: var(--color-stone-600); --color-tinta-suave: #68615b;
+  --color-tinta-tenue: #756d67; --color-tinta-apagada: #938c86;
   /* Bordes: separador (el de siempre), más suaves, más marcados y el de los campos de formulario. */
   --color-borde: var(--color-stone-300); --color-borde-suave: var(--color-stone-200);
   --color-borde-tenue: var(--color-stone-100); --color-borde-medio: var(--color-stone-400);
-  --color-borde-fuerte: var(--color-stone-500); --color-borde-control: var(--color-stone-300);
+  --color-borde-fuerte: var(--color-stone-500); --color-borde-control: #8f8882;
   /* Fondo lleno con texto blanco (botones, caja activa, contadores). El -2 y el -3 son hover, toque o más énfasis. */
   --color-marca-solido: var(--color-marca-700); --color-marca-solido-2: var(--color-marca-800);
   --color-marca-solido-3: var(--color-marca-900); --color-ferreteria-solido: var(--color-ferreteria-700);
   --color-copias-solido: var(--color-copias-700); --color-listo-solido: var(--color-listo-700);
   --color-rojo-solido: var(--color-red-600); --color-rojo-solido-2: var(--color-red-700);
   /* Círculo con la cuenta sobre un fondo lleno. */
-  --color-contador: rgb(255 255 255 / 0.25);
+  --color-contador: rgb(0 0 0 / 0.3);
   /* Rojo: error, agotado, vencido (fondos suaves, bordes y texto). */
   --color-rojo-50: var(--color-red-50); --color-rojo-100: var(--color-red-100);
   --color-rojo-200: var(--color-red-200); --color-rojo-300: var(--color-red-300);
-  --color-rojo-500: var(--color-red-500); --color-rojo-600: var(--color-red-600);
+  --color-rojo-500: var(--color-red-500); --color-rojo-600: #d10009;
   --color-rojo-700: var(--color-red-700); --color-rojo-800: var(--color-red-800);
   --color-rojo-900: var(--color-red-900);
   /* Botones de WhatsApp. */
@@ -95,7 +96,6 @@
 /*
  * Tema Oscuro (<html data-theme="dark">, ver lib/tema). Solo en pantalla: al imprimir valen siempre los colores de Claro.
  * Los números de cada color son el mismo trabajo que en Claro: 50-200 fondos suaves, 300-600 bordes, 700-900 texto.
- * Contraste mínimo: 4.5:1 en texto y 3:1 en íconos, bordes de campos y foco.
  */
 @media screen {
   [data-theme="dark"] {
@@ -110,7 +110,6 @@
     --color-marca-solido: #0f766e; --color-marca-solido-2: #115e59; --color-marca-solido-3: #134e4a;
     --color-ferreteria-solido: #b45309; --color-copias-solido: #4f46e5; --color-listo-solido: #4d7c0f;
     --color-rojo-solido: #dc2626; --color-rojo-solido-2: #b91c1c;
-    --color-contador: rgb(0 0 0 / 0.3);
     --color-rojo-50: #35201d; --color-rojo-100: #4a2522; --color-rojo-200: #6a302b; --color-rojo-300: #a4483f;
     --color-rojo-500: #f0645a; --color-rojo-600: #f88379; --color-rojo-700: #fb958c; --color-rojo-800: #fcaaa2;
     --color-rojo-900: #fec5bf;
@@ -135,15 +134,17 @@
     --color-listo-900: #d3f090;
   }
   [data-theme="dark"] body { background: var(--color-fondo); color: var(--color-tinta); }
-  /* Avisos flotantes (Sonner): los colores de la app; los suyos en oscuro son casi negros y se pierden. */
-  [data-theme="dark"] [data-sonner-toaster][data-sonner-theme="dark"] {
-    --normal-bg: var(--color-elevada); --normal-border: var(--color-borde-control); --normal-text: var(--color-tinta);
-    --success-bg: var(--color-listo-100); --success-border: var(--color-listo-300); --success-text: var(--color-listo-900);
-    --warning-bg: var(--color-aviso-100); --warning-border: var(--color-aviso-600); --warning-text: var(--color-aviso-900);
-    --error-bg: var(--color-rojo-100); --error-border: var(--color-rojo-300); --error-text: var(--color-rojo-900);
-  }
   /* Hoja de papel (cotización, nota de venta, orden de compra): blanca con texto oscuro también en Oscuro. */
   .papel { color: black; color-scheme: light; }
+}
+
+/* Avisos flotantes (Sonner) con los colores de la app: los suyos no llegan al contraste mínimo en Claro y en Oscuro se pierden.
+   `html` gana a los estilos que Sonner agrega después. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-elevada); --normal-border: var(--color-borde-control); --normal-text: var(--color-tinta);
+  --success-bg: var(--color-listo-100); --success-border: var(--color-listo-300); --success-text: var(--color-listo-900);
+  --warning-bg: var(--color-aviso-100); --warning-border: var(--color-aviso-600); --warning-text: var(--color-aviso-900);
+  --error-bg: var(--color-rojo-100); --error-border: var(--color-rojo-300); --error-text: var(--color-rojo-900);
 }
 
 /* Bordes seguros (notch, barra de gestos). Requiere viewport-fit=cover en index.html. */
@@ -178,6 +179,8 @@
     input, select, textarea { border-color: var(--color-borde-control); }
     .papel, .papel * { border-color: var(--color-stone-300); }
   }
+  /* Texto de ejemplo de los campos: Tailwind lo deja a media tinta, por debajo del contraste mínimo. */
+  ::placeholder { color: var(--color-tinta-tenue); }
   /* Sin el retraso de doble toque para zoom en botones y enlaces. */
   a, button, input, select, textarea, label { touch-action: manipulation; }
   /* Tailwind 4 dejó los botones con el cursor de flecha: la manito indica en la PC que se puede presionar. */

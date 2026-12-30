@@ -62,7 +62,8 @@ Los dos temas son las mismas clases con otros valores (`src/index.css`): **no se
 | `<color>-50…200`, `-300…600`, `-700…900` | fondo suave, borde, texto o ícono de ese color |
 
 `marca-700` es texto o borde y se aclara en Oscuro: un botón lleno va con `bg-marca-solido`. `npm test` revisa el
-contraste de Oscuro (4.5:1 en texto, 3:1 en íconos, bordes de campos y foco); un par nuevo se agrega en `tema.test.ts`.
+contraste de los dos temas (4.5:1 en texto, 3:1 en íconos, bordes de campos y foco); un par nuevo se agrega en
+`tema.test.ts`.
 
 **Lo que no cambia con el tema**: lo impreso o en PDF (la paleta oscura solo vale en pantalla), sus vistas previas (las
 hojas llevan la clase `papel` y usan `white` y `stone-*` fijos), las imágenes para WhatsApp, las fotos, y las pantallas
