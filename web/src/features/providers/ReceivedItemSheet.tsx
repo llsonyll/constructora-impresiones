@@ -16,7 +16,7 @@ export default function ReceivedItemSheet({ line, product, received, onEdit, onC
     <Sheet onClose={onClose} label={product.name} className="space-y-4 sm:max-w-lg">
       <div>
         <h2 className="font-semibold leading-snug">{product.name}</h2>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-tinta-suave">
           {product.sku}{product.brand && ` · ${product.brand}`} · entraron {Number(line.qty)} {line.unit} · stock {Number(product.stock)}
         </p>
       </div>
@@ -26,7 +26,7 @@ export default function ReceivedItemSheet({ line, product, received, onEdit, onC
       <PhotoSection product={product} className="" />
       <div className="flex justify-between gap-2 border-t pt-3">
         <button onClick={onEdit} className="min-h-11 rounded border px-3 text-sm">Ficha completa</button>
-        <button onClick={onClose} className="min-h-11 rounded bg-marca-700 px-5 text-sm text-white">Listo</button>
+        <button onClick={onClose} className="min-h-11 rounded bg-marca-solido px-5 text-sm text-white">Listo</button>
       </div>
     </Sheet>
   )
@@ -50,7 +50,7 @@ function NotesSection({ product }: { product: InventoryProduct }) {
                 placeholder="Medidas, color, para qué sirve, cómo viene empacado…"
                 className="w-full rounded border px-2 py-2 text-base sm:text-sm" />
       <div className="flex items-center justify-end gap-2">
-        {error && <p className="flex-1 text-sm text-red-600">{error}</p>}
+        {error && <p className="flex-1 text-sm text-rojo-600">{error}</p>}
         {!changed && !!product.notes && patch.isSuccess && <span className="text-xs text-listo-700">✓ Guardado</span>}
         {changed && (
           <button onClick={save} disabled={patch.isPending} className="min-h-11 rounded border px-3 text-sm disabled:opacity-50">

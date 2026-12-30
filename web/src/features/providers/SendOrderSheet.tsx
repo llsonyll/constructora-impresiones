@@ -36,15 +36,15 @@ export default function SendOrderSheet({ kind, providerName, whatsapp, onWhatsAp
     <Sheet onClose={onClose} label={t.title} className="space-y-3 sm:max-w-md">
       <div>
         <h2 className="text-lg font-semibold">{t.title}{providerName && <span className="font-normal"> · {providerName}</span>}</h2>
-        <p className="text-sm text-stone-600">{t.help}</p>
+        <p className="text-sm text-tinta-3">{t.help}</p>
       </div>
       {whatsapp
-        ? <a href={whatsapp} target="_blank" rel="noreferrer" onClick={onWhatsApp} className={`${option} border-green-700 bg-green-50 text-green-900`}>
+        ? <a href={whatsapp} target="_blank" rel="noreferrer" onClick={onWhatsApp} className={`${option} border-whatsapp-borde bg-whatsapp-fondo text-whatsapp-texto`}>
             💬 Por WhatsApp
           </a>
-        : <p className="text-xs text-stone-500">El proveedor no tiene un celular registrado para enviarlo por WhatsApp.</p>}
+        : <p className="text-xs text-tinta-suave">El proveedor no tiene un celular registrado para enviarlo por WhatsApp.</p>}
       <button onClick={onPdf} className={option}><FileText className="size-5" />{t.pdf}</button>
-      <button onClick={onMarkOnly} className={`${option} text-stone-700`}>Ya lo envié de otra forma</button>
+      <button onClick={onMarkOnly} className={`${option} text-tinta-2`}>Ya lo envié de otra forma</button>
     </Sheet>
   )
 }

@@ -141,7 +141,7 @@ export default function QuickCreateSheet({ initialName = '', initialBarcode = ''
                     </span>
                   </span>
                   {usable(p)
-                    ? <button type="button" onClick={() => onCreated(p, true)} className="min-h-10 shrink-0 rounded-lg bg-marca-700 px-3 text-white">Usar este</button>
+                    ? <button type="button" onClick={() => onCreated(p, true)} className="min-h-10 shrink-0 rounded-lg bg-marca-solido px-3 text-white">Usar este</button>
                     : <span className="max-w-[9rem] shrink-0 text-right text-xs">Sin precio: pide que se lo pongan en Inventario</span>}
                 </li>
               ))}
@@ -155,9 +155,9 @@ export default function QuickCreateSheet({ initialName = '', initialBarcode = ''
           <CategoryOptions categories={categories} />
         </select>
         <PhotoInput file={photo} onChange={setPhoto} busy={saving && !!photo} />
-        <p className="text-xs text-stone-500">Se crea con SKU automático y marcado “por revisar” para completar costo y categoría luego.</p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button disabled={saving || !name.trim() || (requirePrice && !price.trim())} className={`w-full rounded-lg p-3 font-medium disabled:opacity-50 ${visibleDupes.length ? 'border border-marca-700 bg-white text-marca-800' : 'bg-marca-700 text-white'}`}>
+        <p className="text-xs text-tinta-suave">Se crea con SKU automático y marcado “por revisar” para completar costo y categoría luego.</p>
+        {error && <p className="text-sm text-rojo-600">{error}</p>}
+        <button disabled={saving || !name.trim() || (requirePrice && !price.trim())} className={`w-full rounded-lg p-3 font-medium disabled:opacity-50 ${visibleDupes.length ? 'border border-marca-700 bg-tarjeta text-marca-800' : 'bg-marca-solido text-white'}`}>
           {saving ? 'Creando…' : visibleDupes.length ? 'Crear otro igual de todas formas' : submitLabel}
         </button>
       </form>

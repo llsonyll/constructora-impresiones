@@ -21,12 +21,12 @@ export default function ProvidersPage() {
   return (
     <div className="space-y-3 p-4">
       <PageHeader title="Proveedores">
-        <Link to="/proveedores/ordenes/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-700 px-3 text-sm text-white">+ Nueva orden</Link>
+        <Link to="/proveedores/ordenes/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-solido px-3 text-sm text-white">+ Nueva orden</Link>
       </PageHeader>
       <div className="flex gap-1 border-b">
         {[['ordenes', 'Órdenes'], ['faltantes', 'Faltantes'], ['proveedores', 'Proveedores']].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
-                  className={`min-h-11 border-b-2 px-3 text-sm ${tab === id ? 'border-marca-700 font-medium text-marca-800' : 'border-transparent text-stone-500'}`}>
+                  className={`min-h-11 border-b-2 px-3 text-sm ${tab === id ? 'border-marca-700 font-medium text-marca-800' : 'border-transparent text-tinta-suave'}`}>
             {label}
           </button>
         ))}
@@ -71,15 +71,15 @@ function OrdersTab() {
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar proveedor, OC o factura"
              className="min-h-11 w-full rounded border px-2 text-base" />
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">Error: {(error as Error).message}</p>}
-      <ul className="divide-y rounded-lg bg-white shadow">
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">Error: {(error as Error).message}</p>}
+      <ul className="divide-y rounded-lg bg-tarjeta shadow">
         {rows.map(o => (
           <li key={o.id}>
-            <Link to={`/proveedores/ordenes/${o.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-100">
+            <Link to={`/proveedores/ordenes/${o.id}`} className="flex items-center gap-3 p-3 hover:bg-relleno">
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{o.provider_name}</div>
-                <div className="text-xs text-stone-500">
+                <div className="text-xs text-tinta-suave">
                   {poLabel(o.number)} · {o.item_count} producto{o.item_count === 1 ? '' : 's'}
                   {o.invoice_ref && ` · ${o.invoice_ref}`} · {date(o.received_at ?? o.ordered_at ?? o.quoted_at ?? o.quote_requested_at ?? o.created_at)}
                 </div>
@@ -92,7 +92,7 @@ function OrdersTab() {
           </li>
         ))}
         {!isLoading && !rows.length && (
-          <li className="p-6 text-center text-sm text-stone-500">
+          <li className="p-6 text-center text-sm text-tinta-suave">
             {orders.length ? 'Sin resultados' : 'Aún no hay órdenes. Crea una con “+ Nueva orden” cuando hagas un pedido o llegue mercadería.'}
           </li>
         )}
@@ -121,21 +121,21 @@ function ProvidersTab() {
         <label className="flex min-h-11 items-center gap-2 px-1 text-sm">
           <input type="checkbox" className="size-5" checked={showInactive} onChange={e => setShowInactive(e.target.checked)} /> Inactivos
         </label>
-        <button onClick={() => setEditing('new')} className="min-h-11 rounded border bg-white px-3 text-sm">+ Proveedor</button>
+        <button onClick={() => setEditing('new')} className="min-h-11 rounded border bg-tarjeta px-3 text-sm">+ Proveedor</button>
       </div>
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">Error: {(error as Error).message}</p>}
-      <ul className="divide-y rounded-lg bg-white shadow">
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">Error: {(error as Error).message}</p>}
+      <ul className="divide-y rounded-lg bg-tarjeta shadow">
         {rows.map(p => {
           const wa = whatsappUrl(p.phone)
           return (
             <li key={p.id} className="flex items-center gap-2 pr-2">
-              <button onClick={() => setEditing(p)} className="min-w-0 flex-1 p-3 text-left hover:bg-stone-100">
+              <button onClick={() => setEditing(p)} className="min-w-0 flex-1 p-3 text-left hover:bg-relleno">
                 <div className="truncate font-medium">
-                  {p.name}{!p.active && <span className="ml-2 rounded bg-stone-200 px-1 text-xs font-normal">inactivo</span>}
+                  {p.name}{!p.active && <span className="ml-2 rounded bg-relleno-fuerte px-1 text-xs font-normal">inactivo</span>}
                 </div>
-                <div className="truncate text-xs text-stone-500">
+                <div className="truncate text-xs text-tinta-suave">
                   {[p.ruc && `RUC ${p.ruc}`, p.contact, p.phone, `${p.product_count} productos`].filter(Boolean).join(' · ')}
                 </div>
               </button>
@@ -144,7 +144,7 @@ function ProvidersTab() {
             </li>
           )
         })}
-        {!isLoading && !rows.length && <li className="p-6 text-center text-sm text-stone-500">Sin proveedores</li>}
+        {!isLoading && !rows.length && <li className="p-6 text-center text-sm text-tinta-suave">Sin proveedores</li>}
       </ul>
 
       {editing && <ProviderSheet provider={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => setEditing(null)} />}

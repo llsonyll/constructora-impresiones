@@ -35,7 +35,7 @@ export default function PhotoInput({ file, onChange, currentUrl, label = 'Tomar 
         <input type="file" accept="image/*" capture="environment" className="hidden" disabled={busy}
                onChange={e => { onChange(e.target.files?.[0] ?? null); e.target.value = '' }} />
       </label>
-      {file && !busy && <button type="button" onClick={() => onChange(null)} className="min-h-11 px-2 text-sm text-stone-500 underline">quitar</button>}
+      {file && !busy && <button type="button" onClick={() => onChange(null)} className="min-h-11 px-2 text-sm text-tinta-suave underline">quitar</button>}
     </div>
   )
 }

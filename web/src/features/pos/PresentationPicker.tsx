@@ -39,15 +39,15 @@ export default function PresentationPicker({ product, accent, onAdd, onClose }: 
     <Sheet onClose={onClose} label={`Presentación de ${product.name}`} className="space-y-3 sm:max-w-sm">
       <div>
         <div className="font-semibold">{product.name}</div>
-        {product.track_stock !== false && <div className="text-sm text-stone-500">Stock {product.stock} {product.unit}</div>}
+        {product.track_stock !== false && <div className="text-sm text-tinta-suave">Stock {product.stock} {product.unit}</div>}
       </div>
       <ul className="divide-y rounded-lg border">
         {options.map(o => (
           <li key={o.key} className="flex items-center gap-2 py-1 pl-3">
             {/* Tocar el nombre suma 1 (lo más común: una docena, un ciento). */}
             <button onClick={() => bump(o.key, 1)} className="min-h-11 min-w-0 flex-1 text-left">
-              <span className="block font-medium">{o.factor === 1 ? `Suelto (${o.label})` : o.label}{o.detail && <span className="ml-1 text-xs font-normal text-stone-500">({o.detail})</span>}</span>
-              <span className="text-sm tabular-nums text-stone-600">{money(o.price)}</span>
+              <span className="block font-medium">{o.factor === 1 ? `Suelto (${o.label})` : o.label}{o.detail && <span className="ml-1 text-xs font-normal text-tinta-suave">({o.detail})</span>}</span>
+              <span className="text-sm tabular-nums text-tinta-3">{money(o.price)}</span>
             </button>
             <div className="flex items-center rounded border">
               <button className="grid size-11 place-items-center text-lg" onClick={() => bump(o.key, -1)} aria-label={`Menos ${o.label}`}>−</button>

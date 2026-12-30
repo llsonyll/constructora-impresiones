@@ -47,7 +47,7 @@ export function ImagePlaceholder({ kind = 'empty', size = 'md', label, className
   const text = label === true ? (kind === 'error' ? 'No se pudo cargar la foto' : 'Sin foto') : label || null
   return (
     <span aria-hidden={text ? undefined : true}
-          className={cn('grid size-full place-items-center bg-stone-100 text-stone-400', className)}>
+          className={cn('grid size-full place-items-center bg-relleno text-tinta-tenue', className)}>
       <span className="grid justify-items-center gap-1 text-center">
         <Icon className={ICON[size]} strokeWidth={size === 'xs' || size === 'sm' ? 2 : 1.5} aria-hidden />
         {text && <span className="px-2 text-xs">{text}</span>}
@@ -79,11 +79,11 @@ export default function ProductImage({ path, src, alt = '', fit = 'cover', size 
   const url = src ?? imageUrl(path)
   const { status, imgProps } = useImageStatus(url)
   return (
-    <span className={cn('relative block overflow-hidden bg-stone-100', className)}>
+    <span className={cn('relative block overflow-hidden bg-relleno', className)}>
       {status === 'empty' || status === 'error'
         ? <ImagePlaceholder kind={status} size={size} label={label} className="absolute inset-0" />
         : <>
-            {status === 'loading' && <span aria-hidden className="absolute inset-0 animate-pulse bg-stone-200" />}
+            {status === 'loading' && <span aria-hidden className="absolute inset-0 animate-pulse bg-relleno-fuerte" />}
             <img {...imgProps} src={url!} alt={alt} loading={lazy ? 'lazy' : undefined} decoding="async" draggable={false}
                  className={cn('absolute inset-0 size-full transition-opacity duration-300',
                                fit === 'cover' ? 'object-cover' : 'object-contain',

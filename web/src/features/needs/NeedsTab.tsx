@@ -10,8 +10,8 @@ import { chip } from '@/lib/chip'
 
 const date = (s: string | null) => s ? new Date(s).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) : ''
 const SOURCE_STYLE: Record<Need['source'], string> = {
-  pedido: 'bg-stone-200 text-stone-700', cliente: 'bg-stone-200 text-stone-700',
-  stock_bajo: 'bg-stone-200 text-stone-700', manual: 'bg-stone-200 text-stone-700',
+  pedido: 'bg-relleno-fuerte text-tinta-2', cliente: 'bg-relleno-fuerte text-tinta-2',
+  stock_bajo: 'bg-relleno-fuerte text-tinta-2', manual: 'bg-relleno-fuerte text-tinta-2',
 }
 const FILTERS: { id: NeedStatus; label: string }[] = [
   { id: 'pendiente', label: 'Pendientes' }, { id: 'atendido', label: 'Atendidos' }, { id: 'descartado', label: 'Descartados' },
@@ -86,26 +86,26 @@ export default function NeedsTab() {
             {f.label}{f.id === 'pendiente' && <span className="ml-1 opacity-70">{counts.pendiente}</span>}
           </button>
         ))}
-        <button onClick={() => setEditing('new')} className="ml-auto min-h-11 rounded border bg-white px-3 text-sm">+ Faltante</button>
+        <button onClick={() => setEditing('new')} className="ml-auto min-h-11 rounded border bg-tarjeta px-3 text-sm">+ Faltante</button>
       </div>
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar producto, proveedor o referencia"
              className="min-h-11 w-full rounded border px-2 text-base" />
-      {status !== 'pendiente' && <p className="text-xs text-stone-500">Se muestran los de los últimos 60 días.</p>}
+      {status !== 'pendiente' && <p className="text-xs text-tinta-suave">Se muestran los de los últimos 60 días.</p>}
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">Error: {(error as Error).message}</p>}
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">Error: {(error as Error).message}</p>}
 
       {status === 'pendiente' ? groups.map(g => {
         const ready = g.items.filter(n => n.product_id && !ordered(n)).length
         return (
-          <section key={g.pid} className="overflow-hidden rounded-lg bg-white shadow">
-            <header className="flex items-center gap-2 border-b bg-stone-50 px-3 py-2">
+          <section key={g.pid} className="overflow-hidden rounded-lg bg-tarjeta shadow">
+            <header className="flex items-center gap-2 border-b bg-relleno-suave px-3 py-2">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{g.name}</div>
-                <div className="text-xs text-stone-500">{g.items.length} pendiente{g.items.length === 1 ? '' : 's'}</div>
+                <div className="text-xs text-tinta-suave">{g.items.length} pendiente{g.items.length === 1 ? '' : 's'}</div>
               </div>
               {ready > 0 && (
-                <button onClick={() => makeOrder(g.pid, g.items)} className="min-h-11 shrink-0 rounded bg-marca-700 px-3 text-xs text-white">
+                <button onClick={() => makeOrder(g.pid, g.items)} className="min-h-11 shrink-0 rounded bg-marca-solido px-3 text-xs text-white">
                   Pedir {ready} en una orden
                 </button>
               )}
@@ -115,14 +115,14 @@ export default function NeedsTab() {
           </section>
         )
       }) : (
-        <ul className="divide-y rounded-lg bg-white shadow">
+        <ul className="divide-y rounded-lg bg-tarjeta shadow">
           {rows.map(n => <NeedRow key={n.id} n={n} product={n.product_id ? byId.get(n.product_id) : undefined}
                                   providerName={n.provider_id ? providerName.get(n.provider_id) : undefined}
                                   onOpen={() => setEditing(n)} />)}
         </ul>
       )}
       {!isLoading && !rows.length && (
-        <p className="rounded-lg bg-white p-6 text-center text-sm text-stone-500 shadow">
+        <p className="rounded-lg bg-tarjeta p-6 text-center text-sm text-tinta-suave shadow">
           {status === 'pendiente'
             ? 'No hay faltantes pendientes. Anota aquí lo que un cliente pidió y no había, o lo que un proveedor no atendió.'
             : 'Nada en los últimos 60 días.'}
@@ -144,15 +144,15 @@ function NeedRow({ n, product, providerName, onOpen, onRegister }: {
   const qty = fmtNeedQty(n)
   return (
     <li className="flex items-center gap-2 pr-2">
-      <button onClick={onOpen} className="min-w-0 flex-1 p-3 text-left hover:bg-stone-100">
+      <button onClick={onOpen} className="min-w-0 flex-1 p-3 text-left hover:bg-relleno">
         <div className="text-sm">
           {n.description}{qty && <span className="ml-1 font-semibold tabular-nums">· {qty}</span>}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-stone-500">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-tinta-suave">
           <span className={`rounded px-1.5 ${SOURCE_STYLE[n.source]}`}>{SOURCE_SHORT[n.source]}</span>
           {product
             ? <span>{product.sku} · stock {product.stock} {product.unit}</span>
-            : <span className="font-medium text-stone-700">No está en el catálogo</span>}
+            : <span className="font-medium text-tinta-2">No está en el catálogo</span>}
           {providerName && <span>{providerName}</span>}
           {n.reference && <span>{n.reference}</span>}
           {n.po_number != null && n.status === 'pendiente' && ordered(n) && (

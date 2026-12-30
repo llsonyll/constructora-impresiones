@@ -61,16 +61,16 @@ export default function CompartirSheet({ titulo, archivo, tarjeta, texto, onClos
   return (
     <Sheet onClose={onClose} label={titulo} className="space-y-3 sm:max-w-lg">
       <h2 className="text-lg font-semibold">{titulo}</h2>
-      <div className="grid max-h-[50dvh] min-h-40 place-items-center overflow-y-auto rounded-lg border bg-stone-100 p-2">
+      <div className="grid max-h-[50dvh] min-h-40 place-items-center overflow-y-auto rounded-lg border bg-relleno p-2">
         {png
           ? <img src={png.url} alt={`Vista previa: ${tarjeta.titulo}, ${tarjeta.periodo}`} className="w-full rounded shadow" />
           : error
-            ? <p className="text-sm text-red-600">{error}</p>
-            : <Loader2 className="size-6 animate-spin text-stone-400" aria-label="Armando la imagen" />}
+            ? <p className="text-sm text-rojo-600">{error}</p>
+            : <Loader2 className="size-6 animate-spin text-tinta-tenue" aria-label="Armando la imagen" />}
       </div>
       {children}
       <div className="grid gap-2 sm:grid-cols-2">
-        <button onClick={onImagen} disabled={!png} className={`${option} border-green-700 bg-green-50 font-medium text-green-900`}>
+        <button onClick={onImagen} disabled={!png} className={`${option} border-whatsapp-borde bg-whatsapp-fondo font-medium text-whatsapp-texto`}>
           {compartir ? <><Share2 className="size-5" />Compartir imagen</> : <><Download className="size-5" />Descargar imagen</>}
         </button>
         {puedeCopiarImagen() && (
@@ -81,7 +81,7 @@ export default function CompartirSheet({ titulo, archivo, tarjeta, texto, onClos
         </a>
         <button onClick={onCopiarTexto} className={option}><Copy className="size-5" />Copiar texto</button>
       </div>
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-tinta-suave">
         La imagen no lleva datos de clientes. Se puede reenviar: revisa qué incluye antes de mandarla a un grupo.
       </p>
     </Sheet>

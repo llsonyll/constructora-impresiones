@@ -35,18 +35,18 @@ export default function LocationPicker({ exclude = [], onPick, placeholder = 'Ag
              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (options[0]) pick(options[0]) } }}
              className="min-h-11 w-full rounded-lg border px-3 text-base uppercase placeholder:normal-case" />
       {open && (
-        <ul role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-white shadow-lg">
+        <ul role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-elevada shadow-lg">
           {options.map(l => (
             <li key={l.id}>
               {/* onMouseDown: elegir antes de que el blur cierre la lista. */}
               <button type="button" role="option" aria-selected={false} onMouseDown={e => { e.preventDefault(); pick(l) }}
-                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left hover:bg-stone-100">
+                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left hover:bg-relleno">
                 <span className="font-mono font-medium">{l.code}</span>
-                {l.description && <span className="truncate text-xs text-stone-500">{l.description}</span>}
+                {l.description && <span className="truncate text-xs text-tinta-suave">{l.description}</span>}
               </button>
             </li>
           ))}
-          {!options.length && <li className="px-3 py-2 text-sm text-stone-500">Sin coincidencias</li>}
+          {!options.length && <li className="px-3 py-2 text-sm text-tinta-suave">Sin coincidencias</li>}
         </ul>
       )}
     </div>

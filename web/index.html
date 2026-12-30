@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#fafaf9" />
+    <!-- Tema de este equipo, antes del primer dibujo (sin destello blanco). La misma clave y color que src/lib/tema.ts. -->
+    <script>
+      try {
+        if (localStorage.getItem('pos.tema') === 'oscuro') {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#191614'
+        }
+      } catch { /* sin almacenamiento: Claro */ }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>La Constructora</title>

@@ -42,14 +42,14 @@ export default function ProductLocations({ product, received, className = 'mt-6 
   return (
     <section className={className}>
       <h3 className="mb-1 font-semibold">Ubicación en tienda</h3>
-      <p className="mb-2 text-xs text-stone-500">★ = principal (la que se muestra en Ventas). La cantidad es solo referencial.</p>
+      <p className="mb-2 text-xs text-tinta-suave">★ = principal (la que se muestra en Ventas). La cantidad es solo referencial.</p>
       <ul className="mb-2 divide-y rounded-lg border">
         {product.locations.map(l => (
           <li key={l.location_id} className="px-1">
           <div className="flex items-center gap-2">
             <button onClick={() => !l.is_primary && run({ op: 'primary', productId: product.id, locationId: l.location_id })}
                     aria-pressed={l.is_primary} aria-label={l.is_primary ? `${l.code} es la principal` : `Marcar ${l.code} como principal`}
-                    className={`grid size-11 shrink-0 place-items-center text-xl ${l.is_primary ? 'text-marca-700' : 'text-stone-300'}`}>★</button>
+                    className={`grid size-11 shrink-0 place-items-center text-xl ${l.is_primary ? 'text-marca-700' : 'text-tinta-apagada'}`}>★</button>
             <span className="flex-1 font-mono font-medium">{l.code}</span>
             {received && !received.placed && (
               <button onClick={() => placeHere(l.location_id, l.qty)} disabled={mut.isPending}
@@ -70,29 +70,29 @@ export default function ProductLocations({ product, received, className = 'mt-6 
                     aria-expanded={moving === l.location_id} aria-label={`Mover desde ${l.code}`}
                     className="min-h-11 shrink-0 px-1 text-xs text-marca-800 underline">Mover</button>
             <button onClick={() => run({ op: 'remove', productId: product.id, locationId: l.location_id })}
-                    aria-label={`Quitar ${l.code}`} className="grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
+                    aria-label={`Quitar ${l.code}`} className="grid size-11 shrink-0 place-items-center text-tinta-suave">✕</button>
           </div>
           {moving === l.location_id && (
             <div className="mb-2 space-y-1 rounded-lg bg-marca-50 p-2">
               <div className="flex items-center gap-2 text-sm">
                 <span>Mover</span>
                 <input inputMode="decimal" value={moveQty} onChange={e => setMoveQty(e.target.value)} aria-label={`Cantidad a mover desde ${l.code}`}
-                       className="min-h-11 w-20 rounded border bg-white px-2 text-right text-base tabular-nums sm:text-sm" />
+                       className="min-h-11 w-20 rounded border bg-tarjeta px-2 text-right text-base tabular-nums sm:text-sm" />
                 <span>{product.unit} desde <b className="font-mono">{l.code}</b> a:</span>
               </div>
               <LocationPicker exclude={[l.location_id]} placeholder="Ubicación de destino (p. ej. E2-N5)"
                               onPick={to => void moveTo(l.location_id, to.id)} />
-              <p className="text-xs text-stone-500">Resta de {l.code} y suma en el destino. El stock no cambia.</p>
+              <p className="text-xs text-tinta-suave">Resta de {l.code} y suma en el destino. El stock no cambia.</p>
             </div>
           )}
           </li>
         ))}
-        {!product.locations.length && <li className="p-3 text-sm text-stone-500">Sin ubicación todavía.</li>}
+        {!product.locations.length && <li className="p-3 text-sm text-tinta-suave">Sin ubicación todavía.</li>}
       </ul>
       <LocationPicker exclude={product.locations.map(l => l.location_id)}
                       onPick={loc => void add(loc.id)} />
-      {(mut.isPending || move.isPending) && <p className="mt-1 text-xs text-stone-500">Guardando…</p>}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {(mut.isPending || move.isPending) && <p className="mt-1 text-xs text-tinta-suave">Guardando…</p>}
+      {error && <p className="mt-1 text-sm text-rojo-600">{error}</p>}
     </section>
   )
 }

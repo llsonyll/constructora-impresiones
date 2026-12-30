@@ -100,26 +100,26 @@ export default function LocationForm({ location, defaultFurniture, productCount,
     <Sheet onClose={onClose} label={location ? `Editar ${location.code}` : 'Nueva ubicación'} className="space-y-3 sm:max-w-md">
       <h2 className="text-lg font-semibold">{location ? `Editar ${location.code}` : 'Nueva ubicación'}</h2>
       <form onSubmit={onSubmit} className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-stone-500">Mueble
+        <label className="text-xs text-tinta-suave">Mueble
           <input className={`${input} mt-1 uppercase`} value={furniture} onChange={e => setFurniture(e.target.value)} placeholder={SINGLE_LEVEL_LETTER[type] ? `${SINGLE_LEVEL_LETTER[type]}1` : 'E6'} required />
         </label>
-        <label className="text-xs text-stone-500">Tipo
+        <label className="text-xs text-tinta-suave">Tipo
           <select className={`${input} mt-1`} value={type} onChange={e => changeType(e.target.value as FurnitureType)}>
             {Object.entries(FURNITURE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         {!single && (
-          <label className="text-xs text-stone-500">Cuerpo (opcional)
+          <label className="text-xs text-tinta-suave">Cuerpo (opcional)
             <input className={`${input} mt-1 uppercase`} value={body} maxLength={1} onChange={e => setBody(e.target.value)} placeholder="—" />
           </label>
         )}
         {single ? (
           location ? (
-            <label className="text-xs text-stone-500">{part.one} (opcional)
+            <label className="text-xs text-tinta-suave">{part.one} (opcional)
               <input className={`${input} mt-1 uppercase`} value={slot} maxLength={1} onChange={e => setSlot(e.target.value)} placeholder="—" />
             </label>
           ) : (
-            <label className="text-xs text-stone-500">{part.many}
+            <label className="text-xs text-tinta-suave">{part.many}
               <select className={`${input} mt-1`} value={slots} onChange={e => setSlots(e.target.value)}>
                 <option value="0">{part.none}</option>
                 {[2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n} (A–{LETTERS[n - 1]})</option>)}
@@ -128,39 +128,39 @@ export default function LocationForm({ location, defaultFurniture, productCount,
           )
         ) : location ? (
           <>
-            <label className="text-xs text-stone-500">Nivel (1 = arriba)
+            <label className="text-xs text-tinta-suave">Nivel (1 = arriba)
               <input className={`${input} mt-1`} inputMode="numeric" value={level} onChange={e => setLevel(e.target.value)} />
             </label>
-            <label className="text-xs text-stone-500">Sección (opcional)
+            <label className="text-xs text-tinta-suave">Sección (opcional)
               <input className={`${input} mt-1 uppercase`} value={slot} maxLength={1} onChange={e => setSlot(e.target.value)} placeholder="—" />
             </label>
           </>
         ) : (
           <>
-            <label className="text-xs text-stone-500">Secciones por nivel
+            <label className="text-xs text-tinta-suave">Secciones por nivel
               <select className={`${input} mt-1`} value={slots} onChange={e => setSlots(e.target.value)}>
                 <option value="0">Ninguna (nivel entero)</option>
                 {[2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n} (A–{LETTERS[n - 1]})</option>)}
               </select>
             </label>
-            <label className="text-xs text-stone-500">Nivel desde (1 = arriba)
+            <label className="text-xs text-tinta-suave">Nivel desde (1 = arriba)
               <input className={`${input} mt-1`} inputMode="numeric" value={level} onChange={e => setLevel(e.target.value)} />
             </label>
-            <label className="text-xs text-stone-500">hasta
+            <label className="text-xs text-tinta-suave">hasta
               <input className={`${input} mt-1`} inputMode="numeric" value={levelTo} onChange={e => setLevelTo(e.target.value)} />
             </label>
           </>
         )}
-        <label className="col-span-2 text-xs text-stone-500">Descripción (opcional)
+        <label className="col-span-2 text-xs text-tinta-suave">Descripción (opcional)
           <input className={`${input} mt-1`} value={description} onChange={e => setDescription(e.target.value)} placeholder={depot ? 'Ej.: depósito general, fuera de la ferretería' : single ? 'Ej.: rodillos, sobre E1, altura techo' : 'Ej.: tornillería, junto a la caja'} />
         </label>
 
-        <p className={`col-span-2 rounded-lg p-2 text-sm ${valid ? 'bg-stone-100' : 'bg-red-50 text-red-700'}`}>
+        <p className={`col-span-2 rounded-lg p-2 text-sm ${valid ? 'bg-relleno' : 'bg-rojo-50 text-rojo-700'}`}>
           {valid
             ? <>{codes.length === 1 ? 'Código' : `Se crearán ${codes.length}`}: <span className="font-mono">{codes.length > 6 ? `${codes.slice(0, 3).join(', ')} … ${codes.at(-1)}` : codes.join(', ')}</span></>
             : 'Código inválido. Formato: MUEBLE[-CUERPO]-NIVEL[-SECCIÓN], p. ej. E2-N5.'}
         </p>
-        {error && <p className="col-span-2 text-sm text-red-600">{error}</p>}
+        {error && <p className="col-span-2 text-sm text-rojo-600">{error}</p>}
 
         <div className="col-span-2 flex flex-wrap justify-end gap-2">
           {location && (
@@ -169,16 +169,16 @@ export default function LocationForm({ location, defaultFurniture, productCount,
                 {location.active ? 'Desactivar' : 'Activar'}
               </button>
               {productCount === 0 && (
-                <button type="button" onClick={remove} disabled={busy} className="min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700">Eliminar</button>
+                <button type="button" onClick={remove} disabled={busy} className="min-h-11 rounded-lg border border-rojo-300 px-3 text-sm text-rojo-700">Eliminar</button>
               )}
             </>
           )}
-          <button disabled={busy || !valid} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={busy || !valid} className="min-h-11 rounded-lg bg-marca-solido px-5 text-sm text-white disabled:opacity-50">
             {busy ? 'Guardando…' : location ? 'Guardar' : 'Crear'}
           </button>
         </div>
         {location && productCount > 0 && (
-          <p className="col-span-2 text-xs text-stone-500">Tiene {productCount} producto{productCount === 1 ? '' : 's'}: no se puede eliminar, solo desactivar.</p>
+          <p className="col-span-2 text-xs text-tinta-suave">Tiene {productCount} producto{productCount === 1 ? '' : 's'}: no se puede eliminar, solo desactivar.</p>
         )}
       </form>
     </Sheet>

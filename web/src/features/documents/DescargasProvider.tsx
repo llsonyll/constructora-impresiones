@@ -230,19 +230,19 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
       {pregunta && (
         <Sheet onClose={ninguna} label="¿De qué venta es el comprobante?" className="space-y-3 sm:max-w-md" dismissible={false}>
           <h2 className="text-lg font-semibold">🏛️ {etiquetaComprobante(pregunta.t.comprobante)} recibida de Descargas</h2>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-tinta-suave">
             {money(pregunta.t.comprobante.total)} · {pregunta.t.comprobante.lineas.length} ítem(s). ¿De qué venta es?
           </p>
           <ul className="space-y-2">
             {pregunta.opciones.map(o => (
               <li key={o.venta.id}>
                 <button onClick={() => void elegir(o.venta)}
-                        className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm hover:bg-stone-50">
+                        className="flex min-h-11 w-full items-start justify-between gap-2 rounded-lg border bg-tarjeta px-3 py-2 text-left text-sm hover:bg-relleno-suave">
                   <span className="min-w-0">
                     <span className="font-medium">Venta #{o.venta.number} · {hora(o.venta.sold_at)}</span>
-                    <span className="block truncate text-xs text-stone-500">{o.venta.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
+                    <span className="block truncate text-xs text-tinta-suave">{o.venta.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
                   </span>
-                  <span className={`shrink-0 text-xs ${o.comparacion.exacto ? 'text-listo-700' : o.comparacion.coinciden ? 'font-medium text-stone-900' : 'text-stone-500'}`}>
+                  <span className={`shrink-0 text-xs ${o.comparacion.exacto ? 'text-listo-700' : o.comparacion.coinciden ? 'font-medium text-tinta' : 'text-tinta-suave'}`}>
                     {o.etiqueta}
                   </span>
                 </button>

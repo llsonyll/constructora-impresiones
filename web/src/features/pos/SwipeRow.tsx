@@ -20,10 +20,10 @@ export default function SwipeRow({ onRemove, className, children }: { onRemove: 
 
   return (
     <li className="relative overflow-hidden">
-      <div aria-hidden className="absolute inset-0 flex items-center justify-end gap-1.5 bg-red-600 pr-4 text-sm font-medium text-white">
+      <div aria-hidden className="absolute inset-0 flex items-center justify-end gap-1.5 bg-rojo-solido pr-4 text-sm font-medium text-white">
         <Trash2 className="size-4" />Quitar
       </div>
-      <div className={`relative bg-white touch-pan-y ${start.current ? '' : 'transition-transform'} ${className ?? ''}`}
+      <div className={`relative bg-tarjeta touch-pan-y ${start.current ? '' : 'transition-transform'} ${className ?? ''}`}
            style={{ transform: `translateX(${dx}px)` }}
            onPointerDown={e => {
              // Al escribir la cantidad no se arrastra.

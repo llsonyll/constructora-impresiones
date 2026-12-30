@@ -7,7 +7,7 @@ import { useProviderList } from '@/features/providers/api'
 import { type Need, type NeedSource, SOURCE_LABEL, useSaveNeed, useSetNeedStatus } from './api'
 
 function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
-  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-stone-500">{label}</span>{children}</label>
+  return <label className={`block text-sm ${className}`}><span className="mb-1 block text-xs text-tinta-suave">{label}</span>{children}</label>
 }
 const input = 'min-h-11 w-full rounded border px-2 py-2 text-base sm:text-sm'
 const SOURCES: NeedSource[] = ['cliente', 'pedido', 'stock_bajo', 'manual']
@@ -72,12 +72,12 @@ export default function NeedSheet({ need, onClose }: Props) {
       </div>
       <form onSubmit={onSubmit} className="grid grid-cols-2 gap-3 pb-2">
         <div className="col-span-2 space-y-1">
-          <span className="block text-xs text-stone-500">Producto del catálogo (opcional)</span>
+          <span className="block text-xs text-tinta-suave">Producto del catálogo (opcional)</span>
           {product ? (
-            <div className="flex items-center gap-2 rounded border bg-stone-50 p-2">
+            <div className="flex items-center gap-2 rounded border bg-relleno-suave p-2">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm">{product.name}</div>
-                <div className="text-xs text-stone-500">{product.sku} · stock {product.stock} {product.unit}</div>
+                <div className="text-xs text-tinta-suave">{product.sku} · stock {product.stock} {product.unit}</div>
               </div>
               <button type="button" onClick={() => set('product_id', null)} className="min-h-11 shrink-0 rounded border px-2 text-xs">Quitar</button>
             </div>
@@ -86,13 +86,13 @@ export default function NeedSheet({ need, onClose }: Props) {
               <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar nombre, SKU o código"
                      className={input} />
               {results.length > 0 && (
-                <ul className="absolute inset-x-0 top-12 z-10 max-h-64 divide-y overflow-y-auto rounded-lg border bg-white shadow-lg">
+                <ul className="absolute inset-x-0 top-12 z-10 max-h-64 divide-y overflow-y-auto rounded-lg border bg-elevada shadow-lg">
                   {results.map(p => (
                     <li key={p.id}>
-                      <button type="button" className="w-full p-3 text-left hover:bg-stone-100"
+                      <button type="button" className="w-full p-3 text-left hover:bg-relleno"
                               onClick={() => { setF(s => ({ ...s, product_id: p.id, description: s.description || p.name, provider_id: s.provider_id || p.provider_id || '' })); setQuery('') }}>
                         <span className="block truncate text-sm">{p.name}</span>
-                        <span className="text-xs text-stone-500">{p.sku} · stock {p.stock} {p.unit}</span>
+                        <span className="text-xs text-tinta-suave">{p.sku} · stock {p.stock} {p.unit}</span>
                       </button>
                     </li>
                   ))}
@@ -129,17 +129,17 @@ export default function NeedSheet({ need, onClose }: Props) {
         <Field label="Notas" className="col-span-2">
           <textarea className={input} rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} />
         </Field>
-        {error && <p className="col-span-2 text-sm text-red-600">{error}</p>}
+        {error && <p className="col-span-2 text-sm text-rojo-600">{error}</p>}
         <div className="col-span-2 flex flex-wrap justify-end gap-2">
           {need?.status === 'pendiente' && <>
-            <button type="button" onClick={() => changeStatus('descartado')} className="min-h-11 rounded border px-3 text-sm text-red-700">Descartar</button>
+            <button type="button" onClick={() => changeStatus('descartado')} className="min-h-11 rounded border px-3 text-sm text-rojo-700">Descartar</button>
             <button type="button" onClick={() => changeStatus('atendido')} className="mr-auto min-h-11 rounded border px-3 text-sm text-listo-800">Ya llegó</button>
           </>}
           {need && need.status !== 'pendiente' && (
             <button type="button" onClick={() => changeStatus('pendiente')} className="mr-auto min-h-11 rounded border px-3 text-sm">Reabrir</button>
           )}
           <button type="button" onClick={requestClose} className="min-h-11 rounded border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-solido px-4 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

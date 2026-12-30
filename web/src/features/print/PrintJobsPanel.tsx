@@ -69,7 +69,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
     <Sheet onClose={onClose} label="Trabajos de impresión" hidden={hidden} className="space-y-3 sm:max-w-lg">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 font-semibold">Impresiones y copias</h2>
-        <span className="text-xs text-stone-500">{ESTADO[agent.estado]}</span>
+        <span className="text-xs text-tinta-suave">{ESTADO[agent.estado]}</span>
         {agent.estado === 'conectado' ? (
           <button onClick={actualizar} disabled={agent.revisando} title="Revisar ya las impresoras, sin esperar"
                   className="inline-flex min-h-11 items-center gap-1 rounded border px-3 text-sm disabled:opacity-60">
@@ -81,17 +81,17 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
         )}
       </div>
       {pendientes.length > 50 && (
-        <p className="flex items-center justify-between rounded bg-stone-100 px-3 py-2 text-sm text-stone-600">
+        <p className="flex items-center justify-between rounded bg-relleno px-3 py-2 text-sm text-tinta-3">
           <span>{pendientes.length} trabajos acumulados</span>
           <button onClick={() => agent.limpiarAntiguos()}
-                  className="rounded border bg-white px-3 py-1 text-sm hover:bg-stone-50">
+                  className="rounded border bg-tarjeta px-3 py-1 text-sm hover:bg-relleno-suave">
             Limpiar antiguos (dejar últimos 50)
           </button>
         </p>
       )}
       {aviso && <Aviso role="status">{aviso}</Aviso>}
 
-      {!pendientes.length && <p className="py-6 text-center text-sm text-stone-500">No hay trabajos pendientes.</p>}
+      {!pendientes.length && <p className="py-6 text-center text-sm text-tinta-suave">No hay trabajos pendientes.</p>}
 
       <ul className="space-y-3">
         {pendientes.map(j => {
@@ -102,7 +102,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
             // La clave cambia al quedar hojas pendientes: reinicia los precios editados (inputs no controlados).
             <li key={`${j.id}:${j.hojas}`} className="rounded-lg border p-3">
               <div className="font-medium">{describirJob(j)}</div>
-              <div className="mb-2 text-xs text-stone-500">
+              <div className="mb-2 text-xs text-tinta-suave">
                 {formatJobTimestamp(j.timestamp)}{j.documento && ` · ${j.documento}`}{j.duplex && ' · doble cara'}
               </div>
 
@@ -126,7 +126,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-stone-500">
+                <p className="text-sm text-tinta-suave">
                   No hay productos configurados para este tipo de trabajo.
                   {!onNewService && ' Configúralos en Inventario (categorías “Fotocopias” e “Impresiones”, sección “Trabajos detectados”).'}
                 </p>
@@ -146,7 +146,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
                 <button onClick={() => ignorar(j)} className="ml-auto min-h-11 rounded border px-3 text-sm">Ignorar</button>
                 {lista.length > 0 && (
                   <button disabled={!usadas} onClick={() => agregar(j)}
-                          className="min-h-11 rounded bg-marca-700 px-3 text-sm text-white disabled:opacity-40">Agregar al ticket</button>
+                          className="min-h-11 rounded bg-marca-solido px-3 text-sm text-white disabled:opacity-40">Agregar al ticket</button>
                 )}
               </div>
             </li>

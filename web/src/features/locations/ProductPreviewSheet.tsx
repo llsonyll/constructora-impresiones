@@ -53,21 +53,21 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
         <ProductImage path={p.image_path} lazy={false} className="size-24 shrink-0 rounded-lg" />
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-3 font-semibold leading-snug">{p.name}</h2>
-          <p className="text-xs text-stone-500">{p.sku}{p.brand && ` · ${p.brand}`}</p>
+          <p className="text-xs text-tinta-suave">{p.sku}{p.brand && ` · ${p.brand}`}</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
-            {p.price != null ? money(p.price) : <span className="text-base font-normal text-stone-500">Sin precio</span>}
-            <span className="ml-1 text-xs font-normal text-stone-500">/ {p.unit}</span>
+            {p.price != null ? money(p.price) : <span className="text-base font-normal text-tinta-suave">Sin precio</span>}
+            <span className="ml-1 text-xs font-normal text-tinta-suave">/ {p.unit}</span>
           </p>
         </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg bg-stone-50 p-2">
-          <dt className="text-xs text-stone-500">Stock</dt>
+        <div className="rounded-lg bg-relleno-suave p-2">
+          <dt className="text-xs text-tinta-suave">Stock</dt>
           <dd className="text-lg font-semibold tabular-nums"><StockLabel product={p} /></dd>
         </div>
-        <div className="rounded-lg bg-stone-50 p-2">
-          <dt className="text-xs text-stone-500">{here ? 'Aquí (referencial)' : 'Caja'}</dt>
+        <div className="rounded-lg bg-relleno-suave p-2">
+          <dt className="text-xs text-tinta-suave">{here ? 'Aquí (referencial)' : 'Caja'}</dt>
           <dd className="text-lg font-semibold tabular-nums">{here ? (here.qty != null ? `~${here.qty}` : '—') : CAJA_LABEL[caja]}</dd>
         </div>
       </dl>
@@ -93,20 +93,20 @@ export default function ProductPreviewSheet({ product: p, hereLocationId, onClos
               <button onClick={() => setQty(q => q + 1)} className="grid size-11 place-items-center text-lg" aria-label="Más">+</button>
             </div>
             <button onClick={addToTicket} disabled={!(qty > 0)}
-                    className="min-h-11 flex-1 rounded-lg bg-marca-700 px-3 font-medium text-white disabled:opacity-40">
+                    className="min-h-11 flex-1 rounded-lg bg-marca-solido px-3 font-medium text-white disabled:opacity-40">
               Agregar {money(qty * p.price!)}
             </button>
           </div>
           {added != null ? (
             <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg bg-listo-50 p-2 text-sm text-listo-900">
               <span className="min-w-0 flex-1">✓ +{added} al ticket de {CAJA_LABEL[caja]} ({inTicket} en total)</span>
-              <button onClick={undo} className="min-h-11 rounded border border-listo-700/30 bg-white px-3">Deshacer</button>
-              <button onClick={() => navigate('/ventas')} className="min-h-11 rounded bg-listo-700 px-3 text-white">Ver ticket</button>
+              <button onClick={undo} className="min-h-11 rounded border border-listo-700/30 bg-tarjeta px-3">Deshacer</button>
+              <button onClick={() => navigate('/ventas')} className="min-h-11 rounded bg-listo-solido px-3 text-white">Ver ticket</button>
             </div>
           ) : (
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-tinta-suave">
               Va al ticket de <b>{CAJA_LABEL[caja]}</b>{inTicket > 0 && ` · ya hay ${inTicket} en el ticket`}
-              {p.track_stock && qty > p.stock && <span className="font-semibold text-stone-900"> · supera el stock</span>}
+              {p.track_stock && qty > p.stock && <span className="font-semibold text-tinta"> · supera el stock</span>}
             </p>
           )}
         </div>

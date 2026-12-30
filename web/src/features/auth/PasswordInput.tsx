@@ -13,7 +13,7 @@ export default function PasswordInput({ className = '', ...props }: Props) {
       <button type="button" onClick={() => setVisible(v => !v)}
               aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible}
               title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-lg text-stone-500 hover:text-stone-800">
+              className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-lg text-tinta-suave hover:text-tinta">
         {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
       </button>
     </div>

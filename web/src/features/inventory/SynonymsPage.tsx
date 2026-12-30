@@ -38,9 +38,9 @@ export default function SynonymsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Sinónimos de búsqueda" back="/inventario" backLabel="Inventario">
-        <button onClick={() => setEditing('new')} className="min-h-11 rounded-lg bg-marca-700 px-3 text-sm text-white">+ Grupo</button>
+        <button onClick={() => setEditing('new')} className="min-h-11 rounded-lg bg-marca-solido px-3 text-sm text-white">+ Grupo</button>
       </PageHeader>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-tinta-3">
         Palabras que significan lo mismo al buscar productos: buscar una encuentra las demás (por ejemplo, «cintillo» encuentra
         «AMARRA PLÁSTICA»). No importan mayúsculas, tildes ni plurales. Para un nombre que solo aplica a un producto, usa
         <em> También se conoce como</em> en su ficha.
@@ -49,26 +49,26 @@ export default function SynonymsPage() {
       <SearchTester />
 
       <div className="relative">
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-tinta-tenue"><Search className="size-5" /></span>
         <input type="search" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Buscar una palabra en los grupos"
-               aria-label="Buscar en los grupos" className="min-h-11 w-full rounded-lg border bg-white pl-10 pr-3 text-base" />
+               aria-label="Buscar en los grupos" className="min-h-11 w-full rounded-lg border bg-tarjeta pl-10 pr-3 text-base" />
       </div>
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">No se pudieron cargar: {friendlyError(error)}</p>}
-      <ul className="divide-y rounded-lg bg-white shadow">
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">No se pudieron cargar: {friendlyError(error)}</p>}
+      <ul className="divide-y rounded-lg bg-tarjeta shadow">
         {shown.map(g => (
           <li key={g.id}>
-            <button onClick={() => setEditing(g)} className="flex w-full flex-wrap gap-1.5 p-3 text-left hover:bg-stone-100">
-              {g.terms.map(t => <span key={t} className="rounded-full bg-stone-100 px-2.5 py-1 text-sm">{t}</span>)}
+            <button onClick={() => setEditing(g)} className="flex w-full flex-wrap gap-1.5 p-3 text-left hover:bg-relleno">
+              {g.terms.map(t => <span key={t} className="rounded-full bg-relleno px-2.5 py-1 text-sm">{t}</span>)}
             </button>
           </li>
         ))}
         {!isLoading && !shown.length && (
-          <li className="p-6 text-center text-sm text-stone-500">{filter ? 'Ningún grupo tiene esa palabra.' : 'Aún no hay sinónimos.'}</li>
+          <li className="p-6 text-center text-sm text-tinta-suave">{filter ? 'Ningún grupo tiene esa palabra.' : 'Aún no hay sinónimos.'}</li>
         )}
       </ul>
-      <p className="text-xs text-stone-500">{groups.length} grupo{groups.length === 1 ? '' : 's'}. Los cambios llegan a las cajas al sincronizar el catálogo.</p>
+      <p className="text-xs text-tinta-suave">{groups.length} grupo{groups.length === 1 ? '' : 's'}. Los cambios llegan a las cajas al sincronizar el catálogo.</p>
 
       {editing && <SynonymSheet group={editing === 'new' ? null : editing} all={groups} onClose={() => setEditing(null)} />}
     </div>
@@ -82,16 +82,16 @@ function SearchTester() {
   const score = useProductMatcher(q)
   const found = useMemo(() => (score ? rankBy(products, score) : []), [products, score])
   return (
-    <details className="rounded-lg border bg-white px-3 py-2">
+    <details className="rounded-lg border bg-tarjeta px-3 py-2">
       <summary className="cursor-pointer py-1 text-sm font-medium">Probar la búsqueda</summary>
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ej.: cintillo" aria-label="Probar búsqueda"
              className="mt-2 min-h-11 w-full rounded-lg border px-3 text-base" />
       {q.trim() && (
         <div className="mt-2 text-sm">
-          <p className="text-stone-500">{found.length} producto{found.length === 1 ? '' : 's'}</p>
+          <p className="text-tinta-suave">{found.length} producto{found.length === 1 ? '' : 's'}</p>
           <ul className="mt-1 space-y-0.5">
             {found.slice(0, 10).map(p => <li key={p.id} className="truncate">{p.name}</li>)}
-            {found.length > 10 && <li className="text-stone-500">…y {found.length - 10} más</li>}
+            {found.length > 10 && <li className="text-tinta-suave">…y {found.length - 10} más</li>}
           </ul>
         </div>
       )}
@@ -128,7 +128,7 @@ function SynonymSheet({ group, all, onClose }: { group: SynonymRow | null; all: 
     <Sheet onClose={onClose} label="Sinónimos" className="space-y-3 sm:max-w-md" dismissible={false}>
       <h2 className="text-lg font-semibold">{group ? 'Editar sinónimos' : 'Nuevo grupo de sinónimos'}</h2>
       <form onSubmit={onSubmit} className="space-y-2">
-        <label className="block text-xs text-stone-500">Palabras o frases que significan lo mismo, separadas por coma
+        <label className="block text-xs text-tinta-suave">Palabras o frases que significan lo mismo, separadas por coma
           <textarea className="mt-1 w-full rounded-lg border px-3 py-2 text-base" rows={3} value={text} autoFocus
                     onChange={e => { setText(e.target.value); setError('') }} placeholder="amarra, cintillo, precinto" />
         </label>
@@ -142,14 +142,14 @@ function SynonymSheet({ group, all, onClose }: { group: SynonymRow | null; all: 
             {elsewhere.map(t => `«${t}»`).join(', ')} también está{elsewhere.length > 1 ? 'n' : ''} en otro grupo: al buscarla{elsewhere.length > 1 ? 's' : ''} saldrán los dos.
           </Aviso>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-rojo-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           {group && (
             <button type="button" onClick={onDelete} disabled={del.isPending}
-                    className="mr-auto min-h-11 rounded-lg border border-red-300 px-3 text-sm text-red-700 disabled:opacity-50">Eliminar</button>
+                    className="mr-auto min-h-11 rounded-lg border border-rojo-300 px-3 text-sm text-rojo-700 disabled:opacity-50">Eliminar</button>
           )}
           <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-solido px-5 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

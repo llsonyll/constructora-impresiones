@@ -133,8 +133,8 @@ export default function ReportsPage() {
   const compartir = sharing ? datosCompartir() : null
   const titular = titularReporte(r, { from, to, today, atajo: activePreset, variacion: comparacion?.variacion ?? null, cortado: comparacion?.cortado })
   const maxDia = Math.max(0, ...byDay.map(([, d]) => d.ferreteria + d.copias))
-  const tonoComparacion = !comparacion || Math.round(comparacion.variacion * 100) === 0 ? 'text-stone-500'
-    : comparacion.variacion > 0 ? 'text-listo-700' : 'text-red-600'
+  const tonoComparacion = !comparacion || Math.round(comparacion.variacion * 100) === 0 ? 'text-tinta-suave'
+    : comparacion.variacion > 0 ? 'text-listo-700' : 'text-rojo-600'
 
   const isDefault = from === ranges[3].from && to === today && !caja && !shift && !method && !cashier && !category
   const resetFilters = () => { setFrom(ranges[3].from); setTo(today); setCaja(''); setShift(''); setMethod(''); setCashier(''); setCategory('') }
@@ -143,23 +143,23 @@ export default function ReportsPage() {
     <div className="mx-auto max-w-5xl space-y-3 p-3 md:p-4">
       <PageHeader title="Reportes">
         <button onClick={() => setSharing(true)} disabled={!valid.length || badRange}
-                className="flex min-h-11 items-center gap-1.5 rounded border border-green-700 bg-green-50 px-3 text-sm font-medium text-green-900 disabled:opacity-40">
+                className="flex min-h-11 items-center gap-1.5 rounded border border-whatsapp-borde bg-whatsapp-fondo px-3 text-sm font-medium text-whatsapp-texto disabled:opacity-40">
           <Share2 className="size-4" />Compartir
         </button>
-        <button onClick={exportCsv} disabled={!filtered.length} className="min-h-11 rounded border bg-white px-3 text-sm disabled:opacity-40">
+        <button onClick={exportCsv} disabled={!filtered.length} className="min-h-11 rounded border bg-tarjeta px-3 text-sm disabled:opacity-40">
           Exportar CSV
         </button>
       </PageHeader>
 
       <FilterBar summary={filterSummary} onReset={isDefault ? undefined : resetFilters}>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs text-stone-500">Desde
+          <label className="text-xs text-tinta-suave">Desde
             <input type="date" value={from} max={today} onChange={e => e.target.value && setFrom(e.target.value)}
-                   className="mt-1 block min-h-11 rounded border bg-white px-2 text-base text-stone-900" />
+                   className="mt-1 block min-h-11 rounded border bg-tarjeta px-2 text-base text-tinta" />
           </label>
-          <label className="text-xs text-stone-500">Hasta
+          <label className="text-xs text-tinta-suave">Hasta
             <input type="date" value={to} max={today} onChange={e => e.target.value && setTo(e.target.value)}
-                   className="mt-1 block min-h-11 rounded border bg-white px-2 text-base text-stone-900" />
+                   className="mt-1 block min-h-11 rounded border bg-tarjeta px-2 text-base text-tinta" />
           </label>
           {ranges.map(r => (
             <button key={r.id} onClick={() => { setFrom(r.from); setTo(r.to) }} className={chip(activePreset === r.id)}>{r.label}</button>
@@ -190,12 +190,12 @@ export default function ReportsPage() {
         </div>
       </FilterBar>
 
-      {badRange && <p className="text-red-600">La fecha “desde” es posterior a “hasta”.</p>}
-      {isLoading && !badRange && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
+      {badRange && <p className="text-rojo-600">La fecha “desde” es posterior a “hasta”.</p>}
+      {isLoading && !badRange && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">No se pudieron cargar las ventas: {(error as Error).message}</p>}
 
       {!isLoading && !badRange && !error && (
-        <p className={`rounded-lg bg-white p-3 text-base leading-snug shadow ${isFetching ? 'opacity-60' : ''}`}>{titular}</p>
+        <p className={`rounded-lg bg-tarjeta p-3 text-base leading-snug shadow ${isFetching ? 'opacity-60' : ''}`}>{titular}</p>
       )}
 
       <section className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${isFetching && !isLoading ? 'opacity-60' : ''}`}>
@@ -213,8 +213,8 @@ export default function ReportsPage() {
         <CajaByShift matrix={matrix} />
       </section>
 
-      <section className="overflow-x-auto rounded-lg bg-white p-3 shadow">
-        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
+      <section className="overflow-x-auto rounded-lg bg-tarjeta p-3 shadow">
+        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tinta-suave">
           <span className="mr-auto">Por día</span>
           {!caja && CAJAS.map(c => (
             <span key={c} className="flex items-center gap-1"><span className={`size-2.5 rounded-sm ${CAJA_THEME[c].solid}`} aria-hidden />{CAJA_LABEL[c]}</span>
@@ -222,7 +222,7 @@ export default function ReportsPage() {
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-xs text-stone-500">
+            <tr className="text-xs text-tinta-suave">
               <th className="py-1 text-left font-normal">Día</th>
               <th className="px-2 py-1 text-right font-normal">Ventas</th>
               {CAJAS.map(c => <th key={c} className="px-2 py-1 text-right font-normal max-sm:hidden">{CAJA_LABEL[c]}</th>)}
@@ -235,7 +235,7 @@ export default function ReportsPage() {
               <tr key={d}>
                 <td className="py-1.5 capitalize">{dayLabel(d)}</td>
                 <td className="px-2 text-right tabular-nums">{r.count}</td>
-                {CAJAS.map(c => <td key={c} className={`px-2 text-right tabular-nums max-sm:hidden ${r[c] ? '' : 'text-stone-400'}`}>{money(r[c])}</td>)}
+                {CAJAS.map(c => <td key={c} className={`px-2 text-right tabular-nums max-sm:hidden ${r[c] ? '' : 'text-tinta-tenue'}`}>{money(r[c])}</td>)}
                 <td className="px-2 text-right font-semibold tabular-nums">{money(round2(r.ferreteria + r.copias))}</td>
                 <td className="py-1.5" aria-hidden>
                   {/* Barra apilada por caja, a escala del mejor día; 2 px de aire entre las dos partes. */}
@@ -247,14 +247,14 @@ export default function ReportsPage() {
                 </td>
               </tr>
             ))}
-            {!byDay.length && <tr><td colSpan={6} className="py-4 text-center text-stone-500">Sin ventas en el período.</td></tr>}
+            {!byDay.length && <tr><td colSpan={6} className="py-4 text-center text-tinta-suave">Sin ventas en el período.</td></tr>}
           </tbody>
         </table>
       </section>
 
-      <section className="overflow-x-auto rounded-lg bg-white p-3 shadow">
+      <section className="overflow-x-auto rounded-lg bg-tarjeta p-3 shadow">
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="mr-auto text-xs text-stone-500">Productos más vendidos</span>
+          <span className="mr-auto text-xs text-tinta-suave">Productos más vendidos</span>
           <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoría"
                   className={chipSelect}>
             <option value="">Todas las categorías</option>
@@ -263,7 +263,7 @@ export default function ReportsPage() {
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-xs text-stone-500">
+            <tr className="text-xs text-tinta-suave">
               <th className="py-1 text-left font-normal">Producto</th>
               <th className="px-2 py-1 text-right font-normal">Cantidad</th>
               <th className="px-2 py-1 text-right font-normal">Total</th>
@@ -273,15 +273,15 @@ export default function ReportsPage() {
           <tbody className="divide-y">
             {(showAll ? products : products.slice(0, 20)).map(p => (
               <tr key={p.key}>
-                <td className="py-1.5">{p.name}<span className="ml-1 text-xs text-stone-400">{p.category}</span></td>
+                <td className="py-1.5">{p.name}<span className="ml-1 text-xs text-tinta-tenue">{p.category}</span></td>
                 <td className="px-2 text-right tabular-nums">{round2(p.qty)}</td>
                 <td className="px-2 text-right tabular-nums">{money(p.total)}</td>
                 <td className="px-2 text-right tabular-nums max-sm:hidden">
-                  {p.cost == null ? <span className="text-stone-400">—</span> : `${money(p.total - p.cost)} (${p.total ? Math.round((1 - p.cost / p.total) * 100) : 0}%)`}
+                  {p.cost == null ? <span className="text-tinta-tenue">—</span> : `${money(p.total - p.cost)} (${p.total ? Math.round((1 - p.cost / p.total) * 100) : 0}%)`}
                 </td>
               </tr>
             ))}
-            {!products.length && <tr><td colSpan={4} className="py-4 text-center text-stone-500">Sin productos vendidos.</td></tr>}
+            {!products.length && <tr><td colSpan={4} className="py-4 text-center text-tinta-suave">Sin productos vendidos.</td></tr>}
           </tbody>
         </table>
         {products.length > 20 && (
@@ -306,10 +306,10 @@ export default function ReportsPage() {
   )
 }
 
-function Kpi({ label, value, sub, subClassName = 'text-stone-500', big = false }: { label: string; value: string; sub?: string; subClassName?: string; big?: boolean }) {
+function Kpi({ label, value, sub, subClassName = 'text-tinta-suave', big = false }: { label: string; value: string; sub?: string; subClassName?: string; big?: boolean }) {
   return (
-    <div className={`rounded-lg bg-white p-3 shadow ${big ? 'max-sm:col-span-2' : ''}`}>
-      <div className="text-xs text-stone-500">{label}</div>
+    <div className={`rounded-lg bg-tarjeta p-3 shadow ${big ? 'max-sm:col-span-2' : ''}`}>
+      <div className="text-xs text-tinta-suave">{label}</div>
       <div className={`${big ? 'text-2xl' : 'text-xl'} font-semibold tabular-nums`}>{value}</div>
       {sub && <div className={`text-xs ${subClassName}`}>{sub}</div>}
     </div>

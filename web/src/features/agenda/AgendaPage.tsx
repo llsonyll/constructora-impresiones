@@ -83,20 +83,20 @@ export default function AgendaPage() {
     <div className="mx-auto max-w-5xl space-y-3 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Agenda">
         <button onClick={() => setEditing({ event: null, date: selected })}
-                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-700 px-3 text-sm font-medium text-white">
+                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-solido px-3 text-sm font-medium text-white">
           <Plus className="size-4" />Nuevo
         </button>
       </PageHeader>
 
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">No se pudo cargar la agenda: {friendlyAgendaError(error)}</p>}
+      {error && <p className="rounded-lg bg-rojo-50 p-3 text-sm text-rojo-700">No se pudo cargar la agenda: {friendlyAgendaError(error)}</p>}
 
       {overdue.length > 0 && (
-        <section className="rounded-lg border border-red-200 bg-red-50 p-3 shadow-sm">
-          <h2 className="mb-1 text-sm font-semibold text-red-800">Vencidos sin marcar ({overdue.length})</h2>
-          <ul className="divide-y divide-red-100">
+        <section className="rounded-lg border border-rojo-200 bg-rojo-50 p-3 shadow-sm">
+          <h2 className="mb-1 text-sm font-semibold text-rojo-800">Vencidos sin marcar ({overdue.length})</h2>
+          <ul className="divide-y divide-rojo-100">
             {overdue.slice(0, 8).map(o => <Item key={`${o.event.id}|${o.occurrence}`} occ={o} onOpen={() => setOpen(o)} showDate />)}
           </ul>
-          {overdue.length > 8 && <p className="pt-1 text-xs text-red-700">y {overdue.length - 8} más…</p>}
+          {overdue.length > 8 && <p className="pt-1 text-xs text-rojo-700">y {overdue.length - 8} más…</p>}
         </section>
       )}
 
@@ -105,25 +105,25 @@ export default function AgendaPage() {
           const K = KIND[k], on = kinds.includes(k)
           return (
             <button key={k} onClick={() => toggleKind(k)} aria-pressed={on}
-                    className={cn('flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm', on ? 'border-marca-700 bg-white text-stone-900' : `${neutralIdle} text-stone-500 hover:text-stone-700`)}>
-              <span className={cn('size-2.5 rounded-full', on ? K.dot : 'bg-stone-300')} />{K.short}
+                    className={cn('flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm', on ? 'border-marca-700 bg-tarjeta text-tinta' : `${neutralIdle} text-tinta-suave hover:text-tinta-2`)}>
+              <span className={cn('size-2.5 rounded-full', on ? K.dot : 'bg-marcador')} />{K.short}
             </button>
           )
         })}
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-start">
-        <section className="rounded-lg bg-white p-2 shadow sm:p-3">
+        <section className="rounded-lg bg-tarjeta p-2 shadow sm:p-3">
           <div className="mb-2 flex items-center gap-1">
-            <button onClick={() => shiftMonth(-1)} aria-label="Mes anterior" className="grid size-11 place-items-center rounded-lg active:bg-stone-100"><ChevronLeft className="size-5" /></button>
+            <button onClick={() => shiftMonth(-1)} aria-label="Mes anterior" className="grid size-11 place-items-center rounded-lg active:bg-relleno"><ChevronLeft className="size-5" /></button>
             <h2 className="flex-1 text-center font-semibold first-letter:uppercase">{monthTitle(month.y, month.m)}</h2>
-            <button onClick={() => shiftMonth(1)} aria-label="Mes siguiente" className="grid size-11 place-items-center rounded-lg active:bg-stone-100"><ChevronRight className="size-5" /></button>
+            <button onClick={() => shiftMonth(1)} aria-label="Mes siguiente" className="grid size-11 place-items-center rounded-lg active:bg-relleno"><ChevronRight className="size-5" /></button>
             <button onClick={goToday} className="min-h-11 rounded-lg border px-3 text-sm">Hoy</button>
           </div>
-          <div className="grid grid-cols-7 text-center text-xs text-stone-500" aria-hidden>
+          <div className="grid grid-cols-7 text-center text-xs text-tinta-suave" aria-hidden>
             {WEEK.map((w, i) => <div key={i} className="py-1">{w}</div>)}
           </div>
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg bg-stone-200">
+          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg bg-relleno-fuerte">
             {grid.map(d => {
               const list = byDay.get(d) ?? []
               const inMonth = Number(d.slice(5, 7)) === month.m
@@ -133,64 +133,64 @@ export default function AgendaPage() {
                 <button key={d} onClick={() => pick(d)} aria-pressed={selected === d}
                         aria-label={`${longDate(d)}${list.length ? `, ${list.length} ${list.length === 1 ? 'evento' : 'eventos'}` : ''}${late ? ', con vencidos' : ''}`}
                         className={cn('flex min-h-14 flex-col items-stretch gap-0.5 p-1 text-left sm:min-h-20',
-                                      selected === d ? 'bg-white ring-2 ring-inset ring-marca-700' : 'bg-white',
-                                      !inMonth && 'bg-stone-50 text-stone-400')}>
+                                      selected === d ? 'bg-tarjeta ring-2 ring-inset ring-marca-700' : 'bg-tarjeta',
+                                      !inMonth && 'bg-relleno-suave text-tinta-tenue')}>
                   <span className={cn('grid size-6 place-items-center self-center rounded-full text-sm sm:self-start',
-                                      d === today && 'bg-marca-700 font-semibold text-white', late && d !== today && 'text-red-600 font-semibold')}>
+                                      d === today && 'bg-marca-solido font-semibold text-white', late && d !== today && 'text-rojo-600 font-semibold')}>
                     {Number(d.slice(8))}
                   </span>
                   {/* Celular: puntos por evento; desde sm, los títulos. */}
                   <span className="flex flex-wrap justify-center gap-0.5 sm:hidden">
                     {list.slice(0, 4).map(o => (
                       <span key={`${o.event.id}|${o.occurrence}`}
-                            className={cn('size-2 rounded-full', o.done ? 'bg-stone-300' : o.overdue ? 'bg-red-500' : KIND[o.event.kind].dot)} />
+                            className={cn('size-2 rounded-full', o.done ? 'bg-marcador' : o.overdue ? 'bg-rojo-500' : KIND[o.event.kind].dot)} />
                     ))}
                   </span>
                   <span className="hidden space-y-0.5 sm:block">
                     {list.slice(0, 3).map(o => (
                       <span key={`${o.event.id}|${o.occurrence}`}
                             className={cn('flex items-center gap-1 rounded px-1 text-[11px] leading-4',
-                                          o.done ? 'bg-stone-100 text-stone-400 line-through' : o.overdue ? 'bg-red-100 text-red-700' : 'text-stone-900')}>
+                                          o.done ? 'bg-relleno text-tinta-tenue line-through' : o.overdue ? 'bg-rojo-100 text-rojo-700' : 'text-tinta')}>
                         {!o.done && !o.overdue && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', KIND[o.event.kind].dot)} />}
                         <span className="truncate">{o.event.title}</span>
                       </span>
                     ))}
-                    {list.length > 3 && <span className="block px-1 text-[11px] text-stone-500">+{list.length - 3}</span>}
+                    {list.length > 3 && <span className="block px-1 text-[11px] text-tinta-suave">+{list.length - 3}</span>}
                   </span>
-                  {pending > 0 && list.length > 4 && <span className="text-center text-[10px] text-stone-500 sm:hidden">+{list.length - 4}</span>}
+                  {pending > 0 && list.length > 4 && <span className="text-center text-[10px] text-tinta-suave sm:hidden">+{list.length - 4}</span>}
                 </button>
               )
             })}
           </div>
           {monthTotal > 0 && (
-            <p className="mt-2 text-right text-xs text-stone-500">Servicios y cuotas del mes: <span className="font-medium tabular-nums text-stone-700">{money(monthTotal)}</span></p>
+            <p className="mt-2 text-right text-xs text-tinta-suave">Servicios y cuotas del mes: <span className="font-medium tabular-nums text-tinta-2">{money(monthTotal)}</span></p>
           )}
         </section>
 
         <div className="space-y-3">
-          <section className="rounded-lg bg-white p-3 shadow">
+          <section className="rounded-lg bg-tarjeta p-3 shadow">
             <div className="mb-1 flex items-baseline gap-2">
               <h2 className="flex-1 font-semibold first-letter:uppercase">{longDate(selected)}</h2>
-              <span className="text-xs text-stone-500">{relativeDay(selected, today)}</span>
+              <span className="text-xs text-tinta-suave">{relativeDay(selected, today)}</span>
             </div>
-            {isLoading && <p className="py-2 text-sm text-stone-500">Cargando…</p>}
+            {isLoading && <p className="py-2 text-sm text-tinta-suave">Cargando…</p>}
             <ul className="divide-y">
               {dayList.map(o => <Item key={`${o.event.id}|${o.occurrence}`} occ={o} onOpen={() => setOpen(o)} />)}
             </ul>
-            {!isLoading && !dayList.length && <p className="py-2 text-sm text-stone-500">Nada anotado este día.</p>}
+            {!isLoading && !dayList.length && <p className="py-2 text-sm text-tinta-suave">Nada anotado este día.</p>}
             <button onClick={() => setEditing({ event: null, date: selected })}
                     className="mt-2 flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed text-sm text-marca-800">
               <Plus className="size-4" />Agregar el {shortDate(selected)}
             </button>
           </section>
 
-          <section className="rounded-lg bg-white p-3 shadow">
+          <section className="rounded-lg bg-tarjeta p-3 shadow">
             <h2 className="mb-1 font-semibold">Próximos 30 días</h2>
             <ul className="divide-y">
               {upcoming.map(o => <Item key={`${o.event.id}|${o.occurrence}`} occ={o} onOpen={() => setOpen(o)} showDate />)}
             </ul>
             {!isLoading && !upcoming.length && (
-              <p className="py-2 text-sm text-stone-500">
+              <p className="py-2 text-sm text-tinta-suave">
                 {events.length ? 'Nada pendiente en los próximos 30 días.' : 'Todavía no hay nada en la agenda. Toca «Nuevo» para anotar la luz, una cuota o la visita del técnico.'}
               </p>
             )}
@@ -236,12 +236,12 @@ function Item({ occ, onOpen, showDate = false }: { occ: Occurrence; onOpen: () =
   return (
     <li className="flex items-center gap-2">
       <button onClick={onOpen} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-1.5 text-left">
-        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', occ.done ? 'bg-stone-100 text-stone-400' : `bg-stone-100 ${K.text}`)}>
+        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', occ.done ? 'bg-relleno text-tinta-tenue' : `bg-relleno ${K.text}`)}>
           <K.icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn('block truncate text-sm font-medium', occ.done && 'text-stone-400 line-through')}>{ev.title}</span>
-          <span className={cn('block truncate text-xs', occ.overdue ? 'text-red-600' : 'text-stone-500')}>
+          <span className={cn('block truncate text-sm font-medium', occ.done && 'text-tinta-tenue line-through')}>{ev.title}</span>
+          <span className={cn('block truncate text-xs', occ.overdue ? 'text-rojo-600' : 'text-tinta-suave')}>
             {occ.overdue && !showDate && 'Vencido · '}{sub}
           </span>
         </span>
@@ -250,7 +250,7 @@ function Item({ occ, onOpen, showDate = false }: { occ: Occurrence; onOpen: () =
         ? <span className="grid size-11 shrink-0 place-items-center text-listo-700" aria-label={DONE_VERB[ev.kind].done}><Check className="size-5" /></span>
         : !occ.history && (
           <button onClick={quickDone} disabled={setOcc.isPending} aria-label={`${DONE_VERB[ev.kind].action}: ${ev.title}`}
-                  className="grid size-11 shrink-0 place-items-center rounded-full border text-stone-500 active:bg-listo-50">
+                  className="grid size-11 shrink-0 place-items-center rounded-full border text-tinta-suave active:bg-listo-50">
             <Check className="size-5" />
           </button>
         )}

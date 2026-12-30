@@ -169,27 +169,27 @@ export default function AssortmentPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-3 pb-[calc(9rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Surtido" back="/inventario" backLabel="Inventario" />
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-tinta-3">
         Stock por color y presentación (en pernos y tornillos, por diámetro y largo). <b>Toca</b> una casilla para pedir 1 más y <b>mantén presionado</b> para quitar 1.
       </p>
 
-      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-50 px-3 py-2 md:mx-0 md:px-0">
+      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-fondo px-3 py-2 md:mx-0 md:px-0">
         <div className="relative">
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-tinta-tenue"><Search className="size-5" /></span>
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar: esmalte, spray azul, perno 3/8…"
                  enterKeyHint="search" aria-label="Buscar"
-                 className="min-h-12 w-full rounded-lg border bg-white pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
-          {query && <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-stone-500" aria-label="Limpiar búsqueda">✕</button>}
+                 className="min-h-12 w-full rounded-lg border bg-tarjeta pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
+          {query && <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-tinta-suave" aria-label="Limpiar búsqueda">✕</button>}
         </div>
         <div className="grid grid-cols-2 gap-2">
           <select value={category} onChange={e => setParam('categoria', e.target.value)} aria-label="Categoría"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-tarjeta'}`}>
             <option value="">Todas las categorías</option>
             <option value="sin">Sin categoría</option>
             <CategoryOptions categories={categories} />
           </select>
           <select value={brand ?? '\u0000'} onChange={e => setParam('marca', e.target.value === '\u0000' ? null : e.target.value)} aria-label="Marca"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${brand != null ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${brand != null ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-tarjeta'}`}>
             <option value={'\u0000'}>Todas las marcas</option>
             {brandStats.map(([b, s]) => <option key={b} value={b}>{brandLabel(b)} ({s.n})</option>)}
           </select>
@@ -212,19 +212,19 @@ export default function AssortmentPage() {
         </div>
       </div>
 
-      {isLoading && <p className="text-stone-500">Cargando…</p>}
-      {error && <p className="text-red-600">Error: {(error as Error).message}</p>}
+      {isLoading && <p className="text-tinta-suave">Cargando…</p>}
+      {error && <p className="text-rojo-600">Error: {(error as Error).message}</p>}
 
       {picking && !isLoading && (
         <section className="space-y-2">
-          <h2 className="text-sm font-medium text-stone-600">Elige una marca</h2>
+          <h2 className="text-sm font-medium text-tinta-3">Elige una marca</h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {brandStats.filter(([, s]) => s.n > 1).map(([b, s]) => (
               <li key={b}>
-                <button onClick={() => setParam('marca', b)} className="flex min-h-14 w-full flex-col justify-center rounded-lg border bg-white px-3 py-2 text-left active:bg-stone-100 md:hover:bg-stone-100">
+                <button onClick={() => setParam('marca', b)} className="flex min-h-14 w-full flex-col justify-center rounded-lg border bg-tarjeta px-3 py-2 text-left active:bg-relleno md:hover:bg-relleno">
                   <span className="truncate font-medium">{brandLabel(b)}</span>
-                  <span className="text-xs text-stone-500">
-                    {s.n} productos{s.low > 0 && <> · <span className="text-red-600">{s.low} por reponer</span></>}
+                  <span className="text-xs text-tinta-suave">
+                    {s.n} productos{s.low > 0 && <> · <span className="text-rojo-600">{s.low} por reponer</span></>}
                   </span>
                 </button>
               </li>
@@ -235,10 +235,10 @@ export default function AssortmentPage() {
 
       {!picking && (
         <>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-tinta-suave">
             {lines.length} línea{lines.length !== 1 && 's'} · {lowCount(lines)} agotados o bajo el mínimo
           </p>
-          {!lines.length && !isLoading && <p className="rounded-lg bg-white p-6 text-center text-sm text-stone-500 shadow">Sin productos con estos filtros.</p>}
+          {!lines.length && !isLoading && <p className="rounded-lg bg-tarjeta p-6 text-center text-sm text-tinta-suave shadow">Sin productos con estos filtros.</p>}
           {lines.map(l => (
             <LineTable key={l.key} line={l} order={order} onBump={bump} onMarkLow={() => markLow(l)}
                        onCreate={(color, size) => setCreating({ line: l, color, size })} />
@@ -249,15 +249,15 @@ export default function AssortmentPage() {
 
       {selected.length > 0 && (
         <div className="fixed inset-x-main bottom-safe-4 z-20 mx-auto flex max-w-5xl items-center gap-2 px-3 md:px-4">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-stone-900 p-2 pl-4 text-white shadow-lg">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-flotante p-2 pl-4 text-white shadow-lg">
             <span className="mr-auto min-w-0 text-sm leading-tight">
               <b className="text-base">{selected.length}</b> producto{selected.length !== 1 && 's'}
               <span className="block text-xs text-stone-300">{units} unidad{units !== 1 && 'es'}</span>
             </span>
             <button onClick={() => { if (confirm('¿Quitar todos los productos del pedido?')) setOrder({}) }}
                     className="grid min-h-11 w-11 place-items-center rounded-lg text-stone-300" aria-label="Quitar todo"><X className="size-5" /></button>
-            <button onClick={copyOrder} className="grid min-h-11 w-11 place-items-center rounded-lg bg-stone-700" aria-label="Copiar lista"><Copy className="size-5" /></button>
-            <button onClick={makeOrder} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-marca-700 px-3 text-sm font-medium whitespace-nowrap">
+            <button onClick={copyOrder} className="grid min-h-11 w-11 place-items-center rounded-lg bg-flotante-2" aria-label="Copiar lista"><Copy className="size-5" /></button>
+            <button onClick={makeOrder} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-marca-solido px-3 text-sm font-medium whitespace-nowrap">
               <ShoppingCart className="size-5" />Armar pedido
             </button>
           </div>
@@ -327,12 +327,12 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
   const low = visible.filter(isLow).length
   const total = (label: string) => line.colors.reduce((n, c) => n + (line.cells.get(cellKey(c, label)) ?? []).reduce((m, p) => m + Math.max(p.stock, 0), 0), 0)
   return (
-    <section className="overflow-hidden rounded-lg bg-white shadow">
+    <section className="overflow-hidden rounded-lg bg-tarjeta shadow">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2">
         <div className="mr-auto min-w-0">
-          <h2 className="font-semibold break-words">{line.line} <span className="font-normal text-stone-500">· {brandLabel(line.brand)}</span></h2>
-          <p className="text-xs text-stone-500">
-            {visible.length} producto{visible.length !== 1 && 's'}{low > 0 && <> · <span className="text-red-600">{low} por reponer</span></>}
+          <h2 className="font-semibold break-words">{line.line} <span className="font-normal text-tinta-suave">· {brandLabel(line.brand)}</span></h2>
+          <p className="text-xs text-tinta-suave">
+            {visible.length} producto{visible.length !== 1 && 's'}{low > 0 && <> · <span className="text-rojo-600">{low} por reponer</span></>}
           </p>
         </div>
         {low > 0 && <button onClick={onMarkLow} className="min-h-10 rounded-lg border px-3 text-sm text-marca-800">+ Agotados al pedido</button>}
@@ -340,8 +340,8 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-stone-50 text-xs text-stone-500">
-              <th scope="col" className="sticky left-0 z-[1] bg-stone-50 px-3 py-2 text-left font-medium">
+            <tr className="bg-relleno-suave text-xs text-tinta-suave">
+              <th scope="col" className="sticky left-0 z-[1] bg-relleno-suave px-3 py-2 text-left font-medium">
                 {line.rows === 'diametro' ? <>Diámetro <span className="font-normal">\ largo</span></> : 'Color'}
               </th>
               {line.sizes.map(s => <th key={s.label} scope="col" className="min-w-[3.75rem] px-1 py-2 text-center font-medium whitespace-nowrap">{s.label}</th>)}
@@ -350,9 +350,9 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
           <tbody>
             {line.colors.map(c => (
               <tr key={c} className="border-t">
-                <th scope="row" className="sticky left-0 z-[1] max-w-[10rem] bg-white px-3 py-1 text-left font-normal break-words">
+                <th scope="row" className="sticky left-0 z-[1] max-w-[10rem] bg-tarjeta px-3 py-1 text-left font-normal break-words">
                   {c ? (line.rows === 'diametro' ? `${c}${c.includes('/') ? '"' : ''}` : c)
-                    : <span className="text-stone-400">{line.rows === 'diametro' ? '(sin medida)' : '(sin color)'}</span>}
+                    : <span className="text-tinta-tenue">{line.rows === 'diametro' ? '(sin medida)' : '(sin color)'}</span>}
                 </th>
                 {line.sizes.map(s => {
                   const ps = line.cells.get(cellKey(c, s.label))
@@ -360,7 +360,7 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
                     <td key={s.label} className="p-0.5 text-center">
                       {ps ? <Cell ps={ps} order={order} onBump={onBump} />
                         : <button onClick={() => onCreate(c, s.label)} aria-label={line.rows === 'diametro' ? `No existe ${c} X ${s.label}: crear y pedir` : `No existe ${c || 'sin color'} en ${s.label}: crear y pedir`}
-                                  className="group h-11 w-full min-w-[3.25rem] rounded-md text-stone-300 active:bg-stone-100 md:hover:bg-stone-100">
+                                  className="group h-11 w-full min-w-[3.25rem] rounded-md text-tinta-apagada active:bg-relleno md:hover:bg-relleno">
                             <span className="group-active:hidden md:group-hover:hidden">·</span>
                             <span className="hidden text-lg text-marca-700 group-active:inline md:group-hover:inline">+</span>
                           </button>}
@@ -372,8 +372,8 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
           </tbody>
           {line.colors.length > 1 && (
             <tfoot>
-              <tr className="border-t bg-stone-50 text-xs text-stone-500">
-                <th scope="row" className="sticky left-0 z-[1] bg-stone-50 px-3 py-1.5 text-left font-medium">Total</th>
+              <tr className="border-t bg-relleno-suave text-xs text-tinta-suave">
+                <th scope="row" className="sticky left-0 z-[1] bg-relleno-suave px-3 py-1.5 text-left font-medium">Total</th>
                 {line.sizes.map(s => <td key={s.label} className="px-1 py-1.5 text-center tabular-nums">{fmt(total(s.label))}</td>)}
               </tr>
             </tfoot>
@@ -395,10 +395,10 @@ function Cell({ ps, order, onBump }: {
   const out = ps.every(p => p.stock <= 0)
   const low = ps.some(isLow)
   const inactive = ps.every(p => !p.active)
-  const tone = on ? 'bg-marca-700 text-white'
-    : out ? 'bg-red-50 text-red-700 font-semibold'
-    : low ? 'bg-stone-200 text-stone-900 font-bold'
-    : 'text-stone-900'
+  const tone = on ? 'bg-marca-solido text-white'
+    : out ? 'bg-rojo-50 text-rojo-700 font-semibold'
+    : low ? 'bg-relleno-fuerte text-tinta font-bold'
+    : 'text-tinta'
   const title = ps.map(p => `${p.name}: ${fmt(p.stock)} ${p.unit}${p.min_stock > 0 ? ` (mín. ${fmt(p.min_stock)})` : ''}`).join('\n')
   // Toque: +1. Mantener presionado (o clic derecho): −1.
   const timer = useRef<ReturnType<typeof setTimeout>>()
@@ -425,10 +425,10 @@ function Cell({ ps, order, onBump }: {
 
 function Legend() {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-stone-500">
-      <span><span className="inline-block size-3 rounded-sm bg-red-100 align-[-0.1em]" /> agotado</span>
-      <span><span className="inline-block size-3 rounded-sm bg-stone-300 align-[-0.1em]" /> en o bajo el mínimo</span>
-      <span><span className="inline-block size-3 rounded-sm bg-marca-700 align-[-0.1em]" /> en el pedido: +cantidad a pedir y lo que hay</span>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-tinta-suave">
+      <span><span className="inline-block size-3 rounded-sm bg-rojo-100 align-[-0.1em]" /> agotado</span>
+      <span><span className="inline-block size-3 rounded-sm bg-marcador align-[-0.1em]" /> en o bajo el mínimo</span>
+      <span><span className="inline-block size-3 rounded-sm bg-marca-solido align-[-0.1em]" /> en el pedido: +cantidad a pedir y lo que hay</span>
       <span>· no existe en ese tamaño (tócalo para crearlo y pedirlo)</span>
       <span>×2 producto repetido</span>
     </div>
