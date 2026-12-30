@@ -70,6 +70,7 @@ export default function StockCountPage() {
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar o escanear" aria-label="Buscar producto"
+                 autoCorrect="off" autoCapitalize="none" spellCheck={false}
                  className="min-h-12 w-full rounded-lg border bg-white pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
           {query && <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-stone-500" aria-label="Limpiar búsqueda">✕</button>}
         </div>

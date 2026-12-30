@@ -127,6 +127,8 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
 - Sin mayúsculas ni tildes ("tuberia" = TUBERÍA), palabras en cualquier orden ("amarra negra") y por la raíz de cada
   palabra ("amarra", "amarre" y "amarras"; "cintillo" y "cintillos"). Lo escrito se busca en cualquier parte del nombre,
   la marca o el SKU, como antes ("flex" encuentra SIKAFLEX). El código de barras o SKU exacto sale primero.
+- **Enter** en el buscador de Ventas e Inventario: un código exacto agrega (o abre) el producto y uno sin resultados ofrece
+  crearlo; con resultados a la vista solo cierra el teclado del celular.
 - **Otros nombres** del producto (`products.aliases`): campo *También se conoce como* en la ficha (separados por coma).
   Para nombres que solo aplican a ese artículo.
 - **Sinónimos** compartidos (`search_synonyms`, un grupo por fila): buscar una palabra o frase del grupo encuentra las

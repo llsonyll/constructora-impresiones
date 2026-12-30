@@ -56,11 +56,13 @@ export default function InventoryPage() {
   const [savedIds, setSavedIds] = useState<string[]>([])
   const labels = useLabelQueue().length
 
+  const byCode = (code: string) => products.find(p => p.barcode === code || p.sku.toLowerCase() === code.toLowerCase())
+
   /** Código escaneado o tecleado por un lector USB (Enter): abre el producto si existe; si no, ofrece crearlo. */
   function findByCode(raw: string) {
     const code = raw.trim()
     if (!code) return
-    const hit = products.find(p => p.barcode === code || p.sku.toLowerCase() === code.toLowerCase())
+    const hit = byCode(code)
     if (hit) {
       // Sin filtros, para que la fila quede visible detrás del editor.
       setQuery(code); setFilter('todos'); setCategory('')
@@ -95,6 +97,13 @@ export default function InventoryPage() {
     rest = rankBy(rest, score)   // al buscar, lo que mejor coincide primero (a igual puntaje, el orden de arriba)
     return [...pinned, ...rest]
   }, [products, filter, category, query, savedIds, textScore])
+
+  /** Enter en el buscador: un texto con resultados a la vista no es un código (no abre el alta). */
+  function onSearchEnter(input: HTMLInputElement) {
+    if (byCode(query.trim()) || !rows.length) return findByCode(query)
+    // En el celular se cierra el teclado para ver los resultados; en la PC el foco se queda para el lector.
+    if (matchMedia('(pointer: coarse)').matches) input.blur()
+  }
 
   function onSaved(id: string, name: string) {
     setSavedIds(ids => [id, ...ids.filter(x => x !== id)])
@@ -134,7 +143,8 @@ export default function InventoryPage() {
           <div className="relative min-w-0 flex-1">
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
             <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Nombre, código o ubicación"
-                   onKeyDown={e => e.key === 'Enter' && findByCode(query)} enterKeyHint="search" aria-label="Buscar producto"
+                   onKeyDown={e => e.key === 'Enter' && onSearchEnter(e.currentTarget)} enterKeyHint="search"
+                   autoCorrect="off" autoCapitalize="none" spellCheck={false} aria-label="Buscar producto"
                    className="min-h-12 w-full rounded-lg border bg-white pl-10 pr-11 text-base [&::-webkit-search-cancel-button]:hidden" />
             {query && (
               <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-stone-500" aria-label="Limpiar búsqueda">✕</button>
