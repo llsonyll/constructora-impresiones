@@ -75,6 +75,8 @@ Los usuarios nuevos quedan `active=false` hasta que un admin los apruebe.
   (ver *Ubicaciones*). Los conteos guardan la hora de cada cantidad (`counted_at`) y la diferencia se calcula contra el
   stock que había a esa hora: el actual menos ventas, anulaciones, compras y devoluciones posteriores (una venta cuenta por
   su `sold_at`; los ajustes posteriores no se descuentan). Sin `counted_at` (equipos sin actualizar), contra el stock actual.
+  En el conteo, *Solo sin contar* oculta lo ya contado al marcarlo o al cambiar la búsqueda o la categoría; lo que se va
+  contando sigue a la vista, para terminar de escribir la cantidad o corregirla.
 - **Surtido** (`/inventario/surtido`): el stock de una línea como tabla **color × presentación** para decidir qué
   pedir (p. ej. ESMALTE · CRONS: filas por color, columnas 1/32 · 1/16 · 1/8 · 1/4 GL). Se elige una marca (tarjetas
   con cuántos productos tiene y cuántos hay por reponer), y se filtra por categoría, presentación, búsqueda (“azul”),
