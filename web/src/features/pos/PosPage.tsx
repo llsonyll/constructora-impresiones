@@ -177,9 +177,20 @@ export default function PosPage() {
   /** Tocar una tarjeta: con presentaciones se elige cuál; los servicios (copias, impresiones) piden cantidad; el resto suma 1. */
   const tap = (p: Product) => (p.presentations?.length ? setPresFor(p) : p.track_stock === false ? setPadFor(p) : add(p))
 
+  const byCode = (code: string) => products.find(p => p.barcode === code || p.sku.toLowerCase() === code.toLowerCase())
+
+  /** Enter en el buscador: un código (lector USB) se procesa; un texto con resultados a la vista no es un código. */
+  function onSearchEnter(input: HTMLInputElement) {
+    const q = query.trim()
+    if (!q) return
+    if (byCode(q) || !(results.length || otherMatches)) return handleCode(q)
+    // En el celular se cierra el teclado para ver los resultados; en la PC el foco se queda para el lector.
+    if (matchMedia('(pointer: coarse)').matches) input.blur()
+  }
+
   /** Código escaneado o tecleado por un lector USB: agrega si existe; si no, ofrece crearlo. */
   function handleCode(code: string) {
-    const exact = products.find(p => p.barcode === code || p.sku.toLowerCase() === code.toLowerCase())
+    const exact = byCode(code)
     if (exact) { tap(exact); setQuery(''); return }
     if (canCreate && online) setCreating({ barcode: code })
     else {
@@ -258,8 +269,9 @@ export default function PosPage() {
         </div>
         <div className="mb-3 flex gap-2">
           <input value={query} onChange={e => setQuery(e.target.value)}
-                 onKeyDown={e => e.key === 'Enter' && query.trim() && handleCode(query.trim())}
-                 placeholder={`Buscar en ${CAJA_LABEL[caja]}…`} className="min-w-0 flex-1 rounded-lg border p-3 text-base" />
+                 onKeyDown={e => e.key === 'Enter' && onSearchEnter(e.currentTarget)}
+                 enterKeyHint="search" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+                 aria-label={`Buscar en ${CAJA_LABEL[caja]}`} placeholder={`Buscar en ${CAJA_LABEL[caja]}…`} className="min-w-0 flex-1 rounded-lg border p-3 text-base" />
           {query && <button onClick={() => setQuery('')} className="grid min-w-11 shrink-0 place-items-center rounded-lg border bg-white" aria-label="Limpiar búsqueda">✕</button>}
           <button onClick={() => setScanning(true)} className={`min-w-12 shrink-0 rounded-lg px-4 text-white ${theme.solid}`} aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
           {(caja === 'copias' || agent.pendientes.length > 0) && <button onClick={() => setPrintOpen(true)} aria-label={`Trabajos de impresión (${agent.pendientes.length} pendientes)`}

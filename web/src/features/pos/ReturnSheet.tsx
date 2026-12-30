@@ -86,6 +86,7 @@ export default function ReturnSheet({ saleNumber, current = [], onAdd, onClose }
             <Search className="size-5 shrink-0 text-stone-400" />
             <input value={query} onChange={e => setQuery(e.target.value)} autoFocus={saleNumber == null}
                    placeholder="N° de venta o producto (1234, codo pvc)" aria-label="Buscar venta"
+                   autoCorrect="off" autoCapitalize="none" spellCheck={false}
                    className="min-h-12 min-w-0 flex-1 text-base outline-none" />
           </label>
           <p className="text-xs text-stone-500">Ventas de los últimos {RETURN_WINDOW_DAYS} días que todavía tienen algo por devolver.</p>
