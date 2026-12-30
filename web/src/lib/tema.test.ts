@@ -33,18 +33,39 @@ test('index.html: con el almacenamiento bloqueado queda en Claro', () => {
   assert.equal(arrancar(() => { throw new Error('bloqueado') }).theme, undefined)
 })
 
-// Contraste del tema Oscuro: 4.5:1 en texto y 3:1 en íconos, bordes de campos y foco (Claro conserva sus colores).
+// Contraste de los dos temas: 4.5:1 en texto y 3:1 en íconos, bordes de campos y foco.
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
-const color = new Map([...css.slice(css.indexOf('[data-theme="dark"] {')).matchAll(/--color-([\w-]+): (#[0-9a-f]{6});/g)].map(m => [m[1], m[2]]))
-color.set('blanco', '#ffffff')
-
-function luz(nombre: string) {
-  const hex = color.get(nombre)
-  assert.ok(hex, `falta --color-${nombre} en el tema Oscuro`)
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+const tailwind = readFileSync(new URL('../../node_modules/tailwindcss/theme.css', import.meta.url), 'utf8')
+type Paleta = Map<string, string>
+const paleta = (texto: string): Paleta => new Map([...texto.matchAll(/--color-([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2]]))
+const oscuro = css.indexOf('[data-theme="dark"] {')
+const PALETAS: Record<string, Paleta> = {
+  // Oscuro no hereda de Claro: un color sin valor propio en Oscuro es un olvido.
+  Claro: paleta(tailwind + css.slice(0, oscuro)),
+  Oscuro: paleta(css.slice(oscuro)),
 }
-const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+
+/** Color en RGB lineal; Tailwind define los suyos en oklch. */
+function rgb(p: Paleta, nombre: string): number[] {
+  const v = nombre === 'blanco' ? '#ffffff' : p.get(nombre)
+  assert.ok(v, `falta --color-${nombre}`)
+  const otro = v.match(/^var\(--color-([\w-]+)\)$/)
+  if (otro) return rgb(p, otro[1])
+  if (/^#[0-9a-f]{3}$/.test(v)) return [1, 2, 3].map(i => parseInt(v[i] + v[i], 16) / 255).map(lineal)
+  if (/^#[0-9a-f]{6}$/.test(v)) return [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255).map(lineal)
+  const m = v.match(/^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)$/)
+  assert.ok(m, `--color-${nombre}: formato desconocido (${v})`)
+  const [L, C, h] = [Number(m[1]) / 100, Number(m[2]), Number(m[3]) * Math.PI / 180]
+  const [a, b] = [C * Math.cos(h), C * Math.sin(h)]
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const n = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  return [4.0767416621 * l - 3.3077115913 * n + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * n - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * n + 1.707614701 * s].map(c => Math.min(1, Math.max(0, c)))
+}
+const lineal = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+const luz = (p: Paleta, nombre: string) => { const [r, g, b] = rgb(p, nombre); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const contraste = (p: Paleta, a: string, b: string) => { const [x, y] = [luz(p, a), luz(p, b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 
 const CAPAS = 'fondo tarjeta elevada'
 const PARES: [frente: string, fondos: string, minimo: number][] = [
@@ -70,8 +91,10 @@ const PARES: [frente: string, fondos: string, minimo: number][] = [
   ['blanco', 'marca-solido marca-solido-2 ferreteria-solido copias-solido listo-solido rojo-solido rojo-solido-2 flotante', 4.5],
 ]
 
-test('tema Oscuro: contraste mínimo de cada color sobre sus fondos', () => {
-  const bajos = PARES.flatMap(([f, b, min]) => f.split(' ').flatMap(x => b.split(' ').map(y => ({ par: `${x} sobre ${y}`, c: contraste(x, y), min }))))
-    .filter(p => p.c < p.min).map(p => `${p.par}: ${p.c.toFixed(2)} (mínimo ${p.min})`)
-  assert.deepEqual(bajos, [])
-})
+for (const [tema, p] of Object.entries(PALETAS)) {
+  test(`tema ${tema}: contraste mínimo de cada color sobre sus fondos`, () => {
+    const bajos = PARES.flatMap(([f, b, min]) => f.split(' ').flatMap(x => b.split(' ').map(y => ({ par: `${x} sobre ${y}`, c: contraste(p, x, y), min }))))
+      .filter(q => q.c < q.min).map(q => `${q.par}: ${q.c.toFixed(2)} (mínimo ${q.min})`)
+    assert.deepEqual(bajos, [])
+  })
+}

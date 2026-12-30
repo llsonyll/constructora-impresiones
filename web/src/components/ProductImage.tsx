@@ -34,7 +34,7 @@ export type PlaceholderSize = keyof typeof ICON
 
 /**
  * Miniatura genérica: producto sin foto (`empty`) o foto que no se pudo cargar (`error`). Ícono y texto toman el
- * color del texto: sobre fondo oscuro, `className="bg-transparent text-white/40"`.
+ * color del texto: sobre fondo oscuro, `className="bg-transparent text-white/60"`.
  */
 export function ImagePlaceholder({ kind = 'empty', size = 'md', label, className }: {
   kind?: 'empty' | 'error'

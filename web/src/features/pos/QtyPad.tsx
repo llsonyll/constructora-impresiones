@@ -30,7 +30,8 @@ export default function QtyPad({ product, accent, onAdd, onClose }: {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const key = 'grid min-h-14 place-items-center rounded-lg border bg-tarjeta text-2xl font-medium active:bg-relleno'
+  const key = 'grid min-h-14 place-items-center rounded-lg border text-2xl font-medium'
+  const tecla = `${key} bg-tarjeta active:bg-relleno`
   return (
     <Sheet onClose={onClose} label={`Cantidad de ${product.name}`} className="space-y-3 sm:max-w-sm">
       <div>
@@ -47,9 +48,9 @@ export default function QtyPad({ product, accent, onAdd, onClose }: {
         ))}
       </div>
       <div className="grid grid-cols-3 gap-1.5">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => <button key={d} onClick={() => press(d)} className={key}>{d}</button>)}
-        <button onClick={back} className={key} aria-label="Borrar">⌫</button>
-        <button onClick={() => press('0')} className={key}>0</button>
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => <button key={d} onClick={() => press(d)} className={tecla}>{d}</button>)}
+        <button onClick={back} className={tecla} aria-label="Borrar">⌫</button>
+        <button onClick={() => press('0')} className={tecla}>0</button>
         <button onClick={() => done()} className={`${key} border-transparent text-lg text-white ${accent}`}>Agregar</button>
       </div>
     </Sheet>

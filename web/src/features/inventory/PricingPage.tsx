@@ -187,11 +187,11 @@ function Slide({ product: p, onOpen }: { product: InventoryProduct; onOpen: (k: 
           <img {...imgProps} src={src} alt={p.name}
                className={cn('absolute inset-0 size-full object-contain transition-opacity duration-300', status !== 'loaded' && 'opacity-0')} />
           {status === 'loading' && <div aria-hidden className="absolute inset-0 animate-pulse bg-white/5" />}
-          {status === 'error' && <ImagePlaceholder kind="error" size="lg" label className="absolute inset-0 bg-transparent text-white/40" />}
+          {status === 'error' && <ImagePlaceholder kind="error" size="lg" label className="absolute inset-0 bg-transparent text-white/60" />}
         </>
       ) : (
         <button onClick={() => document.getElementById(`photo-${p.id}`)?.click()}
-                className="absolute inset-0 grid place-items-center text-white/40">
+                className="absolute inset-0 grid place-items-center text-white/60">
           <span className="text-center"><Package className="mx-auto mb-2 size-20" /><span className="text-sm">Sin foto · toca para agregar</span></span>
         </button>
       )}
