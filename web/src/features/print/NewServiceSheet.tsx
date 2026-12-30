@@ -70,7 +70,7 @@ export default function NewServiceSheet({ prefill = {}, onCreated, onClose }: {
         <div role="radiogroup" aria-label="Tipo" className="grid grid-cols-3 gap-1">
           {KINDS.map(k => (
             <button type="button" key={k.id} role="radio" aria-checked={kind === k.id} onClick={() => pickKind(k.id)}
-                    className={`min-h-14 rounded-lg border px-2 text-sm leading-tight ${kind === k.id ? 'border-sky-700 bg-sky-700 text-white' : 'bg-white'}`}>
+                    className={`min-h-14 rounded-lg border px-2 text-sm leading-tight ${kind === k.id ? 'border-copias-700 bg-copias-100 font-medium text-copias-800' : 'bg-white'}`}>
               <span className="block font-medium">{k.label}</span>
               <span className={`block text-xs ${kind === k.id ? 'text-white/80' : 'text-stone-500'}`}>{k.hint}</span>
             </button>
@@ -98,7 +98,7 @@ export default function NewServiceSheet({ prefill = {}, onCreated, onClose }: {
             <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Color">
               {([['bn', 'B/N'], ['color', 'Color'], ['ambos', 'B/N o color']] as const).map(([id, label]) => (
                 <button type="button" key={id} role="radio" aria-checked={color === id} onClick={() => setColor(id)}
-                        className={`min-h-11 rounded border text-sm ${color === id ? 'border-sky-700 bg-sky-50 font-medium text-sky-800' : 'bg-white'}`}>{label}</button>
+                        className={`min-h-11 rounded border text-sm ${color === id ? 'border-copias-700 bg-copias-50 font-medium text-copias-800' : 'bg-white'}`}>{label}</button>
               ))}
             </div>
             <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -116,7 +116,7 @@ export default function NewServiceSheet({ prefill = {}, onCreated, onClose }: {
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="min-h-11 rounded border px-4">Cancelar</button>
-          <button disabled={saving || !name.trim() || !(priceNum > 0)} className="min-h-11 rounded bg-sky-700 px-4 text-white disabled:opacity-40">
+          <button disabled={saving || !name.trim() || !(priceNum > 0)} className="min-h-11 rounded bg-copias-700 px-4 text-white disabled:opacity-40">
             {saving ? 'Guardando…' : 'Crear servicio'}
           </button>
         </div>

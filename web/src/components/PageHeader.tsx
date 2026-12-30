@@ -15,7 +15,7 @@ interface Props {
 /** Encabezado común de las pantallas: volver (si aplica), título y acciones. */
 export default function PageHeader({ title, back, backLabel, children }: Props) {
   const label = backLabel ? `Volver a ${backLabel}` : 'Volver'
-  const cls = '-ml-2 grid size-11 shrink-0 place-items-center rounded-lg text-amber-800 active:bg-stone-200'
+  const cls = '-ml-2 grid size-11 shrink-0 place-items-center rounded-lg text-marca-800 active:bg-stone-200'
   return (
     <div className="flex flex-wrap items-center gap-2">
       {typeof back === 'string' && <Link to={back} className={cls} aria-label={label}><ChevronLeft className="size-6" /></Link>}

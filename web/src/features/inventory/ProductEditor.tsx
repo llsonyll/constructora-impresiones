@@ -147,7 +147,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
         <div className="mb-4 flex items-center">
           <h2 className="flex-1 text-lg font-semibold">
             {product ? 'Editar producto' : 'Nuevo producto'}
-            {dirty && <span className="ml-2 align-middle text-xs font-normal text-amber-700">● sin guardar</span>}
+            {dirty && <span className="ml-2 align-middle text-xs font-medium text-stone-700">● sin guardar</span>}
           </h2>
           {product && (
             // A la lista de etiquetas de precio (se imprime en Inventario → Etiquetas, con el precio guardado).
@@ -159,7 +159,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
                         action: { label: 'Ver lista', onClick: () => navigate('/inventario/etiquetas') },
                       })
                     }}
-                    className="mr-1 flex min-h-11 items-center gap-1 rounded-lg border px-2 text-sm text-amber-800 disabled:border-green-200 disabled:bg-green-50 disabled:text-green-800">
+                    className="mr-1 flex min-h-11 items-center gap-1 rounded-lg border px-2 text-sm text-marca-800 disabled:border-listo-200 disabled:bg-listo-50 disabled:text-listo-800">
               <Printer aria-hidden className="size-4" />{inLabels ? '✓ Etiqueta' : 'Etiqueta'}
             </button>
           )}
@@ -185,7 +185,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
               <div className="mt-1 grid grid-cols-4 gap-1">
                 {MARKUPS.map(mk => (
                   <button type="button" key={mk} onClick={() => setPrice(suggestPrice(cost, mk).toFixed(2))}
-                          className="min-h-11 rounded border px-1 py-1 hover:bg-amber-50">
+                          className="min-h-11 rounded border px-1 py-1 hover:bg-stone-100">
                     +{mk * 100}%<br /><b>{money(suggestPrice(cost, mk))}</b>
                   </button>
                 ))}
@@ -257,7 +257,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
             {saveError && <p role="alert" className="w-full text-sm text-red-600">{saveError}</p>}
             {pres.error && <p className="w-full text-sm text-red-600">{pres.error}</p>}
             <button type="button" onClick={requestClose} className="min-h-12 rounded-lg border px-4 max-sm:flex-1">Cancelar</button>
-            <button disabled={save.isPending || !!pres.error} className="min-h-12 rounded-lg bg-amber-700 px-6 font-medium text-white disabled:opacity-50 max-sm:flex-[2]">
+            <button disabled={save.isPending || !!pres.error} className="min-h-12 rounded-lg bg-marca-700 px-6 font-medium text-white disabled:opacity-50 max-sm:flex-[2]">
               {save.isPending ? 'Guardando…' : 'Guardar'}
             </button>
           </div>
@@ -305,7 +305,7 @@ function PresentationFields({ rows, unit, basePrice, onChange }: {
                 <p className="col-span-4 -mt-1 text-xs text-stone-500">
                   = {money(per)} por {unit}
                   {basePrice != null && basePrice > 0 && per < basePrice && ` (${Math.round((1 - per / basePrice) * 100)}% menos que suelto)`}
-                  {basePrice != null && per > basePrice && <span className="text-amber-700"> · más caro que suelto</span>}
+                  {basePrice != null && per > basePrice && <span className="font-medium text-stone-700"> · más caro que suelto</span>}
                 </p>
               )}
             </li>
@@ -417,7 +417,7 @@ function StockSection({ product }: { product: InventoryProduct }) {
           <li key={mv.id} className="flex gap-2 py-1.5">
             <span className="w-24 shrink-0 text-xs text-stone-500">{new Date(mv.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
             <span className="flex-1">{REASONS[mv.reason]}{mv.note && <span className="text-stone-500"> · {mv.note}</span>}</span>
-            <span className={`tabular-nums ${mv.qty < 0 ? 'text-red-600' : 'text-green-700'}`}>{mv.qty > 0 ? '+' : ''}{mv.qty}</span>
+            <span className={`tabular-nums ${mv.qty < 0 ? 'text-red-600' : 'text-listo-700'}`}>{mv.qty > 0 ? '+' : ''}{mv.qty}</span>
           </li>
         ))}
         {!movements.length && <li className="py-2 text-stone-500">Sin movimientos todavía.</li>}

@@ -242,7 +242,7 @@ export function DescargasProvider({ children }: { children: ReactNode }) {
                     <span className="font-medium">Venta #{o.venta.number} · {hora(o.venta.sold_at)}</span>
                     <span className="block truncate text-xs text-stone-500">{o.venta.items.map(i => `${i.qty} × ${i.description}`).join(' · ')}</span>
                   </span>
-                  <span className={`shrink-0 text-xs ${o.comparacion.exacto ? 'text-emerald-700' : o.comparacion.coinciden ? 'text-amber-700' : 'text-stone-500'}`}>
+                  <span className={`shrink-0 text-xs ${o.comparacion.exacto ? 'text-listo-700' : o.comparacion.coinciden ? 'font-medium text-stone-900' : 'text-stone-500'}`}>
                     {o.etiqueta}
                   </span>
                 </button>

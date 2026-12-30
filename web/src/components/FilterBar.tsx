@@ -34,7 +34,7 @@ export default function FilterBar({ summary, children, onReset }: Props) {
         <Sheet onClose={() => setOpen(false)} label="Filtros" className="space-y-3">
           <h2 className="pt-1 font-semibold">Filtros</h2>
           {children}
-          <button onClick={() => setOpen(false)} className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white">Ver resultados</button>
+          <button onClick={() => setOpen(false)} className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white">Ver resultados</button>
         </Sheet>
       )}
     </>

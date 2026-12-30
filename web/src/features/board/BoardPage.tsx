@@ -4,7 +4,7 @@ import { Check, Flag, Lock, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import PageHeader from '@/components/PageHeader'
 import { localDb } from '@/db/local'
-import { chipSelect, segmentIdle } from '@/lib/chip'
+import { chipSelect, neutralIdle, segmentIdle } from '@/lib/chip'
 import { money } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/use-media-query'
@@ -68,7 +68,7 @@ export default function BoardPage() {
   const current = open?.card ? cards.find(c => c.id === open.card!.id) ?? open.card : null
 
   const column = (s: CardStatus) => (
-    <section key={s} className="min-w-0 space-y-2 rounded-lg bg-stone-200/60 p-2">
+    <section key={s} className="min-w-0 space-y-2 rounded-lg bg-stone-200/50 p-2">
       {desktop && (
         <h2 className="flex items-baseline gap-2 px-1 text-sm font-semibold text-stone-700">
           {STATUS_LABEL[s]}<span className="text-xs font-normal text-stone-500">{cols[s].length}</span>
@@ -88,7 +88,7 @@ export default function BoardPage() {
       )}
       {s === 'pendiente' && (
         <button onClick={() => setOpen({ card: null })}
-                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-stone-400 text-sm text-amber-800">
+                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed border-stone-400 text-sm text-marca-800">
           <Plus className="size-4" />Anotar
         </button>
       )}
@@ -99,7 +99,7 @@ export default function BoardPage() {
     <div className="mx-auto max-w-6xl space-y-3 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Tablero">
         <button onClick={() => setOpen({ card: null })}
-                className="flex min-h-11 items-center gap-1 rounded-lg bg-amber-700 px-3 text-sm font-medium text-white">
+                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-700 px-3 text-sm font-medium text-white">
           <Plus className="size-4" />Anotar
         </button>
       </PageHeader>
@@ -112,7 +112,7 @@ export default function BoardPage() {
           const K = KIND[k]
           return (
             <button key={k} onClick={() => setOpen({ card: null, kind: k })}
-                    className={cn('flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-transparent px-3 text-sm', K.soft, K.text, 'hover:border-current')}>
+                    className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm ${neutralIdle}`}>
               <K.icon className="size-4" />{K.label}
             </button>
           )
@@ -142,7 +142,7 @@ export default function BoardPage() {
           <div className="grid grid-cols-3 gap-1 rounded-lg bg-stone-200 p-1" role="tablist" aria-label="Estado">
             {STATUSES.map(s => (
               <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)}
-                      className={cn('min-h-11 rounded-md text-sm font-medium', tab === s ? 'bg-white text-amber-800 shadow' : segmentIdle)}>
+                      className={cn('min-h-11 rounded-md text-sm font-medium', tab === s ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
                 {STATUS_LABEL[s]} <span className="text-xs font-normal text-stone-500">{cols[s].length}</span>
               </button>
             ))}
@@ -166,6 +166,7 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
   const done = c.status === 'hecho'
 
   const sub = [
+    K.label,   // el tipo va escrito: su ícono es gris, el color queda para lo urgente, lo vencido y lo hecho
     c.person,
     c.amount != null && money(c.amount),
     c.qty != null ? `${fmtQty(c.qty)}${product ? ` ${product.unit}` : ''}${product && product.name !== c.title ? ` · ${product.name}` : ''}`
@@ -193,7 +194,7 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
   return (
     <li className={cn('flex items-stretch rounded-lg border bg-white shadow-sm', c.urgent && !done ? 'border-red-300' : 'border-stone-200', done && 'opacity-70')}>
       <button onClick={onOpen} className="flex min-h-16 min-w-0 flex-1 gap-2.5 p-2.5 text-left">
-        <span className={cn('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', K.soft, K.text)} title={K.label}>
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-700" title={K.label}>
           <K.icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1 space-y-0.5">
@@ -202,13 +203,13 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
             {c.visibility === 'personal' && <Lock className="mr-1 inline size-3.5 text-stone-500" aria-label="Personal" />}
             {c.title}
           </span>
-          {sub && <span className="block truncate text-xs text-stone-500">{sub}</span>}
+          <span className="line-clamp-2 text-xs text-stone-500">{sub}</span>
           <span className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
             <span className={cn('rounded-full px-2 py-0.5', assignee ? 'bg-stone-100 text-stone-700' : 'bg-stone-50 text-stone-500')}>
               {assignee ?? 'Cualquiera'}
             </span>
             {c.due_date && !done && (
-              <span className={cn('rounded-full px-2 py-0.5', overdue ? 'bg-red-100 font-medium text-red-700' : c.due_date === today ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-600')}>
+              <span className={cn('rounded-full px-2 py-0.5', overdue ? 'bg-red-100 font-medium text-red-700' : c.due_date === today ? 'bg-stone-200 font-semibold text-stone-900' : 'bg-stone-100 text-stone-600')}>
                 {overdue ? `Vencida · ${shortDate(c.due_date)}` : relativeDay(c.due_date, today)}
               </span>
             )}
@@ -218,11 +219,11 @@ function CardItem({ card: c, today, product, assignee, onOpen }: {
       </button>
       {!done && (
         <button onClick={markDone} disabled={patch.isPending} aria-label={`${K.doneAction}: ${c.title}`} title={K.doneAction}
-                className="grid w-12 shrink-0 place-items-center rounded-r-lg border-l border-stone-200 text-stone-500 hover:bg-green-50 hover:text-green-700 active:bg-green-100">
+                className="grid w-12 shrink-0 place-items-center rounded-r-lg border-l border-stone-200 text-stone-500 hover:bg-listo-50 hover:text-listo-700 active:bg-listo-100">
           <Check className="size-5" />
         </button>
       )}
-      {done && <span className="grid w-12 shrink-0 place-items-center text-green-700" aria-hidden><Check className="size-5" /></span>}
+      {done && <span className="grid w-12 shrink-0 place-items-center text-listo-700" aria-hidden><Check className="size-5" /></span>}
     </li>
   )
 }

@@ -22,7 +22,7 @@ export default function SlotDrawing({ codes, locations }: { codes: string[]; loc
           const content = <><MapPin className="mr-0.5 inline size-3 align-[-0.1em]" />{c}{i === 0 && codes.length > 1 && ' ★'}</>
           return codes.length > 1
             ? <button key={c} type="button" aria-pressed={c === code} onClick={() => setPicked(c)}
-                      className={`${chip} min-h-11 ${c === code ? 'border-amber-700 bg-amber-50 font-semibold' : ''}`}>{content}</button>
+                      className={`${chip} min-h-11 ${c === code ? 'border-marca-700 bg-marca-50 font-semibold' : ''}`}>{content}</button>
             : <span key={c} className={`${chip} py-1`}>{content}</span>
         })}
       </div>
@@ -39,8 +39,8 @@ export default function SlotDrawing({ codes, locations }: { codes: string[]; loc
                   {!isSingleLevel(type) && <span className="w-6 shrink-0 text-xs leading-5 text-stone-500">N{level}</span>}
                   <div className="grid flex-1 gap-0.5" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
                     {cells.map(c => (
-                      <span key={c.code} className={`grid h-5 place-items-center rounded-sm border ${c.code === code ? 'border-amber-700 bg-amber-700 text-white'
-                        : codes.includes(c.code) ? 'border-amber-400 bg-amber-200' : 'border-stone-300 bg-white'}`}>
+                      <span key={c.code} className={`grid h-5 place-items-center rounded-sm border ${c.code === code ? 'border-marca-700 bg-marca-700 text-white'
+                        : codes.includes(c.code) ? 'border-marca-400 bg-marca-200' : 'border-stone-300 bg-white'}`}>
                         {c.code === code && <MapPin className="size-3.5" />}
                       </span>
                     ))}

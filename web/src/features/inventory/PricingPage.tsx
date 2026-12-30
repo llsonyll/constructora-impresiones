@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { friendlyError, inventoryKeys, type InventoryProduct, useAdjustStock, useInventory, usePatchProduct } from './api'
 import { suggestPrice } from './ProductEditor'
 import QuickCreateSheet from './QuickCreateSheet'
+import StockLabel from '@/components/StockLabel'
 
 type Queue = 'sin_precio' | 'sin_foto' | 'sin_codigo' | 'todos'
 const QUEUES: { id: Queue; label: string; test: (p: InventoryProduct) => boolean }[] = [
@@ -105,7 +106,7 @@ export default function PricingPage() {
               })}
             </div>
             <button onClick={() => setSearching(true)} aria-label="Buscar producto" className="grid size-11 shrink-0 place-items-center rounded-full active:bg-white/20"><Search className="size-6" /></button>
-            <button onClick={() => setCreating({})} aria-label="Nuevo producto" className="grid size-11 shrink-0 place-items-center rounded-full bg-amber-700 active:bg-amber-800"><Plus className="size-6" /></button>
+            <button onClick={() => setCreating({})} aria-label="Nuevo producto" className="grid size-11 shrink-0 place-items-center rounded-full bg-marca-700 active:bg-marca-800"><Plus className="size-6" /></button>
           </div>
           {ids.length > 0 && <p className="pointer-events-none px-4 pt-1 text-xs text-white/70">{Math.min(idx + 1, ids.length)} de {ids.length}</p>}
         </div>
@@ -166,7 +167,6 @@ function Slide({ product: p, onOpen }: { product: InventoryProduct; onOpen: (k: 
   const [uploading, setUploading] = useState(false)
   const src = imageUrl(p.image_path)
   const { status, imgProps } = useImageStatus(src)
-  const lowStock = p.track_stock && p.stock <= p.min_stock
   const margin = p.price && p.cost != null ? (p.price - p.cost) / p.price : null
 
   async function onPhoto(file: File | null) {
@@ -208,12 +208,12 @@ function Slide({ product: p, onOpen }: { product: InventoryProduct; onOpen: (k: 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {p.price != null
             ? <span className="text-3xl font-bold drop-shadow">{money(p.price)}</span>
-            : <span className="rounded-full bg-amber-600 px-3 py-1 text-sm font-medium">Sin precio</span>}
+            : <span className="rounded-full bg-white px-3 py-1 text-sm font-medium text-stone-900">Sin precio</span>}
           {margin != null && <span className={cn('rounded-full bg-black/40 px-2 py-0.5 text-xs', margin < 0.15 && 'text-red-300')}>Margen {Math.round(margin * 100)}%</span>}
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           {p.track_stock
-            ? <span className={cn('rounded-full bg-black/40 px-2 py-0.5', lowStock && 'text-red-300')}>Stock {p.stock} {p.unit}</span>
+            ? <span className={cn('rounded-full bg-black/40 px-2 py-0.5', p.stock <= 0 && 'font-semibold text-red-300')}>Stock <StockLabel product={p} className="text-inherit" /></span>
             : <span className="rounded-full bg-black/40 px-2 py-0.5">Servicio</span>}
           {p.barcode && <span className="rounded-full bg-black/40 px-2 py-0.5 font-mono">{p.barcode}</span>}
         </div>
@@ -239,7 +239,7 @@ function RailButton({ icon: Icon, label, onClick, disabled, highlight, children 
   icon: ComponentType<{ className?: string }>; label: string; onClick?: () => void; disabled?: boolean; highlight?: boolean; children?: ReactNode
 }) {
   const cls = cn('flex w-14 flex-col items-center gap-0.5 text-[11px]', disabled && 'opacity-40')
-  const circle = cn('grid size-12 place-items-center rounded-full', highlight ? 'bg-amber-600' : 'bg-black/50 backdrop-blur')
+  const circle = cn('grid size-12 place-items-center rounded-full', highlight ? 'bg-marca-700' : 'bg-black/50 backdrop-blur')
   if (children) return (
     <label className={cn(cls, 'cursor-pointer')}>
       <span className={circle}><Icon className="size-6" /></span>{label}{children}
@@ -280,7 +280,7 @@ function PriceSheet({ product, onClose, onSaved }: { product: InventoryProduct; 
         <span>Costo: {product.cost != null ? money(product.cost) : '—'}</span>
         {m != null && <span className={m < 0.15 ? 'text-red-600' : ''}>Margen {Math.round(m * 100)}%</span>}
       </div>
-      <div className="flex items-center rounded-lg border focus-within:ring-2 focus-within:ring-amber-600">
+      <div className="flex items-center rounded-lg border focus-within:ring-2 focus-within:ring-marca-600">
         <span className="pl-3 text-xl text-stone-500">S/</span>
         <input value={price} onChange={e => setPrice(e.target.value)} inputMode="decimal" placeholder="0.00" aria-label="Precio de venta" autoFocus
                className="min-w-0 flex-1 rounded-lg p-3 text-2xl font-semibold outline-none" />
@@ -296,7 +296,7 @@ function PriceSheet({ product, onClose, onSaved }: { product: InventoryProduct; 
       )}
       {patch.error && <p className="text-sm text-red-600">{friendlyError(patch.error)}</p>}
       <button onClick={save} disabled={!valid || !changed || patch.isPending}
-              className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-40">
+              className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-40">
         {patch.isPending ? 'Guardando…' : 'Guardar'}
       </button>
     </Sheet>
@@ -331,7 +331,7 @@ function StockSheet({ product, onClose }: { product: InventoryProduct; onClose: 
       </div>
       {adjust.error && <p className="text-sm text-red-600">{friendlyError(adjust.error)}</p>}
       <button onClick={save} disabled={!valid || n === product.stock || adjust.isPending}
-              className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-40">
+              className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-40">
         {adjust.isPending ? 'Guardando…' : 'Guardar stock'}
       </button>
     </Sheet>
@@ -357,7 +357,7 @@ function NotesSheet({ product, onClose }: { product: InventoryProduct; onClose: 
                 className="w-full rounded-lg border p-3 text-base" />
       {patch.error && <p className="text-sm text-red-600">{friendlyError(patch.error)}</p>}
       <button onClick={save} disabled={(notes.trim() || null) === product.notes || patch.isPending}
-              className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-40">
+              className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-40">
         {patch.isPending ? 'Guardando…' : 'Guardar nota'}
       </button>
     </Sheet>
@@ -388,7 +388,7 @@ function CodeSheet({ product, onClose }: { product: InventoryProduct; onClose: (
         </div>
         {patch.error && <p className="text-sm text-red-600">{friendlyError(patch.error)}</p>}
         <button onClick={save} disabled={(barcode.trim() || null) === product.barcode || patch.isPending}
-                className="min-h-12 w-full rounded-lg bg-amber-700 font-medium text-white disabled:opacity-40">
+                className="min-h-12 w-full rounded-lg bg-marca-700 font-medium text-white disabled:opacity-40">
           {patch.isPending ? 'Guardando…' : 'Guardar código'}
         </button>
       </Sheet>
@@ -433,7 +433,7 @@ function SearchSheet({ products, current, onPick, onCreate, onClose }: {
         <div className="flex gap-2">
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar producto" aria-label="Buscar producto" autoFocus
                  className="min-h-12 min-w-0 flex-1 rounded-lg border bg-white px-3 text-base" />
-          <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg bg-amber-700 text-white" aria-label="Escanear para buscar">
+          <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg border bg-white text-marca-700" aria-label="Escanear para buscar">
             <ScanBarcode className="size-6" />
           </button>
         </div>
@@ -441,7 +441,7 @@ function SearchSheet({ products, current, onPick, onCreate, onClose }: {
           <div className="space-y-2 rounded-lg bg-stone-100 p-3 text-sm">
             <p>El código <b className="font-mono">{unknown}</b> no está en el catálogo.</p>
             {current && <button onClick={() => assignToCurrent(unknown)} className="w-full rounded-lg border bg-white p-3 text-left">Asignarlo a <b>{current.name}</b></button>}
-            <button onClick={() => onCreate({ barcode: unknown })} className="w-full rounded-lg bg-amber-700 p-3 text-white">Crear producto nuevo con este código</button>
+            <button onClick={() => onCreate({ barcode: unknown })} className="w-full rounded-lg bg-marca-700 p-3 text-white">Crear producto nuevo con este código</button>
           </div>
         )}
         {matches.length > 0 && (

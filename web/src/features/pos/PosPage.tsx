@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, FileText, MapPin, Maximize2, Plus, Printer, ReceiptText, ScanBarcode, Undo2 } from 'lucide-react'
+import { BookOpen, FileText, MapPin, Maximize2, Plus, Printer, ReceiptText, ScanBarcode, TriangleAlert, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLiveQuery } from 'dexie-react-hooks'
 import BarcodeScanner from '@/components/BarcodeScanner'
@@ -13,7 +13,7 @@ import { usePrintAgent } from '@/features/print/usePrintAgent'
 import { describirJob } from '@/features/print/core'
 import CajaIcon from '@/components/CajaIcon'
 import { CAJAS, CAJA_LABEL, CAJA_THEME, bumpUsage, cajaOf, readUsage, useCajaPref } from '@/lib/caja'
-import { chip, segmentIdle } from '@/lib/chip'
+import { chip, chipColors, segmentIdle } from '@/lib/chip'
 import { normalizeCode } from '@/features/locations/api'
 import ProductImage from '@/components/ProductImage'
 import { igvBreakdown, money } from '@/lib/format'
@@ -39,6 +39,9 @@ import TicketeraAviso from '@/features/ticketera/TicketeraAviso'
 import { impresionVenta, numeroDeVenta } from '@/features/ticketera/desde'
 import { describeReceipt, fmtPhone, formOf } from '@/features/board/comprobante'
 import ReceiptRequestSheet from './ReceiptRequestSheet'
+import Aviso from '@/components/Aviso'
+import StockLabel from '@/components/StockLabel'
+import { stockLevel } from '@/lib/stockLevel'
 
 const METHODS: { id: PaymentMethod; label: string }[] = [
   { id: 'efectivo', label: 'Efectivo' }, { id: 'yape', label: 'Yape' },
@@ -273,7 +276,7 @@ export default function PosPage() {
                  enterKeyHint="search" autoCorrect="off" autoCapitalize="none" spellCheck={false}
                  aria-label={`Buscar en ${CAJA_LABEL[caja]}`} placeholder={`Buscar en ${CAJA_LABEL[caja]}…`} className="min-w-0 flex-1 rounded-lg border p-3 text-base" />
           {query && <button onClick={() => setQuery('')} className="grid min-w-11 shrink-0 place-items-center rounded-lg border bg-white" aria-label="Limpiar búsqueda">✕</button>}
-          <button onClick={() => setScanning(true)} className={`min-w-12 shrink-0 rounded-lg px-4 text-white ${theme.solid}`} aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
+          <button onClick={() => setScanning(true)} className={`min-w-12 shrink-0 rounded-lg border bg-white px-4 ${theme.text}`} aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
           {(caja === 'copias' || agent.pendientes.length > 0) && <button onClick={() => setPrintOpen(true)} aria-label={`Trabajos de impresión (${agent.pendientes.length} pendientes)`}
                   className="relative min-w-12 shrink-0 rounded-lg border bg-white px-3">
             <Printer className="mx-auto size-6" />
@@ -307,12 +310,12 @@ export default function PosPage() {
         {agent.ultimoNuevo && (
           <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-stone-900 p-2 pl-3 text-sm text-white">
             <span className="min-w-0 flex-1"><Printer className="mr-1 inline size-4 align-[-0.15em]" />Nuevo trabajo: {describirJob(agent.ultimoNuevo)}</span>
-            <button onClick={() => { agent.descartarAviso(); setPrintOpen(true) }} className="min-h-11 rounded bg-amber-600 px-3">Asignar</button>
+            <button onClick={() => { agent.descartarAviso(); setPrintOpen(true) }} className="min-h-11 rounded bg-marca-700 px-3">Asignar</button>
             <button onClick={agent.descartarAviso} className="grid size-11 place-items-center" aria-label="Cerrar aviso">✕</button>
           </div>
         )}
-        {!online && <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-800">Sin internet: las ventas se guardan en el equipo y se envían al reconectar.</p>}
-        {online && serverDown && pendingCount - errorCount > 0 && <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-800">El servidor no responde: las ventas se guardan en el equipo y se envían solas cuando vuelva. Puedes seguir cobrando.</p>}
+        {!online && <Aviso className="mb-2">Sin internet: las ventas se guardan en el equipo y se envían al reconectar.</Aviso>}
+        {online && serverDown && pendingCount - errorCount > 0 && <Aviso className="mb-2">El servidor no responde: las ventas se guardan en el equipo y se envían solas cuando vuelva. Puedes seguir cobrando.</Aviso>}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {results.map(p => {
@@ -331,7 +334,7 @@ export default function PosPage() {
                       <span className="font-semibold">{money(p.price)}</span>
                       {p.track_stock === false
                         ? <span className="text-stone-500">por {p.unit}</span>
-                        : <span className={p.stock <= p.min_stock ? 'text-red-600' : 'text-stone-500'}>{p.stock} {p.unit}</span>}
+                        : <StockLabel product={p} className={stockLevel(p) === 'normal' ? 'text-stone-500' : ''} />}
                     </div>
                     {!!p.presentations?.length && (
                       <div className="mt-0.5 truncate text-xs text-stone-500">{p.presentations.map(pr => `${pr.name} ${money(pr.price)}`).join(' · ')}</div>
@@ -348,7 +351,7 @@ export default function PosPage() {
           })}
           {query.trim().length >= 2 && canCreate && online && !results.some(p => p.name.toLowerCase() === query.trim().toLowerCase()) && (
             <button onClick={() => setCreating({ name: query.trim() })}
-                    className="grid min-h-24 place-items-center rounded-lg border border-dashed bg-white p-3 text-sm text-amber-800">
+                    className="grid min-h-24 place-items-center rounded-lg border border-dashed bg-white p-3 text-sm text-marca-800">
               + Crear «{query.trim()}»
             </button>
           )}
@@ -385,7 +388,7 @@ export default function PosPage() {
         <div className="flex items-center">
           <h2 className="flex-1 font-semibold">
             Ticket <span className={`ml-1 rounded px-2 py-0.5 text-xs ${theme.soft} ${theme.text}`}><CajaIcon caja={caja} /> {CAJA_LABEL[caja]}</span>
-            {pendingCount - errorCount > 0 && <span className="ml-2 rounded bg-amber-100 px-2 text-xs text-amber-800">{pendingCount - errorCount} por sincronizar</span>}
+            {pendingCount - errorCount > 0 && <span className="ml-2 rounded bg-stone-200 px-2 text-xs font-medium text-stone-700">{pendingCount - errorCount} por sincronizar</span>}
               {errorCount > 0 && <span className="ml-2 rounded bg-red-100 px-2 text-xs text-red-700">{errorCount} con error</span>}
           </h2>
           <button onClick={() => setTicketOpen(false)} className="-mr-2 grid size-11 place-items-center text-xl md:hidden" aria-label="Cerrar ticket">✕</button>
@@ -399,7 +402,7 @@ export default function PosPage() {
           </div>
         )}
         {returned.length > 0 && (
-          <div className="flex items-center gap-2 rounded-lg bg-rose-50 py-1 pl-3 text-sm text-rose-900">
+          <div className="flex items-center gap-2 rounded-lg bg-red-50 py-1 pl-3 text-sm text-red-900">
             <Undo2 className="size-4 shrink-0" />
             <span className="min-w-0 flex-1">
               {kind === 'cambio' ? 'Cambio' : 'Devolución'} de la venta <b className="font-mono">#{returned[0].returns_sale_number}</b>
@@ -411,7 +414,7 @@ export default function PosPage() {
         <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 space-y-3">
         <ul className="divide-y">
           {lines.map(l => l.returns_item_id != null ? (
-            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm text-rose-800">
+            <li key={l.key} className="flex items-center gap-1.5 py-1 text-sm text-red-800">
               <Undo2 className="size-4 shrink-0" aria-label="Devuelto" />
               <span className="min-w-0 flex-1 break-words">{l.description}</span>
               <span className="shrink-0 tabular-nums">{l.qty}</span>
@@ -429,7 +432,7 @@ export default function PosPage() {
                     <div className="flex items-start">
                       <span className="min-w-0 flex-1 break-words font-medium">{l.description}
                         {p && overStock(p, inTicket(lines, p.id)) && (
-                          <span className="block text-xs font-normal text-amber-700">Sin stock suficiente en el sistema (hay {Math.max(p.stock, 0)} {p.unit})</span>
+                          <span className="mt-1 block w-fit rounded-md border border-aviso-600 bg-aviso-100 text-aviso-900 px-1.5 py-0.5 text-xs font-medium"><TriangleAlert aria-hidden className="mr-1 inline size-3.5 align-[-0.15em]" />Sin stock suficiente en el sistema (hay {Math.max(p.stock, 0)} {p.unit})</span>
                         )}
                       </span>
                       <button aria-label="Quitar" onClick={() => removeLine(l)} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center text-stone-500">✕</button>
@@ -477,14 +480,14 @@ export default function PosPage() {
 
         {/* Boleta o factura para emitir después en SOL: queda como tarjeta en el tablero (solo ventas, no cambios). */}
         {kind === 'venta' && lines.length > 0 && (receipt ? (
-          <div className="flex items-center gap-2 rounded-lg bg-cyan-50 py-1 pl-3 text-sm text-cyan-900">
+          <div className="flex items-center gap-2 rounded-lg bg-marca-50 py-1 pl-3 text-sm text-marca-900">
             <ReceiptText className="size-4 shrink-0" />
             <button onClick={() => setReceiptOpen(true)} className="min-h-11 min-w-0 flex-1 text-left">
               <span className="block truncate">{describeReceipt(receipt)}</span>
               {receipt.phone && <span className="block text-xs">💬 {fmtPhone(receipt.phone)}</span>}
             </button>
             <button onClick={() => carts[caja].setReceipt(null)} aria-label="Quitar el comprobante pedido"
-                    className="grid size-11 shrink-0 place-items-center text-cyan-700">✕</button>
+                    className="grid size-11 shrink-0 place-items-center text-marca-700">✕</button>
           </div>
         ) : (
           <button onClick={() => setReceiptOpen(true)}
@@ -499,7 +502,7 @@ export default function PosPage() {
         <div className="flex flex-wrap gap-1">
           {METHODS.map(m => (
             <button key={m.id} onClick={() => setMethod(m.id)}
-                    className={`min-h-11 flex-1 rounded border px-3 text-sm ${method === m.id ? `${theme.solid} text-white` : ''}`}>{m.label}</button>
+                    className={`min-h-11 flex-1 rounded border px-3 text-sm ${chipColors(method === m.id, theme.tone)}`}>{m.label}</button>
           ))}
         </div>
 
@@ -511,9 +514,9 @@ export default function PosPage() {
           <span>Total</span><span>{money(total)}</span>
         </div>
         <TicketeraAviso />
-        {blockedReturn && <p className="text-xs text-rose-700">Solo el administrador registra devoluciones de dinero sin cambio.</p>}
+        {blockedReturn && <p className="text-xs text-red-700">Solo el administrador registra devoluciones de dinero sin cambio.</p>}
         <button disabled={!lines.length || paying || blockedReturn} onClick={pay} aria-busy={paying}
-                className={`w-full rounded-lg p-3 font-medium text-white disabled:opacity-40 ${total < 0 ? 'bg-rose-700' : theme.solid}`}>
+                className={`w-full rounded-lg p-3 font-medium text-white disabled:opacity-40 ${total < 0 ? 'bg-red-700' : theme.solid}`}>
           {paying ? 'Registrando…'
             : total < 0 ? `Devolver ${money(-total)} al cliente`
             : kind === 'cambio' ? (total === 0 ? 'Registrar cambio (sin diferencia)' : `Cobrar diferencia ${money(total)}`)

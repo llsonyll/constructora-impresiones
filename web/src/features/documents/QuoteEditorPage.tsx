@@ -120,7 +120,7 @@ export default function QuoteEditorPage() {
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(7rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title={title} back={back} backLabel={fromTicket ? 'Ventas' : 'Documentos'} />
       {!ready && <p className="text-stone-500">Cargando…</p>}
-      {fromTicket && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">Con los productos del ticket. Al guardar, el ticket se vacía para atender a otro cliente.</p>}
+      {fromTicket && <p className="rounded-lg bg-marca-50 p-2 text-sm text-marca-900">Con los productos del ticket. Al guardar, el ticket se vacía para atender a otro cliente.</p>}
 
       <section className="grid gap-2 rounded-lg bg-white p-3 shadow sm:grid-cols-2">
         <label className="text-xs text-stone-500 sm:col-span-2">Cliente (nombre o razón social)
@@ -141,18 +141,18 @@ export default function QuoteEditorPage() {
           <ul className="divide-y rounded-lg border">
             {matches.map(p => (
               <li key={p.id}>
-                <button onClick={() => addProduct(p)} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-amber-50">
+                <button onClick={() => addProduct(p)} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm active:bg-stone-100">
                   <span className="min-w-0 flex-1">{p.name}
                     {p.locations?.[0] && <span className="ml-1 font-mono text-xs text-stone-500"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0]}</span>}
                     <span className="block text-xs text-stone-500">{p.track_stock ? `stock ${p.stock} ${p.unit}` : `por ${p.unit}`}</span>
                   </span>
                   <span className="shrink-0 tabular-nums">{money(p.price)}</span>
-                  <span className="shrink-0 text-amber-800">+</span>
+                  <span className="shrink-0 text-marca-800">+</span>
                 </button>
                 {!!p.presentations?.length && (
                   <div className="flex flex-wrap gap-1.5 px-3 pb-2">
                     {p.presentations.map(pr => (
-                      <button key={pr.name} onClick={() => addProduct(p, pr)} className="min-h-11 rounded-full border px-3 text-sm active:bg-amber-50">
+                      <button key={pr.name} onClick={() => addProduct(p, pr)} className="min-h-11 rounded-full border px-3 text-sm active:bg-stone-100">
                         + {pr.name} <span className="text-xs text-stone-500">({pr.qty} {p.unit})</span> <span className="tabular-nums">{money(pr.price)}</span>
                       </button>
                     ))}
@@ -220,7 +220,7 @@ export default function QuoteEditorPage() {
           <div className="text-xs text-stone-500">Incluye IGV {money(igvBreakdown(total).igv)} · {lines.length} ítem{lines.length === 1 ? '' : 's'}</div>
         </div>
         <button onClick={onSave} disabled={!valid || save.isPending || !ready}
-                className="min-h-12 rounded-lg bg-amber-700 px-5 font-medium text-white disabled:opacity-40">
+                className="min-h-12 rounded-lg bg-marca-700 px-5 font-medium text-white disabled:opacity-40">
           {save.isPending ? 'Guardando…' : 'Guardar cotización'}
         </button>
       </div>

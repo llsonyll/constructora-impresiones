@@ -25,6 +25,23 @@ el mouse (solo en equipos con mouse) y se oscurece al tocarlo; el elegido no cam
 muestran la manito y un anillo de foco al navegar con teclado (`index.css`). Un filtro nuevo usa estas clases en
 lugar de repetir los colores.
 
+**Colores**: cada color tiene **un solo trabajo** y las clases llevan el nombre de ese trabajo (se definen en
+`src/index.css`; las pantallas no usan `amber-*`, `sky-*` ni `green-*` sueltos):
+
+| Clases | Color | Para qué |
+|---|---|---|
+| `marca-*` | petróleo | botones generales, sección activa, enlaces, foco y lo elegido fuera de una caja |
+| `ferreteria-*` / `copias-*` | ámbar / índigo | la caja en la que se está cobrando (vía `CAJA_THEME`) |
+| `aviso-*` | amarillo | **solo** advertencias que hay que atender (sin internet, sin stock suficiente…), con `components/Aviso` |
+| `red-*` | rojo | error, agotado o negativo, vencido, falta dinero, anular, eliminar, devolver |
+| `listo-*` | verde lima | guardado, hecho, cuadra |
+| `stone-*` | gris | todo lo demás: textos, etiquetas de estado sin urgencia (*por sincronizar*, *revisar*), tipos |
+
+El amarillo no se usa para nada de todos los días: si está siempre a la vista, el ojo se acostumbra y el aviso pierde
+fuerza. El color **lleno** se reserva para la caja activa y el botón principal; un filtro elegido va en el tono suave
+con borde. El verde de los botones de WhatsApp es el de WhatsApp. El **stock** se muestra con `components/StockLabel`:
+bajo (en el mínimo o debajo) en negrita con ↓; agotado o negativo en rojo con ⊗.
+
 **Navegación** (`components/Layout.tsx`): en el celular, pestañas abajo (las de todos los días de cada rol + *Más*);
 en el escritorio, barra lateral con todas las secciones, sus avisos y *Salir* (en tablet solo íconos, desde 1024 px
 con nombres). Una barra fija de ancho completo usa `inset-x-main` (no `inset-x-0`) para no quedar debajo de la barra
@@ -81,8 +98,8 @@ Los usuarios nuevos quedan `active=false` hasta que un admin los apruebe.
 - **Surtido** (`/inventario/surtido`): el stock de una línea como tabla **color × presentación** para decidir qué
   pedir (p. ej. ESMALTE · CRONS: filas por color, columnas 1/32 · 1/16 · 1/8 · 1/4 GL). Se elige una marca (tarjetas
   con cuántos productos tiene y cuántos hay por reponer), y se filtra por categoría, presentación, búsqueda (“azul”),
-  *Solo agotados o bajos* e *Incluir inactivos*; los filtros quedan en la dirección. Casilla roja = agotado, ámbar = en
-  o bajo el mínimo, `·` = ese color no existe en ese tamaño, `×2` = producto repetido; fila *Total* por tamaño.
+  *Solo agotados o bajos* e *Incluir inactivos*; los filtros quedan en la dirección. Casilla roja = agotado, gris en
+  negrita = en o bajo el mínimo, `·` = ese color no existe en ese tamaño, `×2` = producto repetido; fila *Total* por tamaño.
   **Tocar** una casilla suma 1 a la cantidad a pedir y **mantenerla presionada** (o clic derecho) quita 1; la casilla
   muestra `+cantidad` y lo que hay. *+ Agotados al pedido* agrega de una vez los agotados o bajos de la línea (hasta el
   mínimo, o 1). El pedido se guarda en el equipo; *Armar pedido* abre una orden de compra nueva con esos productos y
@@ -328,7 +345,7 @@ hook `useProductMatcher`) en Ventas, Inventario, Conteo, Precios, Ubicaciones, �
 - **Cobrar a otro precio** (`features/pos/linePrice.ts`, cualquier rol que venda): bajo el subtotal va el precio por
   unidad (*S/ 2.00 c/u*); al tocarlo se escribe el que se cobró (acepta coma) y la línea se recalcula. Vale **solo para
   esa venta**: el catálogo no cambia (para eso, Inventario). Si queda distinto al del catálogo (o al de la presentación),
-  el precio sale en ámbar con *Lista S/ 2.00 · Volver*. La venta guarda el precio cobrado, así que *Hoy*, *Reportes*,
+  el precio sale en petróleo con *Lista S/ 2.00 · Volver*. La venta guarda el precio cobrado, así que *Hoy*, *Reportes*,
   el ticket y los datos para SOL salen con ese precio. Si con el cambio la línea queda igual a otra del mismo producto,
   se juntan. Lo devuelto en un cambio no se edita (se devuelve a lo que pagó).
 - **Cobrar un total redondo** (3 tornillos de S/ 0.70 por S/ 2.00): se toca el **subtotal** de la línea y se escribe lo
@@ -421,7 +438,7 @@ por RPC.
   2. **Ítems en SOL**: una tarjeta por ítem con botones grandes que copian *Cant.*, *Descripción* y *Valor unit. sin
      IGV* (más precio e importe con IGV, para cotejar). Copiar el valor unitario, lo último que se llena en SOL, da el
      ítem por **registrado**: borde verde, ✓ y se pliega en una línea (tocarla lo abre; *Volver a pendiente* lo
-     rehace; *Marcar registrado* sin copiar). El que sigue va con borde ámbar y se pone a la vista solo. El pie
+     rehace; *Marcar registrado* sin copiar). El que sigue va con borde petróleo y se pone a la vista solo. El pie
      *Copiar cantidad / descripción / valor unitario del ítem N* copia los datos en orden, para solo pegar en SOL. Al
      final, op. gravada, IGV y total para compararlos con SOL. El avance queda en la pestaña (`sessionStorage`) si
      la hoja se cierra o se recarga, y se olvida al registrar; la lógica está en `solProgreso.ts` (probada en
@@ -546,13 +563,14 @@ PDF de 80 mm desde el navegador, o el mismo documento en hoja A4. Lógica en `fe
 - **Imprimir** en un turno cerrado (ticket de 80 mm u hoja A4, según el selector): el resumen (ventas por medio de pago, gastos, esperado, contado, cuadra /
   sobra / falta, nota y línea de firma) por la ticketera o en PDF de 80 mm.
 - **Compartir** en un turno cerrado: la misma imagen y texto de WhatsApp que en *Reportes*, con el color de la caja,
-  el resultado grande (*Cuadra ✓* en verde, *Falta* en rojo, *Sobra* en celeste), ventas por medio de pago, efectivo
+  el resultado grande (*Cuadra ✓* en verde, *Falta* en rojo, *Sobra* en petróleo), ventas por medio de pago, efectivo
   (ventas en efectivo, gastos, esperado, contado), la nota y quién cerró. Para mandárselo al dueño al cerrar el turno.
 
 ## Tablero (`/tablero`, todos los roles)
 
 Tareas, encargos y avisos del día a día que antes iban en papelitos o de palabra (migración `20261201000000_tablero`,
-tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y los datos que pide:
+tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su ícono gris, su nombre escrito y
+los datos que pide; el color queda para lo vencido o urgente (rojo) y lo hecho (verde lima):
 
 | Tipo | Datos | Se cierra sola |
 |---|---|---|
@@ -614,7 +632,8 @@ tabla `board_cards`). Cada tarjeta tiene un **tipo**, con su color e ícono y lo
 
 ## Agenda (`/agenda`, todos los roles)
 
-Calendario de fechas importantes del negocio (migración `20261104210000_agenda`). Tipos, cada uno con su color e icono:
+Calendario de fechas importantes del negocio (migración `20261104210000_agenda`). Tipos, cada uno con su icono y el color
+en un punto (el título va en texto oscuro; lo vencido, en rojo; lo hecho, en gris tachado):
 **Servicios** (luz, agua, internet, alquiler…), **Pedidos y materiales** (recepción), **Cuotas y facturas**,
 **Mantenimiento** (visitas técnicas de la fotocopiadora y la impresora, cambio de tóner) y **Otro**.
 

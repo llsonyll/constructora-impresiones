@@ -128,20 +128,20 @@ export default function QuickCreateSheet({ initialName = '', initialBarcode = ''
           <button type="button" onClick={() => setScanning(true)} className="min-w-12 shrink-0 rounded-lg border px-3" aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
         </div>
         {visibleDupes.length > 0 && (
-          <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+          <div className="space-y-2 rounded-lg border border-aviso-600 bg-aviso-100 text-aviso-900 p-3 text-sm" role="alert">
             <p className="font-medium">Ya existe un producto con este nombre:</p>
             <ul className="space-y-2">
               {visibleDupes.map(p => (
                 <li key={p.id} className="flex items-center gap-2">
                   <span className="min-w-0 flex-1">
                     <span className="block break-words">{p.name}</span>
-                    <span className="text-xs text-amber-800">
+                    <span className="text-xs">
                       {p.sku} · {p.price != null ? money(p.price) : 'sin precio'}{!p.active && ' · inactivo'}
                       {p.track_stock && ` · stock ${Number(p.stock)}`}
                     </span>
                   </span>
                   {usable(p)
-                    ? <button type="button" onClick={() => onCreated(p, true)} className="min-h-10 shrink-0 rounded-lg bg-amber-700 px-3 text-white">Usar este</button>
+                    ? <button type="button" onClick={() => onCreated(p, true)} className="min-h-10 shrink-0 rounded-lg bg-marca-700 px-3 text-white">Usar este</button>
                     : <span className="max-w-[9rem] shrink-0 text-right text-xs">Sin precio: pide que se lo pongan en Inventario</span>}
                 </li>
               ))}
@@ -157,7 +157,7 @@ export default function QuickCreateSheet({ initialName = '', initialBarcode = ''
         <PhotoInput file={photo} onChange={setPhoto} busy={saving && !!photo} />
         <p className="text-xs text-stone-500">Se crea con SKU automático y marcado “por revisar” para completar costo y categoría luego.</p>
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button disabled={saving || !name.trim() || (requirePrice && !price.trim())} className={`w-full rounded-lg p-3 font-medium disabled:opacity-50 ${visibleDupes.length ? 'border border-amber-700 bg-white text-amber-800' : 'bg-amber-700 text-white'}`}>
+        <button disabled={saving || !name.trim() || (requirePrice && !price.trim())} className={`w-full rounded-lg p-3 font-medium disabled:opacity-50 ${visibleDupes.length ? 'border border-marca-700 bg-white text-marca-800' : 'bg-marca-700 text-white'}`}>
           {saving ? 'Creando…' : visibleDupes.length ? 'Crear otro igual de todas formas' : submitLabel}
         </button>
       </form>

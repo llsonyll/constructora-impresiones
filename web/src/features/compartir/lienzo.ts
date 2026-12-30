@@ -13,9 +13,9 @@ const TINTA = { fuerte: '#1c1917', normal: '#44403c', suave: '#78716c', tenue: '
 const LINEA = '#e7e5e4'            // stone-200
 const PISTA = '#f5f5f4'            // stone-100
 const TONO: Record<Tono, { texto: string; fondo: string }> = {
-  bien: { texto: '#15803d', fondo: '#f0fdf4' },     // green-700 / green-50
+  bien: { texto: '#4d7c0f', fondo: '#f7fee7' },     // listo-700 / listo-50
   mal: { texto: '#dc2626', fondo: '#fef2f2' },      // red-600 / red-50
-  aviso: { texto: '#0369a1', fondo: '#f0f9ff' },    // sky-700 / sky-50 (sobra: igual que en la pantalla)
+  aviso: { texto: '#0f766e', fondo: '#f0f9f7' },    // marca-700 / marca-50 (sobra: igual que en la pantalla)
   neutro: { texto: '#44403c', fondo: '#f5f5f4' },
 }
 

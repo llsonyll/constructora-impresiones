@@ -1,16 +1,39 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Tokens de shadcn/ui con la marca (ámbar) y neutros stone. Las pantallas existentes siguen usando amber-* / stone-*. */
+/*
+ * Paleta: cada color tiene un solo trabajo, y las clases llevan el nombre de ese trabajo (README, «Colores»).
+ * Las pantallas usan estos nombres, no amber-*, sky-* ni green-*: así cambiar un color es cambiarlo aquí.
+ */
+@theme {
+  /* Marca (petróleo): botones generales, sección activa, enlaces, foco y lo elegido fuera de una caja. */
+  --color-marca-50: #f0f9f7;  --color-marca-100: #e0f2ef; --color-marca-200: #c5e5e0; --color-marca-300: #8fcac2;
+  --color-marca-400: #4fa9a0; --color-marca-500: #24908a; --color-marca-600: #14807a; --color-marca-700: #0f766e;
+  --color-marca-800: #115e59; --color-marca-900: #134e4a;
+  /* Caja Ferretería (ámbar). */
+  --color-ferreteria-50: #fff7ed;  --color-ferreteria-100: #ffedd5; --color-ferreteria-200: #fed7aa;
+  --color-ferreteria-300: #fdba74; --color-ferreteria-600: #d97706; --color-ferreteria-700: #b45309;
+  --color-ferreteria-800: #92400e; --color-ferreteria-900: #7c2d12;
+  /* Caja Copias y librería (índigo). */
+  --color-copias-50: #eef2ff;  --color-copias-100: #e0e7ff; --color-copias-200: #c7d2fe; --color-copias-300: #a5b4fc;
+  --color-copias-600: #4f46e5; --color-copias-700: #4338ca; --color-copias-800: #3730a3;
+  /* Aviso (amarillo): SOLO advertencias que hay que atender. Úsalo con components/Aviso. */
+  --color-aviso-50: #fefce8; --color-aviso-100: #fef08a; --color-aviso-600: #ca8a04; --color-aviso-900: #713f12;
+  /* Listo (verde lima): guardado, hecho, cuadra. */
+  --color-listo-50: #f7fee7;  --color-listo-100: #ecfccb; --color-listo-200: #d9f99d; --color-listo-300: #bef264;
+  --color-listo-700: #4d7c0f; --color-listo-800: #3f6212; --color-listo-900: #365314;
+}
+
+/* Tokens de shadcn/ui con la marca y neutros stone. */
 :root {
   --background: var(--color-white);
   --foreground: var(--color-stone-900);
-  --primary: var(--color-amber-700);
+  --primary: var(--color-marca-700);
   --primary-foreground: var(--color-white);
   --muted: var(--color-stone-300);
   --muted-foreground: var(--color-stone-500);
   --border: var(--color-stone-200);
-  --ring: var(--color-amber-600);
+  --ring: var(--color-marca-900);
   --destructive: var(--color-red-600);
   --radius: 0.5rem;
 }
@@ -50,6 +73,11 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
+  /*
+   * Bordes grises por defecto: Tailwind 4 los deja del color del texto (casi negros). Solo en pantalla: al imprimir
+   * siguen oscuros, porque la ticketera es térmica y el gris sale punteado.
+   */
+  @media screen { *, ::before, ::after { border-color: var(--color-stone-300); } }
   /* Sin el retraso de doble toque para zoom en botones y enlaces. */
   a, button, input, select, textarea, label { touch-action: manipulation; }
   /* Tailwind 4 dejó los botones con el cursor de flecha: la manito indica en la PC que se puede presionar. */

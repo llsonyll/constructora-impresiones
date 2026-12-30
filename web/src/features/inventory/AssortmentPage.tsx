@@ -173,7 +173,7 @@ export default function AssortmentPage() {
         Stock por color y presentación (en pernos y tornillos, por diámetro y largo). <b>Toca</b> una casilla para pedir 1 más y <b>mantén presionado</b> para quitar 1.
       </p>
 
-      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-100 px-3 py-2 md:mx-0 md:px-0">
+      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-50 px-3 py-2 md:mx-0 md:px-0">
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar: esmalte, spray azul, perno 3/8…"
@@ -183,13 +183,13 @@ export default function AssortmentPage() {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <select value={category} onChange={e => setParam('categoria', e.target.value)} aria-label="Categoría"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category ? 'border-amber-700 bg-amber-50 font-medium text-amber-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
             <option value="">Todas las categorías</option>
             <option value="sin">Sin categoría</option>
             <CategoryOptions categories={categories} />
           </select>
           <select value={brand ?? '\u0000'} onChange={e => setParam('marca', e.target.value === '\u0000' ? null : e.target.value)} aria-label="Marca"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${brand != null ? 'border-amber-700 bg-amber-50 font-medium text-amber-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${brand != null ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
             <option value={'\u0000'}>Todas las marcas</option>
             {brandStats.map(([b, s]) => <option key={b} value={b}>{brandLabel(b)} ({s.n})</option>)}
           </select>
@@ -202,11 +202,11 @@ export default function AssortmentPage() {
         )}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" checked={onlyLow} onChange={e => setParam('bajos', e.target.checked ? '1' : null)} className="size-5 accent-amber-700" />
+            <input type="checkbox" checked={onlyLow} onChange={e => setParam('bajos', e.target.checked ? '1' : null)} className="size-5 accent-marca-700" />
             Solo agotados o bajos
           </label>
           <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" checked={withInactive} onChange={e => setParam('inactivos', e.target.checked ? '1' : null)} className="size-5 accent-amber-700" />
+            <input type="checkbox" checked={withInactive} onChange={e => setParam('inactivos', e.target.checked ? '1' : null)} className="size-5 accent-marca-700" />
             Incluir inactivos
           </label>
         </div>
@@ -221,7 +221,7 @@ export default function AssortmentPage() {
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {brandStats.filter(([, s]) => s.n > 1).map(([b, s]) => (
               <li key={b}>
-                <button onClick={() => setParam('marca', b)} className="flex min-h-14 w-full flex-col justify-center rounded-lg border bg-white px-3 py-2 text-left active:bg-amber-50 md:hover:bg-amber-50">
+                <button onClick={() => setParam('marca', b)} className="flex min-h-14 w-full flex-col justify-center rounded-lg border bg-white px-3 py-2 text-left active:bg-stone-100 md:hover:bg-stone-100">
                   <span className="truncate font-medium">{brandLabel(b)}</span>
                   <span className="text-xs text-stone-500">
                     {s.n} productos{s.low > 0 && <> · <span className="text-red-600">{s.low} por reponer</span></>}
@@ -257,7 +257,7 @@ export default function AssortmentPage() {
             <button onClick={() => { if (confirm('¿Quitar todos los productos del pedido?')) setOrder({}) }}
                     className="grid min-h-11 w-11 place-items-center rounded-lg text-stone-300" aria-label="Quitar todo"><X className="size-5" /></button>
             <button onClick={copyOrder} className="grid min-h-11 w-11 place-items-center rounded-lg bg-stone-700" aria-label="Copiar lista"><Copy className="size-5" /></button>
-            <button onClick={makeOrder} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-sm font-medium whitespace-nowrap">
+            <button onClick={makeOrder} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-marca-700 px-3 text-sm font-medium whitespace-nowrap">
               <ShoppingCart className="size-5" />Armar pedido
             </button>
           </div>
@@ -296,7 +296,7 @@ function CreateMissing({ missing: { line, color, size }, onClose, onCreated }: {
       providerId={template?.provider_id ?? mostCommon(ps.map(p => p.provider_id))}
       submitLabel="Crear y agregar al pedido"
       intro={
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="rounded-lg bg-marca-50 p-3 text-sm text-marca-900">
           No tienes {what} en {line.line} · {brandLabel(line.brand)}. Revisa el nombre:
           se crea <b>por revisar</b> (sin precio no sale en Ventas) y entra al pedido. El costo lo pones en la orden y el precio, al recibir la compra.
         </p>
@@ -335,7 +335,7 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
             {visible.length} producto{visible.length !== 1 && 's'}{low > 0 && <> · <span className="text-red-600">{low} por reponer</span></>}
           </p>
         </div>
-        {low > 0 && <button onClick={onMarkLow} className="min-h-10 rounded-lg border px-3 text-sm text-amber-800">+ Agotados al pedido</button>}
+        {low > 0 && <button onClick={onMarkLow} className="min-h-10 rounded-lg border px-3 text-sm text-marca-800">+ Agotados al pedido</button>}
       </header>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
@@ -360,9 +360,9 @@ function LineTable({ line, order, onBump, onMarkLow, onCreate }: {
                     <td key={s.label} className="p-0.5 text-center">
                       {ps ? <Cell ps={ps} order={order} onBump={onBump} />
                         : <button onClick={() => onCreate(c, s.label)} aria-label={line.rows === 'diametro' ? `No existe ${c} X ${s.label}: crear y pedir` : `No existe ${c || 'sin color'} en ${s.label}: crear y pedir`}
-                                  className="group h-11 w-full min-w-[3.25rem] rounded-md text-stone-300 active:bg-amber-50 md:hover:bg-amber-50">
+                                  className="group h-11 w-full min-w-[3.25rem] rounded-md text-stone-300 active:bg-stone-100 md:hover:bg-stone-100">
                             <span className="group-active:hidden md:group-hover:hidden">·</span>
-                            <span className="hidden text-lg text-amber-700 group-active:inline md:group-hover:inline">+</span>
+                            <span className="hidden text-lg text-marca-700 group-active:inline md:group-hover:inline">+</span>
                           </button>}
                     </td>
                   )
@@ -395,9 +395,9 @@ function Cell({ ps, order, onBump }: {
   const out = ps.every(p => p.stock <= 0)
   const low = ps.some(isLow)
   const inactive = ps.every(p => !p.active)
-  const tone = on ? 'bg-amber-600 text-white'
+  const tone = on ? 'bg-marca-700 text-white'
     : out ? 'bg-red-50 text-red-700 font-semibold'
-    : low ? 'bg-amber-50 text-amber-800 font-medium'
+    : low ? 'bg-stone-200 text-stone-900 font-bold'
     : 'text-stone-900'
   const title = ps.map(p => `${p.name}: ${fmt(p.stock)} ${p.unit}${p.min_stock > 0 ? ` (mín. ${fmt(p.min_stock)})` : ''}`).join('\n')
   // Toque: +1. Mantener presionado (o clic derecho): −1.
@@ -427,8 +427,8 @@ function Legend() {
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-stone-500">
       <span><span className="inline-block size-3 rounded-sm bg-red-100 align-[-0.1em]" /> agotado</span>
-      <span><span className="inline-block size-3 rounded-sm bg-amber-100 align-[-0.1em]" /> en o bajo el mínimo</span>
-      <span><span className="inline-block size-3 rounded-sm bg-amber-600 align-[-0.1em]" /> en el pedido: +cantidad a pedir y lo que hay</span>
+      <span><span className="inline-block size-3 rounded-sm bg-stone-300 align-[-0.1em]" /> en o bajo el mínimo</span>
+      <span><span className="inline-block size-3 rounded-sm bg-marca-700 align-[-0.1em]" /> en el pedido: +cantidad a pedir y lo que hay</span>
       <span>· no existe en ese tamaño (tócalo para crearlo y pedirlo)</span>
       <span>×2 producto repetido</span>
     </div>

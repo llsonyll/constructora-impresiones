@@ -6,6 +6,7 @@ import { ErrorAgente } from '@/features/ticketera/agente'
 import { money } from '@/lib/format'
 import { useDescargas } from './DescargasProvider'
 import { descartar, etiquetaComprobante, guardarAjustes, leerAjustes, probar, type LecturaDescargas, type Prueba } from './descargas'
+import Aviso from '@/components/Aviso'
 
 const MAX_CARPETAS = 10
 const input = 'min-h-11 w-full min-w-0 rounded-lg border bg-white px-3 text-base'
@@ -110,7 +111,7 @@ export default function DescargasPage() {
           <input type="checkbox" className="size-5" checked={activo} onChange={e => setActivo(e.target.checked)} />
           Vigilar las Descargas de esta PC
         </label>
-        {!ruc && <p className="text-amber-700">Falta el RUC de la tienda en los datos del negocio: sin él no se descartan comprobantes de otro RUC.</p>}
+        {!ruc && <Aviso>Falta el RUC de la tienda en los datos del negocio: sin él no se descartan comprobantes de otro RUC.</Aviso>}
         {ruc && <p className="text-xs text-stone-500">Solo se toman comprobantes emitidos con el RUC {ruc}.</p>}
       </section>
 
@@ -149,7 +150,7 @@ export default function DescargasPage() {
           </form>
         )}
         {prueba && prueba.ruta === nueva.trim() && (
-          <p className={prueba.r.legible ? 'text-emerald-700' : 'text-red-600'}>
+          <p className={prueba.r.legible ? 'text-listo-700' : 'text-red-600'}>
             {prueba.r.legible
               ? `✅ Existe y se puede leer: ${prueba.r.archivos} comprobante(s) del portal adentro.`
               : `❌ ${prueba.r.existe ? `Existe pero no se puede leer (${prueba.r.error}).` : prueba.r.error ?? 'No existe.'}`}
@@ -160,7 +161,7 @@ export default function DescargasPage() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end">
         <button onClick={() => void guardar()} disabled={guardando || !cambios}
-                className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+                className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
           {guardando ? 'Guardando…' : 'Guardar'}
         </button>
       </div>

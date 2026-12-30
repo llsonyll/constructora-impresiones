@@ -21,12 +21,12 @@ export default function ReceivedItemSheet({ line, product, received, onEdit, onC
         </p>
       </div>
       <ProductLocations product={product} received={received} className="" />
-      {received.placed && <p className="-mt-2 text-xs text-green-700">✓ Lo recibido ya se sumó a una ubicación.</p>}
+      {received.placed && <p className="-mt-2 text-xs text-listo-700">✓ Lo recibido ya se sumó a una ubicación.</p>}
       <NotesSection product={product} />
       <PhotoSection product={product} className="" />
       <div className="flex justify-between gap-2 border-t pt-3">
         <button onClick={onEdit} className="min-h-11 rounded border px-3 text-sm">Ficha completa</button>
-        <button onClick={onClose} className="min-h-11 rounded bg-amber-700 px-5 text-sm text-white">Listo</button>
+        <button onClick={onClose} className="min-h-11 rounded bg-marca-700 px-5 text-sm text-white">Listo</button>
       </div>
     </Sheet>
   )
@@ -51,7 +51,7 @@ function NotesSection({ product }: { product: InventoryProduct }) {
                 className="w-full rounded border px-2 py-2 text-base sm:text-sm" />
       <div className="flex items-center justify-end gap-2">
         {error && <p className="flex-1 text-sm text-red-600">{error}</p>}
-        {!changed && !!product.notes && patch.isSuccess && <span className="text-xs text-green-700">✓ Guardado</span>}
+        {!changed && !!product.notes && patch.isSuccess && <span className="text-xs text-listo-700">✓ Guardado</span>}
         {changed && (
           <button onClick={save} disabled={patch.isPending} className="min-h-11 rounded border px-3 text-sm disabled:opacity-50">
             {patch.isPending ? 'Guardando…' : 'Guardar nota'}

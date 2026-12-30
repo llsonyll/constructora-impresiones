@@ -55,29 +55,29 @@ export interface Occurrence {
 }
 
 export const KIND: Record<AgendaKind, {
-  label: string; short: string; icon: LucideIcon; dot: string; soft: string; text: string
+  label: string; short: string; icon: LucideIcon; dot: string; text: string
   /** Repetición sugerida al elegir el tipo. */
   repeat: string
   suggestions: string[]
 }> = {
   servicio: {
-    label: 'Servicios (luz, agua…)', short: 'Servicio', icon: Zap, dot: 'bg-amber-500', soft: 'bg-amber-50', text: 'text-amber-800',
+    label: 'Servicios (luz, agua…)', short: 'Servicio', icon: Zap, dot: 'bg-fuchsia-500', text: 'text-fuchsia-700',
     repeat: 'month:1', suggestions: ['Luz (electricidad)', 'Agua', 'Internet', 'Teléfono', 'Alquiler del local', 'Arbitrios'],
   },
   pedido: {
-    label: 'Pedidos y materiales', short: 'Pedido', icon: Truck, dot: 'bg-sky-600', soft: 'bg-sky-50', text: 'text-sky-800',
+    label: 'Pedidos y materiales', short: 'Pedido', icon: Truck, dot: 'bg-sky-600', text: 'text-sky-700',
     repeat: '', suggestions: ['Recepción de pedido', 'Llegada de materiales', 'Recoger pedido'],
   },
   pago: {
-    label: 'Cuotas y facturas', short: 'Pago', icon: Receipt, dot: 'bg-violet-600', soft: 'bg-violet-50', text: 'text-violet-800',
+    label: 'Cuotas y facturas', short: 'Pago', icon: Receipt, dot: 'bg-purple-800', text: 'text-purple-800',
     repeat: 'month:1', suggestions: ['Cuota del préstamo', 'Factura de proveedor', 'Letra', 'Impuestos SUNAT'],
   },
   mantenimiento: {
-    label: 'Mantenimiento (copiadora e impresora)', short: 'Mantenimiento', icon: Wrench, dot: 'bg-teal-600', soft: 'bg-teal-50', text: 'text-teal-800',
+    label: 'Mantenimiento (copiadora e impresora)', short: 'Mantenimiento', icon: Wrench, dot: 'bg-stone-900', text: 'text-stone-900',
     repeat: '', suggestions: ['Mantenimiento de la fotocopiadora', 'Mantenimiento de la impresora', 'Cambio de tóner', 'Visita del técnico'],
   },
   otro: {
-    label: 'Otro', short: 'Otro', icon: StickyNote, dot: 'bg-stone-500', soft: 'bg-stone-100', text: 'text-stone-700',
+    label: 'Otro', short: 'Otro', icon: StickyNote, dot: 'border border-stone-500 bg-white', text: 'text-stone-600',
     repeat: '', suggestions: [],
   },
 }

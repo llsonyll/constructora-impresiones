@@ -134,7 +134,7 @@ export default function ReportsPage() {
   const titular = titularReporte(r, { from, to, today, atajo: activePreset, variacion: comparacion?.variacion ?? null, cortado: comparacion?.cortado })
   const maxDia = Math.max(0, ...byDay.map(([, d]) => d.ferreteria + d.copias))
   const tonoComparacion = !comparacion || Math.round(comparacion.variacion * 100) === 0 ? 'text-stone-500'
-    : comparacion.variacion > 0 ? 'text-green-700' : 'text-red-600'
+    : comparacion.variacion > 0 ? 'text-listo-700' : 'text-red-600'
 
   const isDefault = from === ranges[3].from && to === today && !caja && !shift && !method && !cashier && !category
   const resetFilters = () => { setFrom(ranges[3].from); setTo(today); setCaja(''); setShift(''); setMethod(''); setCashier(''); setCategory('') }
@@ -168,7 +168,7 @@ export default function ReportsPage() {
 
         <div className="flex flex-wrap gap-2">
           {(['', ...CAJAS] as const).map(c => (
-            <button key={c} onClick={() => { setCaja(c); setCategory('') }} className={chip(caja === c)}>{c ? <><CajaIcon caja={c} /> {CAJA_LABEL[c]}</> : 'Ambas cajas'}</button>
+            <button key={c} onClick={() => { setCaja(c); setCategory('') }} className={chip(caja === c, c ? CAJA_THEME[c].tone : 'marca')}>{c ? <><CajaIcon caja={c} /> {CAJA_LABEL[c]}</> : 'Ambas cajas'}</button>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">

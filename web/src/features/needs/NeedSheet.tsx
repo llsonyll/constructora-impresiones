@@ -89,7 +89,7 @@ export default function NeedSheet({ need, onClose }: Props) {
                 <ul className="absolute inset-x-0 top-12 z-10 max-h-64 divide-y overflow-y-auto rounded-lg border bg-white shadow-lg">
                   {results.map(p => (
                     <li key={p.id}>
-                      <button type="button" className="w-full p-3 text-left hover:bg-amber-50"
+                      <button type="button" className="w-full p-3 text-left hover:bg-stone-100"
                               onClick={() => { setF(s => ({ ...s, product_id: p.id, description: s.description || p.name, provider_id: s.provider_id || p.provider_id || '' })); setQuery('') }}>
                         <span className="block truncate text-sm">{p.name}</span>
                         <span className="text-xs text-stone-500">{p.sku} · stock {p.stock} {p.unit}</span>
@@ -133,13 +133,13 @@ export default function NeedSheet({ need, onClose }: Props) {
         <div className="col-span-2 flex flex-wrap justify-end gap-2">
           {need?.status === 'pendiente' && <>
             <button type="button" onClick={() => changeStatus('descartado')} className="min-h-11 rounded border px-3 text-sm text-red-700">Descartar</button>
-            <button type="button" onClick={() => changeStatus('atendido')} className="mr-auto min-h-11 rounded border px-3 text-sm text-green-800">Ya llegó</button>
+            <button type="button" onClick={() => changeStatus('atendido')} className="mr-auto min-h-11 rounded border px-3 text-sm text-listo-800">Ya llegó</button>
           </>}
           {need && need.status !== 'pendiente' && (
             <button type="button" onClick={() => changeStatus('pendiente')} className="mr-auto min-h-11 rounded border px-3 text-sm">Reabrir</button>
           )}
           <button type="button" onClick={requestClose} className="min-h-11 rounded border px-4 text-sm">Cancelar</button>
-          <button disabled={save.isPending} className="min-h-11 rounded bg-amber-700 px-4 text-sm text-white disabled:opacity-50">
+          <button disabled={save.isPending} className="min-h-11 rounded bg-marca-700 px-4 text-sm text-white disabled:opacity-50">
             {save.isPending ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

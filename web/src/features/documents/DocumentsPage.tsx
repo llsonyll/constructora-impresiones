@@ -35,7 +35,7 @@ export default function DocumentsPage() {
           <button onClick={() => setBizOpen(true)} aria-label="Datos del negocio" title="Datos del negocio"
                   className="grid size-11 place-items-center rounded-lg border bg-white text-stone-600"><Building2 className="size-5" /></button>
         )}
-        <Link to="/documentos/cotizacion/nueva" className="flex min-h-11 items-center rounded-lg bg-amber-700 px-3 text-sm text-white">+ Cotización</Link>
+        <Link to="/documentos/cotizacion/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-700 px-3 text-sm text-white">+ Cotización</Link>
       </PageHeader>
 
       <div role="tablist" aria-label="Tipo de documento" className="grid grid-cols-2 gap-1 rounded-xl bg-stone-200 p-1">
@@ -56,7 +56,7 @@ export default function DocumentsPage() {
           const st = docStatus(d)
           return (
             <li key={d.id}>
-              <Link to={`/documentos/${d.id}`} className="flex items-center gap-3 p-3 hover:bg-amber-50">
+              <Link to={`/documentos/${d.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-100">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-medium">{docNumber(d)}</span>
@@ -121,7 +121,7 @@ function BusinessSheet({ onClose }: { onClose: () => void }) {
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-            <button disabled={save.isPending} className="min-h-11 rounded-lg bg-amber-700 px-5 text-sm text-white disabled:opacity-50">
+            <button disabled={save.isPending} className="min-h-11 rounded-lg bg-marca-700 px-5 text-sm text-white disabled:opacity-50">
               {save.isPending ? 'Guardando…' : 'Guardar'}
             </button>
           </div>

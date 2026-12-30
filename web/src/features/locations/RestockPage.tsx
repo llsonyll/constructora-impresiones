@@ -45,7 +45,7 @@ export default function RestockPage() {
         <b> Mover</b>: se resta del depósito y se suma al estante. El stock no cambia.
       </p>
       {done.length > 0 && (
-        <ul className="space-y-0.5 rounded-lg bg-green-50 p-2 text-sm text-green-800">
+        <ul className="space-y-0.5 rounded-lg bg-listo-50 p-2 text-sm text-listo-800">
           {done.map((t, i) => <li key={i}>✓ {t}</li>)}
         </ul>
       )}
@@ -76,7 +76,7 @@ export default function RestockPage() {
                 <input inputMode="decimal" value={v} onChange={e => setQty(q => ({ ...q, [p.id]: e.target.value }))}
                        aria-label={`Cuánto bajar de ${p.name}`} className="min-h-11 w-16 shrink-0 rounded border px-2 text-right text-base tabular-nums" />
                 <button onClick={() => moveOne(c)} disabled={busy === p.id}
-                        className="min-h-11 shrink-0 rounded-lg bg-amber-700 px-3 text-sm text-white disabled:opacity-50">{busy === p.id ? '…' : 'Mover'}</button>
+                        className="min-h-11 shrink-0 rounded-lg bg-marca-700 px-3 text-sm text-white disabled:opacity-50">{busy === p.id ? '…' : 'Mover'}</button>
               </div>
               {error?.id === p.id && <p className="text-sm text-red-600">{error.text}</p>}
             </li>

@@ -13,7 +13,7 @@ import { ticketPrueba } from './tickets'
 const MODOS: Modo[] = ['ninguna', 'com', 'windows', 'red', 'archivo']
 const SOLO_WINDOWS: Modo[] = ['com', 'windows']
 const ESTADO_STYLE: Record<TrabajoTicketera['estado'], string> = {
-  pendiente: 'bg-amber-100 text-amber-800', error: 'bg-red-100 text-red-700', impreso: 'bg-green-100 text-green-800', cancelado: 'bg-stone-200 text-stone-600',
+  pendiente: 'bg-marca-100 text-marca-800', error: 'bg-red-100 text-red-700', impreso: 'bg-listo-100 text-listo-800', cancelado: 'bg-stone-200 text-stone-600',
 }
 const hora = (iso: string) => new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const input = 'mt-1 min-h-11 w-full rounded-lg border bg-white px-3 text-base'
@@ -94,7 +94,7 @@ export default function TicketeraPage() {
           {MODOS.map(m => {
             const bloqueado = SOLO_WINDOWS.includes(m) && !enWindows
             return (
-              <label key={m} className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3', form.modo === m && 'border-amber-700 bg-amber-50', bloqueado && 'opacity-50')}>
+              <label key={m} className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3', form.modo === m && 'border-marca-700 bg-marca-50', bloqueado && 'opacity-50')}>
                 <input type="radio" name="modo" checked={form.modo === m} disabled={bloqueado} onChange={() => set('modo', m)} />
                 {MODO_LABEL[m]}{bloqueado && <span className="text-xs text-stone-500">(solo con el agente en Windows)</span>}
               </label>
@@ -168,7 +168,7 @@ export default function TicketeraPage() {
 
         {error && <p className="text-red-600">{error}</p>}
         <div className="flex flex-wrap gap-2">
-          <button disabled={!cambios || guardando} className="min-h-11 rounded-lg bg-amber-700 px-5 font-medium text-white disabled:opacity-40">
+          <button disabled={!cambios || guardando} className="min-h-11 rounded-lg bg-marca-700 px-5 font-medium text-white disabled:opacity-40">
             {guardando ? 'Guardando…' : 'Guardar'}
           </button>
           {cambios && <button type="button" onClick={() => { setForm(tk.ajustes); setError('') }} className="min-h-11 rounded-lg border px-4">Descartar cambios</button>}
@@ -244,7 +244,7 @@ function Lista({ vacio, children }: { vacio: string; children: ReactNode[] }) {
 function Opcion({ activa, onClick, children }: { activa: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className={cn('min-h-11 w-full rounded-lg border px-3 text-left', activa && 'border-amber-700 bg-amber-50')}>{children}</button>
+      <button type="button" onClick={onClick} className={cn('min-h-11 w-full rounded-lg border px-3 text-left', activa && 'border-marca-700 bg-marca-50')}>{children}</button>
     </li>
   )
 }

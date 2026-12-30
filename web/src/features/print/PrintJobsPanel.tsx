@@ -10,6 +10,7 @@ import {
 import { toProductoImpresion } from './adapter'
 import type { PrintAgent } from './usePrintAgent'
 import type { ServicePrefill } from './NewServiceSheet'
+import Aviso from '@/components/Aviso'
 
 export interface PrintLine { product_id: string; description: string; qty: number; unit_price: number }
 
@@ -88,7 +89,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
           </button>
         </p>
       )}
-      {aviso && <p role="status" className="rounded bg-amber-50 p-2 text-sm text-amber-800">{aviso}</p>}
+      {aviso && <Aviso role="status">{aviso}</Aviso>}
 
       {!pendientes.length && <p className="py-6 text-center text-sm text-stone-500">No hay trabajos pendientes.</p>}
 
@@ -131,7 +132,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
                 </p>
               )}
               {onNewService && (
-                <button onClick={() => onNewService(prefillDe(j))} className="mt-1 min-h-11 text-sm text-sky-800 underline-offset-2 hover:underline">
+                <button onClick={() => onNewService(prefillDe(j))} className="mt-1 min-h-11 text-sm text-copias-800 underline-offset-2 hover:underline">
                   + {lista.length ? '¿No está? Crear' : 'Crear'} servicio de {j.fuente === 'konica-copia' ? 'fotocopia' : 'impresión'} {j.color ? 'color' : 'B/N'}
                 </button>
               )}
@@ -145,7 +146,7 @@ export default function PrintJobsPanel({ agent, products, onAdd, onClose, onNewS
                 <button onClick={() => ignorar(j)} className="ml-auto min-h-11 rounded border px-3 text-sm">Ignorar</button>
                 {lista.length > 0 && (
                   <button disabled={!usadas} onClick={() => agregar(j)}
-                          className="min-h-11 rounded bg-amber-700 px-3 text-sm text-white disabled:opacity-40">Agregar al ticket</button>
+                          className="min-h-11 rounded bg-marca-700 px-3 text-sm text-white disabled:opacity-40">Agregar al ticket</button>
                 )}
               </div>
             </li>

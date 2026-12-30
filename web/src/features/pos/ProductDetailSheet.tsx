@@ -10,6 +10,8 @@ import type { Product } from '@/types/domain'
 import { localDb } from '@/db/local'
 import SlotDrawing from '@/features/locations/SlotDrawing'
 import { saleOptions, type PickedLine } from './PresentationPicker'
+import Aviso from '@/components/Aviso'
+import StockLabel from '@/components/StockLabel'
 
 /**
  * Detalle de un producto desde el POS (botón sobre la tarjeta; tocar la tarjeta sigue agregando 1):
@@ -57,8 +59,8 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-lg bg-stone-50 p-2">
           <dt className="text-xs text-stone-500">Stock</dt>
-          <dd className={`text-lg font-semibold tabular-nums ${!service && p.stock <= p.min_stock ? 'text-red-600' : ''}`}>
-            {service ? 'Servicio' : `${p.stock} ${p.unit}`}
+          <dd className="text-lg font-semibold tabular-nums">
+            {service ? 'Servicio' : <StockLabel product={p} />}
             {!service && p.min_stock > 0 && <span className="ml-1 text-xs font-normal text-stone-500">mín. {p.min_stock}</span>}
           </dd>
         </div>
@@ -94,7 +96,7 @@ export default function ProductDetailSheet({ product: p, category, inTicket, acc
             {opt.factor === 1 ? p.unit : `${opt.label}${valid ? ` = ${units} ${p.unit}` : ''}`}
           </span>
         </div>
-        {overStock && <p className="text-xs text-amber-700">Supera el stock ({p.stock} {p.unit}{inTicket > 0 && `, ya hay ${inTicket} en el ticket`})</p>}
+        {overStock && <Aviso>Supera el stock ({p.stock} {p.unit}{inTicket > 0 && `, ya hay ${inTicket} en el ticket`})</Aviso>}
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className="min-h-12 rounded-lg border px-4 font-medium text-stone-700">Cerrar</button>
           <button type="button" onClick={add} disabled={!valid}

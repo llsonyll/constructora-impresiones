@@ -21,12 +21,12 @@ export default function ProvidersPage() {
   return (
     <div className="space-y-3 p-4">
       <PageHeader title="Proveedores">
-        <Link to="/proveedores/ordenes/nueva" className="flex min-h-11 items-center rounded-lg bg-amber-700 px-3 text-sm text-white">+ Nueva orden</Link>
+        <Link to="/proveedores/ordenes/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-700 px-3 text-sm text-white">+ Nueva orden</Link>
       </PageHeader>
       <div className="flex gap-1 border-b">
         {[['ordenes', 'Órdenes'], ['faltantes', 'Faltantes'], ['proveedores', 'Proveedores']].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
-                  className={`min-h-11 border-b-2 px-3 text-sm ${tab === id ? 'border-amber-700 font-medium text-amber-800' : 'border-transparent text-stone-500'}`}>
+                  className={`min-h-11 border-b-2 px-3 text-sm ${tab === id ? 'border-marca-700 font-medium text-marca-800' : 'border-transparent text-stone-500'}`}>
             {label}
           </button>
         ))}
@@ -76,7 +76,7 @@ function OrdersTab() {
       <ul className="divide-y rounded-lg bg-white shadow">
         {rows.map(o => (
           <li key={o.id}>
-            <Link to={`/proveedores/ordenes/${o.id}`} className="flex items-center gap-3 p-3 hover:bg-amber-50">
+            <Link to={`/proveedores/ordenes/${o.id}`} className="flex items-center gap-3 p-3 hover:bg-stone-100">
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{o.provider_name}</div>
                 <div className="text-xs text-stone-500">
@@ -131,7 +131,7 @@ function ProvidersTab() {
           const wa = whatsappUrl(p.phone)
           return (
             <li key={p.id} className="flex items-center gap-2 pr-2">
-              <button onClick={() => setEditing(p)} className="min-w-0 flex-1 p-3 text-left hover:bg-amber-50">
+              <button onClick={() => setEditing(p)} className="min-w-0 flex-1 p-3 text-left hover:bg-stone-100">
                 <div className="truncate font-medium">
                   {p.name}{!p.active && <span className="ml-2 rounded bg-stone-200 px-1 text-xs font-normal">inactivo</span>}
                 </div>

@@ -24,6 +24,7 @@ import { type CardField, KIND, KINDS } from './kinds'
 import { friendlyBoardError, useDeleteCard, usePatchCard, useSaveCard, useStaff } from './api'
 import { RECEIPT_KIND_LABEL, checkReceipt, formOf, receiptMessage } from './comprobante'
 import ReceiptFields from './ReceiptFields'
+import Aviso from '@/components/Aviso'
 
 /** Llega a la cotización nueva desde una tarjeta «Hacer cotización». */
 export interface QuoteFromCard { id: string; customer: string | null; note: string | null }
@@ -162,7 +163,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   const actions: ReactNode[] = []
   if (card) {
     const link = (to: string, label: string, state?: unknown) => (
-      <Link key={label} to={to} state={state} className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-amber-800">
+      <Link key={label} to={to} state={state} className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-marca-800">
         <ExternalLink className="size-4" />{label}
       </Link>
     )
@@ -176,7 +177,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
     if (card.kind === 'cotizar' && canQuote(role)) {
       if (card.document_id) actions.push(link(`/documentos/${card.document_id}`, `Ver ${card.doc_label ?? 'cotización'}`))
       else if (card.status !== 'hecho') actions.push(
-        <button key="cot" type="button" className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-amber-800"
+        <button key="cot" type="button" className="flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-marca-800"
                 onClick={() => navigate('/documentos/cotizacion/nueva', { state: { fromCard: { id: card.id, customer: card.person, note: card.details } satisfies QuoteFromCard } })}>
           <ExternalLink className="size-4" />Hacer cotización
         </button>,
@@ -185,7 +186,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
   }
 
   if (card?.kind === 'comprobante') {
-    const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-cyan-800'
+    const btn = 'flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm text-marca-800'
     if (card.sale_id && !card.document_id && card.status !== 'hecho' && canQuote(role)) actions.push(
       // Boleta y factura van por separado (la factura exige cliente); si el cliente no dijo cuál, las dos.
       ...(card.receipt_type ? [card.receipt_type] : (['boleta', 'factura'] as const)).map(t => (
@@ -226,7 +227,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
           <div className="grid grid-cols-3 gap-1 rounded-lg bg-stone-200 p-1" role="group" aria-label="Estado">
             {STATUSES.map(s => (
               <button key={s} type="button" onClick={() => move(s)} disabled={patch.isPending} aria-pressed={card.status === s}
-                      className={cn('min-h-11 rounded-md text-sm font-medium', card.status === s ? 'bg-white text-amber-800 shadow' : segmentIdle)}>
+                      className={cn('min-h-11 rounded-md text-sm font-medium', card.status === s ? 'bg-white text-marca-800 shadow' : segmentIdle)}>
                 {s === 'hecho' ? K.done : STATUS_LABEL[s]}
               </button>
             ))}
@@ -234,9 +235,9 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
           {card.status === 'hecho' && card.done_at && (
             <p className="text-xs text-stone-500">{K.done} por {byName(card.done_by)} el {new Date(card.done_at).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' })}</p>
           )}
-          {needText && <p className="text-xs text-orange-800">{needText}</p>}
+          {needText && <p className="text-xs font-medium text-stone-700">{needText}</p>}
           {card.kind === 'comprobante' && card.sale_id && (
-            <p className="text-xs text-cyan-800">
+            <p className="text-xs text-marca-800">
               {card.sale_number != null ? `Venta #${card.sale_number} · ${money(card.sale_total ?? 0)}` : 'Venta cobrada por otra persona (la ve quien la cobró y el administrador)'}
               {card.document_id ? ` · ${card.doc_label ?? 'comprobante'} registrada${card.phone && card.status !== 'hecho' ? ': falta enviarla por WhatsApp (adjunte el PDF de SOL en el chat)' : ''}`
                 : ' · sin boleta ni factura registrada'}
@@ -263,7 +264,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
               return (
                 <button key={k} type="button" onClick={() => set('kind', k)} aria-pressed={on} disabled={locked}
                         className={cn('flex min-h-11 items-center gap-1.5 rounded-lg border px-2 text-left text-xs leading-tight disabled:opacity-40',
-                                      on ? `${M.soft} ${M.text} border-current font-medium` : 'bg-white hover:bg-stone-50')}>
+                                      on ? 'border-marca-700 bg-marca-100 font-medium text-marca-800' : 'bg-white hover:bg-stone-50')}>
                   <M.icon className="size-4 shrink-0" />{M.label}
                 </button>
               )
@@ -290,7 +291,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
                     <ul className="absolute inset-x-0 top-12 z-10 max-h-64 divide-y overflow-y-auto rounded-lg border bg-white shadow-lg">
                       {results.map(p => (
                         <li key={p.id}>
-                          <button type="button" className="w-full p-3 text-left hover:bg-amber-50"
+                          <button type="button" className="w-full p-3 text-left hover:bg-stone-100"
                                   onClick={() => {
                                     setF(s => ({ ...s, product_id: p.id, title: s.title || p.name,
                                                  location_code: s.location_code || (has('location') ? p.locations?.[0] ?? '' : '') }))
@@ -309,7 +310,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
           )}
 
           {has('receipt') && <ReceiptFields value={f.receipt} onChange={v => set('receipt', v)} />}
-          {receiptCheck?.ok && receiptCheck.warning && <p className="text-sm text-amber-700">{receiptCheck.warning}</p>}
+          {receiptCheck?.ok && receiptCheck.warning && <Aviso>{receiptCheck.warning}</Aviso>}
 
           <Field label={f.kind === 'falta' ? 'Qué falta' : f.kind === 'nota' ? 'Nota' : f.kind === 'comprobante' ? 'Título (opcional)' : 'Qué hay que hacer'}>
             <input className={input} value={f.title} onChange={e => set('title', e.target.value)} placeholder={K.placeholder} autoFocus={!card} maxLength={200} />
@@ -359,8 +360,8 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
             </Field>
           </div>
           {canEdit && <div className="flex flex-wrap gap-2 text-sm">
-            <button type="button" onClick={() => set('due_date', today)} className={cn('min-h-9 rounded-full border px-3', f.due_date === today ? 'border-amber-700 bg-amber-50' : 'bg-white')}>Hoy</button>
-            <button type="button" onClick={() => set('due_date', addDays(today, 1))} className={cn('min-h-9 rounded-full border px-3', f.due_date === addDays(today, 1) ? 'border-amber-700 bg-amber-50' : 'bg-white')}>Mañana</button>
+            <button type="button" onClick={() => set('due_date', today)} className={cn('min-h-9 rounded-full border px-3', f.due_date === today ? 'border-marca-700 bg-marca-50' : 'bg-white')}>Hoy</button>
+            <button type="button" onClick={() => set('due_date', addDays(today, 1))} className={cn('min-h-9 rounded-full border px-3', f.due_date === addDays(today, 1) ? 'border-marca-700 bg-marca-50' : 'bg-white')}>Mañana</button>
             {f.due_date && <button type="button" onClick={() => set('due_date', '')} className="min-h-9 rounded-full border bg-white px-3 text-stone-500">Sin fecha</button>}
           </div>}
 
@@ -370,7 +371,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
           </label>
           {f.kind !== 'falta' && (
             <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" className="size-5 accent-amber-700" checked={f.visibility === 'personal'}
+              <input type="checkbox" className="size-5 accent-marca-700" checked={f.visibility === 'personal'}
                      onChange={e => set('visibility', e.target.checked ? 'personal' : 'equipo')} />
               <span><Lock className="mr-1 inline size-4 text-stone-500" />Personal: solo la ven quien la anota y la persona asignada</span>
             </label>
@@ -399,7 +400,7 @@ export default function CardSheet({ card, kind = 'tarea', onClose }: Props) {
             )}
             <button type="button" onClick={requestClose} className="min-h-11 rounded-lg border px-4 text-sm">{canEdit ? 'Cancelar' : 'Cerrar'}</button>
             {canEdit && (
-              <button disabled={save.isPending || (!!card && !dirty)} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-medium text-white disabled:opacity-50">
+              <button disabled={save.isPending || (!!card && !dirty)} className="min-h-11 rounded-lg bg-marca-700 px-4 text-sm font-medium text-white disabled:opacity-50">
                 {save.isPending ? 'Guardando…' : card ? 'Guardar' : 'Anotar'}
               </button>
             )}

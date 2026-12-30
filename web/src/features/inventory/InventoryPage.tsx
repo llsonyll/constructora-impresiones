@@ -11,6 +11,7 @@ import { useLabelQueue } from '@/features/labels/queue'
 import { type InventoryProduct, useCategories, useInventory } from './api'
 import CategoryOptions from './CategoryOptions'
 import ProductEditor from './ProductEditor'
+import StockLabel from '@/components/StockLabel'
 
 type Filter = 'todos' | 'sin_precio' | 'revisar' | 'stock_bajo' | 'negativo' | 'sin_ubicacion' | 'inactivos' | 'recientes'
 
@@ -131,14 +132,14 @@ export default function InventoryPage() {
           <Link to="/inventario/conteo" className="flex min-h-12 flex-col items-center justify-center rounded-lg border bg-white px-1 text-xs leading-tight md:flex-row md:gap-1 md:px-3 md:text-sm"><Hash aria-hidden className="size-5 text-stone-500" />Conteo</Link>
           <Link to="/inventario/sinonimos" className="flex min-h-12 flex-col items-center justify-center rounded-lg border bg-white px-1 text-xs leading-tight md:flex-row md:gap-1 md:px-3 md:text-sm"><Replace aria-hidden className="size-5 text-stone-500" />Sinónimos</Link>
           <Link to="/inventario/etiquetas" className="relative flex min-h-12 flex-col items-center justify-center rounded-lg border bg-white px-1 text-xs leading-tight md:flex-row md:gap-1 md:px-3 md:text-sm"><Printer aria-hidden className="size-5 text-stone-500" />Etiquetas
-            {labels > 0 && <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-amber-700 px-1 text-[11px] font-semibold leading-5 text-white" aria-label={`${labels} en la lista`}>{labels}</span>}
+            {labels > 0 && <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-marca-700 px-1 text-[11px] font-semibold leading-5 text-white" aria-label={`${labels} en la lista`}>{labels}</span>}
           </Link>
         </div>
-        <button onClick={newProduct} className="min-h-11 rounded-lg bg-amber-700 px-3 text-sm text-white max-md:hidden">+ Nuevo producto</button>
+        <button onClick={newProduct} className="min-h-11 rounded-lg bg-marca-700 px-3 text-sm text-white max-md:hidden">+ Nuevo producto</button>
       </div>
 
       {/* Buscador fijo bajo la barra superior: siempre a mano al bajar por la lista. */}
-      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-100 px-3 py-2 md:mx-0 md:px-0">
+      <div className="sticky top-below-header z-[5] -mx-3 space-y-2 bg-stone-50 px-3 py-2 md:mx-0 md:px-0">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400"><Search className="size-5" /></span>
@@ -150,15 +151,15 @@ export default function InventoryPage() {
               <button onClick={() => setQuery('')} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-stone-500" aria-label="Limpiar búsqueda">✕</button>
             )}
           </div>
-          <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg bg-amber-700 text-xl text-white" aria-label="Buscar por código de barras"><ScanBarcode className="mx-auto size-6" /></button>
+          <button onClick={() => setScanning(true)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-lg border bg-white text-xl text-marca-700" aria-label="Buscar por código de barras"><ScanBarcode className="mx-auto size-6" /></button>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <select value={filter} onChange={e => setFilter(e.target.value as Filter)} aria-label="Estado"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${filter !== 'todos' ? 'border-amber-700 bg-amber-50 font-medium text-amber-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${filter !== 'todos' ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
             {FILTERS.map(f => <option key={f.id} value={f.id}>{f.label} ({counts[f.id] ?? 0})</option>)}
           </select>
           <select value={category} onChange={e => setCategory(e.target.value ? Number(e.target.value) : '')} aria-label="Categoría"
-                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category !== '' ? 'border-amber-700 bg-amber-50 font-medium text-amber-900' : 'bg-white'}`}>
+                  className={`min-h-11 w-full min-w-0 rounded-lg border px-2 text-sm ${category !== '' ? 'border-marca-700 bg-marca-50 font-medium text-marca-900' : 'bg-white'}`}>
             <option value="">Todas las categorías</option>
             <CategoryOptions categories={categories} />
           </select>
@@ -180,27 +181,26 @@ export default function InventoryPage() {
         {shown.map(p => {
           const m = margin(p)
           const saved = savedIds.includes(p.id)
-          const low = p.track_stock && p.stock <= p.min_stock
           return (
             <li key={p.id}>
               <button onClick={() => setEditingId(p.id)}
-                      className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-3 px-3 py-2.5 text-left active:bg-amber-50 md:grid-cols-[1fr_9rem_6rem_6rem_5rem_4rem] md:hover:bg-amber-50
-                                  ${saved ? 'bg-green-50' : ''}`}>
+                      className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-3 px-3 py-2.5 text-left active:bg-stone-100 md:grid-cols-[1fr_9rem_6rem_6rem_5rem_4rem] md:hover:bg-stone-100
+                                  ${saved ? 'bg-listo-50' : ''}`}>
                 <div className="min-w-0">
                   <div className="line-clamp-2 text-sm font-medium break-words">{p.name}</div>
                   <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
                     <span className="truncate">{p.sku}{p.brand && ` · ${p.brand}`}</span>
                     {p.locations[0] && <span className="font-mono text-stone-700"><MapPin className="inline size-3.5 align-[-0.15em]" />{p.locations[0].code}{p.locations.length > 1 && ` +${p.locations.length - 1}`}</span>}
-                    {saved && <span className="rounded bg-green-100 px-1 text-green-800">✓ guardado</span>}
+                    {saved && <span className="rounded bg-listo-100 px-1 text-listo-800">✓ guardado</span>}
                     {!p.active && <span className="rounded bg-stone-200 px-1">inactivo</span>}
-                    {p.needs_review && <span className="rounded bg-yellow-100 px-1 text-yellow-800">revisar</span>}
+                    {p.needs_review && <span className="rounded bg-stone-200 px-1 text-stone-700">revisar</span>}
                   </div>
                 </div>
                 <span className="truncate text-sm text-stone-600 max-md:hidden">{catName(p.category_id)}</span>
                 {/* En el celular precio y stock van apilados a la derecha; en escritorio, en sus columnas. */}
                 <div className="flex flex-col items-end md:contents">
-                  <div className={`text-sm tabular-nums md:order-1 md:text-right ${p.track_stock ? (low ? 'text-red-600' : 'text-stone-500 md:text-stone-900') : 'text-stone-400'}`}>
-                    {p.track_stock ? `${p.stock} ${p.unit}` : 'servicio'}
+                  <div className={`text-sm tabular-nums md:order-1 md:text-right ${p.track_stock ? 'text-stone-500 md:text-stone-900' : 'text-stone-400'}`}>
+                    {p.track_stock ? <StockLabel product={p} /> : 'servicio'}
                   </div>
                   <div className="font-semibold tabular-nums max-md:-order-1 md:order-2 md:text-right md:font-normal">
                     {p.price != null ? money(p.price) : <span className="text-sm font-normal text-stone-400">sin precio</span>}
@@ -219,7 +219,7 @@ export default function InventoryPage() {
             <p>Sin resultados{query.trim() && <> para «{query.trim()}»</>}.</p>
             {query.trim() && (
               <button onClick={() => { setNewName(query.trim()); setNewBarcode(''); setEditingId('new') }}
-                      className="min-h-11 rounded-lg border border-dashed px-4 text-amber-800">+ Crear «{query.trim()}»</button>
+                      className="min-h-11 rounded-lg border border-dashed px-4 text-marca-800">+ Crear «{query.trim()}»</button>
             )}
           </li>
         )}
@@ -238,7 +238,7 @@ export default function InventoryPage() {
 
       {/* Botón flotante para agregar desde el celular (en escritorio está arriba). */}
       <button onClick={newProduct} aria-label="Nuevo producto"
-              className="fixed right-4 bottom-safe-4 z-20 flex min-h-14 items-center gap-2 rounded-full bg-amber-700 px-5 text-white shadow-lg md:hidden">
+              className="fixed right-4 bottom-safe-4 z-20 flex min-h-14 items-center gap-2 rounded-full bg-marca-700 px-5 text-white shadow-lg md:hidden">
         <span className="text-2xl leading-none">+</span><span className="text-sm font-medium">Nuevo</span>
       </button>
 

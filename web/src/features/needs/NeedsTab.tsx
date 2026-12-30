@@ -10,8 +10,8 @@ import { chip } from '@/lib/chip'
 
 const date = (s: string | null) => s ? new Date(s).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) : ''
 const SOURCE_STYLE: Record<Need['source'], string> = {
-  pedido: 'bg-orange-100 text-orange-800', cliente: 'bg-sky-100 text-sky-800',
-  stock_bajo: 'bg-violet-100 text-violet-800', manual: 'bg-stone-200 text-stone-700',
+  pedido: 'bg-stone-200 text-stone-700', cliente: 'bg-stone-200 text-stone-700',
+  stock_bajo: 'bg-stone-200 text-stone-700', manual: 'bg-stone-200 text-stone-700',
 }
 const FILTERS: { id: NeedStatus; label: string }[] = [
   { id: 'pendiente', label: 'Pendientes' }, { id: 'atendido', label: 'Atendidos' }, { id: 'descartado', label: 'Descartados' },
@@ -105,7 +105,7 @@ export default function NeedsTab() {
                 <div className="text-xs text-stone-500">{g.items.length} pendiente{g.items.length === 1 ? '' : 's'}</div>
               </div>
               {ready > 0 && (
-                <button onClick={() => makeOrder(g.pid, g.items)} className="min-h-11 shrink-0 rounded bg-amber-700 px-3 text-xs text-white">
+                <button onClick={() => makeOrder(g.pid, g.items)} className="min-h-11 shrink-0 rounded bg-marca-700 px-3 text-xs text-white">
                   Pedir {ready} en una orden
                 </button>
               )}
@@ -144,7 +144,7 @@ function NeedRow({ n, product, providerName, onOpen, onRegister }: {
   const qty = fmtNeedQty(n)
   return (
     <li className="flex items-center gap-2 pr-2">
-      <button onClick={onOpen} className="min-w-0 flex-1 p-3 text-left hover:bg-amber-50">
+      <button onClick={onOpen} className="min-w-0 flex-1 p-3 text-left hover:bg-stone-100">
         <div className="text-sm">
           {n.description}{qty && <span className="ml-1 font-semibold tabular-nums">· {qty}</span>}
         </div>
@@ -152,11 +152,11 @@ function NeedRow({ n, product, providerName, onOpen, onRegister }: {
           <span className={`rounded px-1.5 ${SOURCE_STYLE[n.source]}`}>{SOURCE_SHORT[n.source]}</span>
           {product
             ? <span>{product.sku} · stock {product.stock} {product.unit}</span>
-            : <span className="text-orange-700">No está en el catálogo</span>}
+            : <span className="font-medium text-stone-700">No está en el catálogo</span>}
           {providerName && <span>{providerName}</span>}
           {n.reference && <span>{n.reference}</span>}
           {n.po_number != null && n.status === 'pendiente' && ordered(n) && (
-            <span className="rounded bg-blue-100 px-1.5 text-blue-800">Pedido en {poLabel(n.po_number)}</span>
+            <span className="rounded bg-marca-100 px-1.5 text-marca-800">Pedido en {poLabel(n.po_number)}</span>
           )}
           {n.status === 'atendido' && n.po_number != null && <span>Llegó con {poLabel(n.po_number)}</span>}
           <span>{date(n.status === 'pendiente' ? n.created_at : n.resolved_at)}</span>

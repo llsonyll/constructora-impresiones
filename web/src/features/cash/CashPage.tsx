@@ -19,6 +19,7 @@ import { etiquetaRango } from '@/features/sales/reporte'
 import {
   type CashClosure, type CashExpense, friendlyCashError, useAddExpense, useCloseCash, useClosures, useDeleteExpense, useExpenses, useReopenCash,
 } from './api'
+import Aviso from '@/components/Aviso'
 
 const SHIFTS: Shift[] = ['manana', 'tarde']
 const time = (iso: string) => new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -31,7 +32,7 @@ const num = (s: string) => { const v = Number(s.replace(',', '.')); return s.tri
 
 function Diff({ value, big = false }: { value: number; big?: boolean }) {
   const v = round2(value)
-  const cls = v === 0 ? 'text-green-700' : v > 0 ? 'text-sky-700' : 'text-red-600'
+  const cls = v === 0 ? 'text-listo-700' : v > 0 ? 'text-marca-700' : 'text-red-600'
   return <span className={`${cls} tabular-nums ${big ? 'text-lg font-semibold' : ''}`}>{v === 0 ? 'Cuadra ✓' : v > 0 ? `Sobra ${money(v)}` : `Falta ${money(-v)}`}</span>
 }
 
@@ -221,10 +222,10 @@ function OpenShift({ caja, day, shift, total, count, byMethod, cash, expected, p
         <input value={note} onChange={e => setNote(e.target.value)} placeholder="Nota (opcional): p. ej. faltó vuelto"
                aria-label="Nota del cierre" className="min-h-11 w-full rounded-lg border px-2 text-base" />
         {pending > 0 && (
-          <p className="rounded-lg bg-amber-50 p-2 text-amber-900">
+          <Aviso>
             Hay {pending} venta{pending === 1 ? '' : 's'} de este turno guardada{pending === 1 ? '' : 's'} en este equipo sin enviar.
             Conéctate a internet y espera a que se sincronicen antes de cerrar.
-          </p>
+          </Aviso>
         )}
         {error && <p className="text-red-600">{error}</p>}
         <button disabled={close.isPending || pending > 0 || c == null}
@@ -264,10 +265,10 @@ function ClosedCard({ closure: c, liveTotal, closedBy, canReopen }: { closure: C
       </div>
       {c.note && <p className="rounded bg-stone-50 p-2 text-stone-600">{c.note}</p>}
       {changed && (
-        <p className="rounded bg-amber-50 p-2 text-amber-900">
+        <Aviso>
           Las ventas cambiaron después del cierre (ahora suman {money(liveTotal)}), por ejemplo por una anulación.
           {canReopen && ' Reabre el turno para volver a cerrarlo.'}
-        </p>
+        </Aviso>
       )}
       {error && <p className="text-red-600">{error}</p>}
       <div className="flex flex-wrap gap-2">

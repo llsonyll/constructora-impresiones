@@ -83,7 +83,7 @@ export default function AgendaPage() {
     <div className="mx-auto max-w-5xl space-y-3 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Agenda">
         <button onClick={() => setEditing({ event: null, date: selected })}
-                className="flex min-h-11 items-center gap-1 rounded-lg bg-amber-700 px-3 text-sm font-medium text-white">
+                className="flex min-h-11 items-center gap-1 rounded-lg bg-marca-700 px-3 text-sm font-medium text-white">
           <Plus className="size-4" />Nuevo
         </button>
       </PageHeader>
@@ -105,8 +105,8 @@ export default function AgendaPage() {
           const K = KIND[k], on = kinds.includes(k)
           return (
             <button key={k} onClick={() => toggleKind(k)} aria-pressed={on}
-                    className={cn('flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm', on ? `${K.soft} ${K.text} border-current` : `${neutralIdle} text-stone-400 hover:text-stone-600`)}>
-              <span className={cn('size-2 rounded-full', on ? K.dot : 'bg-stone-300')} />{K.short}
+                    className={cn('flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm', on ? 'border-marca-700 bg-white text-stone-900' : `${neutralIdle} text-stone-500 hover:text-stone-700`)}>
+              <span className={cn('size-2.5 rounded-full', on ? K.dot : 'bg-stone-300')} />{K.short}
             </button>
           )
         })}
@@ -133,25 +133,26 @@ export default function AgendaPage() {
                 <button key={d} onClick={() => pick(d)} aria-pressed={selected === d}
                         aria-label={`${longDate(d)}${list.length ? `, ${list.length} ${list.length === 1 ? 'evento' : 'eventos'}` : ''}${late ? ', con vencidos' : ''}`}
                         className={cn('flex min-h-14 flex-col items-stretch gap-0.5 p-1 text-left sm:min-h-20',
-                                      selected === d ? 'bg-amber-50 ring-2 ring-inset ring-amber-600' : 'bg-white',
+                                      selected === d ? 'bg-white ring-2 ring-inset ring-marca-700' : 'bg-white',
                                       !inMonth && 'bg-stone-50 text-stone-400')}>
                   <span className={cn('grid size-6 place-items-center self-center rounded-full text-sm sm:self-start',
-                                      d === today && 'bg-amber-700 font-semibold text-white', late && d !== today && 'text-red-600 font-semibold')}>
+                                      d === today && 'bg-marca-700 font-semibold text-white', late && d !== today && 'text-red-600 font-semibold')}>
                     {Number(d.slice(8))}
                   </span>
                   {/* Celular: puntos por evento; desde sm, los títulos. */}
                   <span className="flex flex-wrap justify-center gap-0.5 sm:hidden">
                     {list.slice(0, 4).map(o => (
                       <span key={`${o.event.id}|${o.occurrence}`}
-                            className={cn('size-1.5 rounded-full', o.done ? 'bg-stone-300' : o.overdue ? 'bg-red-500' : KIND[o.event.kind].dot)} />
+                            className={cn('size-2 rounded-full', o.done ? 'bg-stone-300' : o.overdue ? 'bg-red-500' : KIND[o.event.kind].dot)} />
                     ))}
                   </span>
                   <span className="hidden space-y-0.5 sm:block">
                     {list.slice(0, 3).map(o => (
                       <span key={`${o.event.id}|${o.occurrence}`}
-                            className={cn('block truncate rounded px-1 text-[11px] leading-4',
-                                          o.done ? 'bg-stone-100 text-stone-400 line-through' : o.overdue ? 'bg-red-100 text-red-700' : `${KIND[o.event.kind].soft} ${KIND[o.event.kind].text}`)}>
-                        {o.event.title}
+                            className={cn('flex items-center gap-1 rounded px-1 text-[11px] leading-4',
+                                          o.done ? 'bg-stone-100 text-stone-400 line-through' : o.overdue ? 'bg-red-100 text-red-700' : 'text-stone-900')}>
+                        {!o.done && !o.overdue && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', KIND[o.event.kind].dot)} />}
+                        <span className="truncate">{o.event.title}</span>
                       </span>
                     ))}
                     {list.length > 3 && <span className="block px-1 text-[11px] text-stone-500">+{list.length - 3}</span>}
@@ -178,7 +179,7 @@ export default function AgendaPage() {
             </ul>
             {!isLoading && !dayList.length && <p className="py-2 text-sm text-stone-500">Nada anotado este día.</p>}
             <button onClick={() => setEditing({ event: null, date: selected })}
-                    className="mt-2 flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed text-sm text-amber-800">
+                    className="mt-2 flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border border-dashed text-sm text-marca-800">
               <Plus className="size-4" />Agregar el {shortDate(selected)}
             </button>
           </section>
@@ -216,6 +217,7 @@ function Item({ occ, onOpen, showDate = false }: { occ: Occurrence; onOpen: () =
   const K = KIND[ev.kind]
   const amount = occ.row?.amount ?? ev.amount
   const sub = [
+    K.short,
     showDate && `${relativeDay(occ.date)} · ${shortDate(occ.date)}`,
     indexLabel(occ) || (ev.repeat_unit && repeatLabel({ ...ev, repeat_until: null })),
     amount != null && money(amount),
@@ -234,21 +236,21 @@ function Item({ occ, onOpen, showDate = false }: { occ: Occurrence; onOpen: () =
   return (
     <li className="flex items-center gap-2">
       <button onClick={onOpen} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-1.5 text-left">
-        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', occ.done ? 'bg-stone-100 text-stone-400' : `${K.soft} ${K.text}`)}>
+        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', occ.done ? 'bg-stone-100 text-stone-400' : `bg-stone-100 ${K.text}`)}>
           <K.icon className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block truncate text-sm font-medium', occ.done && 'text-stone-400 line-through')}>{ev.title}</span>
           <span className={cn('block truncate text-xs', occ.overdue ? 'text-red-600' : 'text-stone-500')}>
-            {occ.overdue && !showDate && 'Vencido · '}{sub || K.short}
+            {occ.overdue && !showDate && 'Vencido · '}{sub}
           </span>
         </span>
       </button>
       {occ.done
-        ? <span className="grid size-11 shrink-0 place-items-center text-green-700" aria-label={DONE_VERB[ev.kind].done}><Check className="size-5" /></span>
+        ? <span className="grid size-11 shrink-0 place-items-center text-listo-700" aria-label={DONE_VERB[ev.kind].done}><Check className="size-5" /></span>
         : !occ.history && (
           <button onClick={quickDone} disabled={setOcc.isPending} aria-label={`${DONE_VERB[ev.kind].action}: ${ev.title}`}
-                  className="grid size-11 shrink-0 place-items-center rounded-full border text-stone-500 active:bg-green-50">
+                  className="grid size-11 shrink-0 place-items-center rounded-full border text-stone-500 active:bg-listo-50">
             <Check className="size-5" />
           </button>
         )}
