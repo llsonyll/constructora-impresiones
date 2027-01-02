@@ -263,10 +263,18 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const doc = docNum.replace(/\s/g, '')
 
   // Autocompletado de razón social: se activa solo cuando el RUC es válido.
-  // Si el servicio no responde (timeout, red caída) devuelve null y no pasa nada.
+  // nameAutoFilled rastrea si el valor actual fue puesto por el lookup (true) o escrito a mano (false).
+  // - Si fue auto: se sobreescribe cuando cambia el RUC (nuevo resultado o null = no encontrado).
+  // - Si fue manual: nunca se toca.
+  // - undefined = la query aún está cargando; no se hace nada hasta que resuelva.
+  const nameAutoFilled = useRef(false)
   const { data: razonSocialSunat, isFetching: buscandoRuc } = useConsultarRuc(doc)
   useEffect(() => {
-    if (razonSocialSunat && !name.trim()) setName(razonSocialSunat)
+    if (razonSocialSunat) {
+      if (!name.trim() || nameAutoFilled.current) { setName(razonSocialSunat); nameAutoFilled.current = true }
+    } else if (razonSocialSunat === null && nameAutoFilled.current) {
+      setName(''); nameAutoFilled.current = false
+    }
   }, [razonSocialSunat])  // eslint-disable-line react-hooks/exhaustive-deps
 
   const { base: opGravada, igv: igvMonto } = igvBreakdown(venta.total)
@@ -673,7 +681,7 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
                 {type === 'factura' ? 'Razón social' : 'Cliente (opcional)'}
                 {buscandoRuc && <Loader2 className="size-3 animate-spin text-tinta-tenue" aria-label="Buscando razón social…" />}
               </span>
-              <input className={`${input} bg-tarjeta`} value={name} onChange={e => setName(e.target.value)} />
+              <input className={`${input} bg-tarjeta`} value={name} onChange={e => { nameAutoFilled.current = false; setName(e.target.value) }} />
             </label>
             <button type="button" disabled={!name.trim()} onClick={() => void copiarSimple(type === 'factura' ? 'Razón social' : 'Cliente', name.trim())}
                     title="Copiar nombre" className={copyBtn}>
