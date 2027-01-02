@@ -10,41 +10,57 @@ import {
   useSaveBusinessInfo, type BusinessInfo, type DocType,
 } from './api'
 import { segmentIdle } from '@/lib/chip'
+import ComprobantesTab from './ComprobantesTab'
 
 const TABS: { id: DocType; label: string; empty: string }[] = [
   { id: 'cotizacion', label: 'Cotizaciones', empty: 'Todavía no hay cotizaciones. Crea una aquí o con “Cotizar” desde el ticket de Ventas.' },
   { id: 'nota_venta', label: 'Notas de venta', empty: 'Todavía no hay notas de venta. Se emiten desde Hoy: abre una venta y toca “Nota de venta”.' },
 ]
 
-/** Cotizaciones y notas de venta: listado con búsqueda (cliente, DNI/RUC o número). */
+/** Cotizaciones y notas de venta, con búsqueda (cliente, DNI/RUC o número); el admin ve además los comprobantes electrónicos. */
 export default function DocumentsPage() {
   const { profile } = useAuth()
   const [params, setParams] = useSearchParams()
+  const admin = profile?.role === 'admin'
+  const comprobantes = admin && params.get('tipo') === 'comprobantes'
   const type: DocType = params.get('tipo') === 'nota_venta' ? 'nota_venta' : 'cotizacion'
-  const [query, setQuery] = useState('')
-  const [debounced, setDebounced] = useState('')
   const [bizOpen, setBizOpen] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(t) }, [query])
-  const { data: docs = [], isLoading, error } = useDocuments(type, debounced)
-  const tab = TABS.find(t => t.id === type)!
+  const tabs = [...TABS, ...(admin ? [{ id: 'comprobantes' as const, label: 'Comprobantes' }] : [])]
+  const activo = comprobantes ? 'comprobantes' : type
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-4">
       <PageHeader title="Documentos">
-        {profile?.role === 'admin' && (
+        {admin && (
           <button onClick={() => setBizOpen(true)} aria-label="Datos del negocio" title="Datos del negocio"
                   className="grid size-11 place-items-center rounded-lg border bg-tarjeta text-tinta-3"><Building2 className="size-5" /></button>
         )}
         <Link to="/documentos/cotizacion/nueva" className="flex min-h-11 items-center rounded-lg bg-marca-solido px-3 text-sm text-white">+ Cotización</Link>
       </PageHeader>
 
-      <div role="tablist" aria-label="Tipo de documento" className="grid grid-cols-2 gap-1 rounded-xl bg-relleno-fuerte p-1">
-        {TABS.map(t => (
-          <button key={t.id} role="tab" aria-selected={type === t.id} onClick={() => setParams(t.id === 'cotizacion' ? {} : { tipo: t.id }, { replace: true })}
-                  className={`min-h-11 rounded-lg text-sm font-medium ${type === t.id ? 'bg-elegida shadow' : segmentIdle}`}>{t.label}</button>
+      <div role="tablist" aria-label="Tipo de documento" className={`grid gap-1 rounded-xl bg-relleno-fuerte p-1 ${admin ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {tabs.map(t => (
+          <button key={t.id} role="tab" aria-selected={activo === t.id} onClick={() => setParams(t.id === 'cotizacion' ? {} : { tipo: t.id }, { replace: true })}
+                  className={`min-h-11 rounded-lg text-sm font-medium ${activo === t.id ? 'bg-elegida shadow' : segmentIdle}`}>{t.label}</button>
         ))}
       </div>
 
+      {comprobantes ? <ComprobantesTab /> : <ListaDocumentos type={type} />}
+
+      {bizOpen && <BusinessSheet onClose={() => setBizOpen(false)} />}
+    </div>
+  )
+}
+
+function ListaDocumentos({ type }: { type: DocType }) {
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+  useEffect(() => { const t = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(t) }, [query])
+  const { data: docs = [], isLoading, error } = useDocuments(type, debounced)
+  const tab = TABS.find(t => t.id === type)!
+
+  return (
+    <div className="space-y-3">
       <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por cliente, DNI/RUC o número…"
              aria-label="Buscar documentos" className="min-h-11 w-full rounded-lg border bg-tarjeta px-3 text-base" />
 
@@ -78,8 +94,6 @@ export default function DocumentsPage() {
         )}
       </ul>
       {docs.length === 100 && <p className="text-center text-xs text-tinta-suave">Se muestran los 100 más recientes: busca para encontrar uno anterior.</p>}
-
-      {bizOpen && <BusinessSheet onClose={() => setBizOpen(false)} />}
     </div>
   )
 }

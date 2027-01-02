@@ -525,8 +525,17 @@ por RPC.
   cotizaciones admin y cajero; notas de venta solo admin.
 - Encabezado y pie: tabla `business_info` (nombre, RUC, dirección, teléfono, pie), editable por el admin con el botón
   del edificio en *Documentos*.
-- Pendiente (en pausa): emisión electrónica de boletas y facturas desde la app vía OSE/PSE; `documents` ya tiene
-  `sunat_status` y `external_id`.
+- **Boleta o factura electrónica** (función `emitir-comprobante`): en la misma hoja, el modo electrónico la emite por la API
+  de facturación, que la numera (`B001` / `F001`), la firma y la pone **en su cola de envío a SUNAT**. Se anota en la venta
+  con `payload.source = 'api'`. El voucher y la hoja A4 son el PDF que genera ese servicio (`pdf-comprobante`); tenerlo
+  no significa que SUNAT ya lo aceptó.
+- **Comprobantes** (pestaña de *Documentos*, solo admin; función `listar-comprobantes`): los emitidos por la API con su
+  **estado actual en SUNAT**, de a 25 con *Ver más*. Filtros: estado, tipo, fechas y DNI o RUC completo. Si SUNAT lo
+  rechazó, lo observó o no se pudo enviar, se lee el motivo. Cada uno abre su documento (para imprimirlo) y dice su
+  venta; *Emitido, pero sin anotar en ninguna venta* avisa que la emisión salió y el registro en la app falló. El
+  estado se consulta siempre al servicio: `documents.sunat_status` solo guarda el del momento de emitir. Los de SOL no
+  salen aquí. Lógica en `comprobantes.ts` (probada en `comprobantes.test.ts`).
+- Las funciones de `supabase/functions/` no se publican con Vercel: se despliegan aparte en Supabase.
 
 ## Ticketera (tickets de 80 mm)
 
