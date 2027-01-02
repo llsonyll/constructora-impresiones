@@ -7,6 +7,7 @@ import type { Caja, PaymentMethod } from '@/types/domain'
 import { NOTE_DISCLAIMER } from '@/features/ticketera/tickets'
 import { etiquetaVentas } from './variasVentas'
 import type { Comprobante } from './comprobantes'
+import { rucValido } from './ruc'
 
 export type DocType = 'cotizacion' | 'nota_venta'
 
@@ -230,7 +231,7 @@ export function useVoidDocument() {
   })
 }
 
-export { rucValido } from './ruc'
+export { rucValido }
 
 /** 32.5 → "32.50"; el valor sin IGV va con 6 decimales (sin ceros sobrantes) para que el total cuadre en SOL. */
 export const plain = (n: number, max = 2) => n.toFixed(max).replace(/(\.\d{2}\d*?)0+$/, '$1')
@@ -297,6 +298,26 @@ export async function abrirPdfComprobante(documentId: string, formato: 'a4' | 't
   const url = URL.createObjectURL(blob)
   window.open(url, '_blank')
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/**
+ * Razón social de un RUC según el padrón de SUNAT (vía apis.net.pe).
+ * Solo se activa con un RUC válido. Devuelve null si el servicio no está
+ * disponible o el RUC no tiene razón social — nunca bloquea el flujo de emisión.
+ */
+export function useConsultarRuc(ruc: string) {
+  return useQuery({
+    queryKey: ['ruc', ruc],
+    enabled: rucValido(ruc),
+    staleTime: 30 * 60_000,
+    retry: 0,
+    meta: { silent: true },
+    queryFn: async (): Promise<string | null> => {
+      const { data, error } = await supabase.functions.invoke<{ razon_social: string | null }>('consultar-ruc', { body: { ruc } })
+      if (error) return null
+      return data?.razon_social ?? null
+    },
+  })
 }
 
 /** Estado del servicio de facturación electrónica (cacheado 2 min). */
