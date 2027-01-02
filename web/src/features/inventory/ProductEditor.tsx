@@ -16,6 +16,7 @@ import {
   friendlyError, inventoryKeys, type InventoryProduct, type ProductInput,
   useAdjustStock, useCategories, useCostHistory, useMovements, useProviders, useSaveProduct,
 } from './api'
+import UnspscField from './UnspscField'
 
 const UNITS = ['und', 'hoja', 'm', 'kg', 'par', 'juego', 'paquete', 'bolsa', 'caja', 'rollo', 'galón', 'litro']
 const MARKUPS = [0.3, 0.35, 0.4, 0.5]
@@ -87,6 +88,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
     job_duplex: product?.job_duplex ?? false, job_keywords: (product?.job_keywords ?? []).join(', '),
     presentations: (product?.presentations ?? []).map(p => ({ name: p.name, qty: String(p.qty), price: p.price.toFixed(2) })) as PresRow[],
     aliases: (product?.aliases ?? []).join(', '),
+    unspsc_code: product?.unspsc_code ?? null,
   }))
   const [f, setF] = useState(initial)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(s => ({ ...s, [k]: v }))
@@ -131,6 +133,7 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
       job_keywords: f.job_keywords.split(',').map(k => k.trim().toLowerCase()).filter(Boolean),
       presentations: pres.list,
       aliases: [...new Set(f.aliases.split(',').map(a => a.trim().toLowerCase()).filter(Boolean))],
+      unspsc_code: f.unspsc_code || null,
     }
     setSaveError('')
     try {
@@ -208,6 +211,9 @@ export default function ProductEditor({ product, initialBarcode = '', initialNam
               <input className={input} value={f.barcode} onChange={e => set('barcode', e.target.value)} inputMode="numeric" />
               <button type="button" onClick={() => setScanning(true)} className="min-w-11 shrink-0 rounded border px-2" aria-label="Escanear código"><ScanBarcode className="mx-auto size-6" /></button>
             </div>
+          </Field>
+          <Field label="Código SUNAT (Catálogo 25 / UNSPSC)" className="col-span-2">
+            <UnspscField value={f.unspsc_code} onChange={v => set('unspsc_code', v)} />
           </Field>
           <Field label="Marca"><input className={input} value={f.brand} onChange={e => set('brand', e.target.value)} /></Field>
           <Field label="Unidad">

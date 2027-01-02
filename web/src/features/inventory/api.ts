@@ -30,6 +30,7 @@ export interface InventoryProduct {
   presentations: Presentation[] // venta por docena, ciento, bolsa… (qty en la unidad base)
   aliases: string[]            // "También se conoce como": otros nombres con que se busca
   locations: ProductLocation[] // la principal primero
+  unspsc_code: string | null   // Catálogo N.° 25 SUNAT / UNSPSC v14 (8 dígitos). Requerido desde ene 2027.
 }
 
 /** Ubicación asignada a un producto. qty es solo referencial (el stock real es products.stock). */
@@ -48,7 +49,7 @@ export interface StockMovement {
 }
 
 const PRODUCT_COLS =
-  'id, sku, barcode, name, brand, category_id, provider_id, unit, price, stock, min_stock, active, needs_review, notes, image_path, updated_at, track_stock, job_sources, job_color, job_duplex, job_keywords, presentations, aliases, product_costs(cost), product_locations(location_id, is_primary, qty, created_at, locations(code))'
+  'id, sku, barcode, name, brand, category_id, provider_id, unit, price, stock, min_stock, active, needs_review, notes, image_path, updated_at, track_stock, job_sources, job_color, job_duplex, job_keywords, presentations, aliases, unspsc_code, product_costs(cost), product_locations(location_id, is_primary, qty, created_at, locations(code))'
 
 type Row = Omit<InventoryProduct, 'cost' | 'locations'> & {
   product_costs: { cost: number } | null
@@ -154,7 +155,7 @@ export function useSaveProduct() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, cost, ...fields }: ProductInput) => {
-      const row: Partial<typeof fields> = { ...fields, barcode: fields.barcode || null, brand: fields.brand || null, notes: fields.notes || null }
+      const row: Partial<typeof fields> = { ...fields, barcode: fields.barcode || null, brand: fields.brand || null, notes: fields.notes || null, unspsc_code: fields.unspsc_code || null }
       if (!row.sku) delete row.sku   // nuevo sin SKU → la BD asigna NUE-0001, NUE-0002…
       const { data, error } = id
         ? await supabase.from('products').update(row).eq('id', id).select('id').single()
