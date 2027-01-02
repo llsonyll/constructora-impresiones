@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import { todayLocal } from '@/features/sales/api'
 import type { Caja, PaymentMethod } from '@/types/domain'
 import { NOTE_DISCLAIMER } from '@/features/ticketera/tickets'
 import { etiquetaVentas } from './variasVentas'
+import type { Comprobante } from './comprobantes'
 import { rucValido } from './ruc'
 
 export type DocType = 'cotizacion' | 'nota_venta'
@@ -353,6 +355,30 @@ export function useEmitirComprobante() {
       void qc.invalidateQueries({ queryKey: ['documents'] })
       void qc.invalidateQueries({ queryKey: ['board'] })
     },
+  })
+}
+
+export interface FiltroComprobantes { estado: string; tipo: ReceiptType | ''; desde: string; hasta: string; cliente_doc: string }
+
+/** Comprobantes electrónicos con su estado actual en SUNAT, por páginas (función `listar-comprobantes`, solo admin). */
+export function useComprobantes(filtro: FiltroComprobantes) {
+  return useInfiniteQuery({
+    queryKey: ['documents', 'comprobantes', filtro],
+    meta: { silent: true },   // el error se muestra en la lista
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }): Promise<{ comprobantes: Comprobante[]; siguiente_cursor: string | null }> => {
+      const { data, error } = await supabase.functions.invoke<{ comprobantes: Comprobante[]; siguiente_cursor: string | null }>(
+        'listar-comprobantes', { body: { ...filtro, cursor: pageParam ?? '' } })
+      if (error) {
+        // El motivo viene en el cuerpo de la respuesta; el mensaje de supabase-js es genérico y en inglés.
+        const cuerpo = error instanceof FunctionsHttpError
+          ? await (error.context as Response).json().catch(() => null) as { error?: string } | null : null
+        throw new Error(cuerpo?.error ?? 'No se pudo consultar el servicio de facturación. Revisa la conexión e inténtalo de nuevo.')
+      }
+      if (!data) throw new Error('Sin respuesta del servicio de facturación')
+      return data
+    },
+    getNextPageParam: p => p.siguiente_cursor,
   })
 }
 
