@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, CircleCheck, Copy, FileUp, Plus, Printer, X, Zap } from 'lucide-react'
+import { Check, ChevronDown, CircleCheck, Copy, FileUp, Loader2, Plus, Printer, X, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Card } from '@/features/board/board'
@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase'
 import { IGV_RATE, igvBreakdown, money } from '@/lib/format'
 import {
   RECEIPT_LABEL, abrirPdfComprobante, friendlyDocError, plain, receiptNumber, rucValido, solText, useLastReceiptNumber, useRegisterSolReceipt,
-  useVoidDocument, useEmitirComprobante, useEstadoFacturacion, type ReceiptType, type ApiReceiptResult,
+  useVoidDocument, useEmitirComprobante, useEstadoFacturacion, useConsultarRuc, type ReceiptType, type ApiReceiptResult,
 } from './api'
 import { cn } from '@/lib/utils'
 import { useDescargas } from './DescargasProvider'
@@ -261,6 +261,14 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
   const input = 'mt-1 min-h-11 w-full rounded-lg border px-3 text-base text-tinta'
 
   const doc = docNum.replace(/\s/g, '')
+
+  // Autocompletado de razón social: se activa solo cuando el RUC es válido.
+  // Si el servicio no responde (timeout, red caída) devuelve null y no pasa nada.
+  const { data: razonSocialSunat, isFetching: buscandoRuc } = useConsultarRuc(doc)
+  useEffect(() => {
+    if (razonSocialSunat && !name.trim()) setName(razonSocialSunat)
+  }, [razonSocialSunat])  // eslint-disable-line react-hooks/exhaustive-deps
+
   const { base: opGravada, igv: igvMonto } = igvBreakdown(venta.total)
   const warning = type === 'factura'
     ? (doc && !rucValido(doc) ? 'El RUC no es válido: revisa los 11 dígitos.' : '')
@@ -660,7 +668,11 @@ export default function SolReceiptSheet({ sale, request, tipo, onClose, onRegist
             </button>
           </div>
           <div className="flex items-end gap-2">
-            <label className="block min-w-0 flex-1 text-xs text-tinta-suave">{type === 'factura' ? 'Razón social' : 'Cliente (opcional)'}
+            <label className="block min-w-0 flex-1 text-xs text-tinta-suave">
+              <span className="flex items-center gap-1.5">
+                {type === 'factura' ? 'Razón social' : 'Cliente (opcional)'}
+                {buscandoRuc && <Loader2 className="size-3 animate-spin text-tinta-tenue" aria-label="Buscando razón social…" />}
+              </span>
               <input className={`${input} bg-tarjeta`} value={name} onChange={e => setName(e.target.value)} />
             </label>
             <button type="button" disabled={!name.trim()} onClick={() => void copiarSimple(type === 'factura' ? 'Razón social' : 'Cliente', name.trim())}
